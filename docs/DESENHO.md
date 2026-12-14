@@ -48,7 +48,7 @@ Está na história do git (commit 4402716).
 | Fundo | branco | branco, capa escura |
 | Letra | Spline Sans | Red Hat Display |
 | Cabeçalho | linha fina em cima (As lojas, Revenda, PT/EN, Cesto; só no computador); logótipo empilhado ao centro; menu das categorias em maiúsculas espaçadas; ao descer fica só o menu, com logótipo pequeno e cesto | transparente sobre o vídeo, logótipo branco ao meio, menu à esquerda, língua e cesto à direita; ao descer (e nas outras páginas) fica verde-salva, logótipo original |
-| Capa | faixa larga de fotografias da loja (carrossel), sem texto por cima; por baixo o título, a frase e as duas vantagens (portes grátis a partir de 50 €, levantar em Albufeira) | vídeo da loja (3 vídeos ao alto lado a lado no computador, 1 a ecrã inteiro no telemóvel) |
+| Capa | faixa larga de fotografias da loja (carrossel), sem texto por cima; por baixo o título, a frase e as duas vantagens (portes grátis a partir de 50 €, levantar em Albufeira) | vídeo da loja (2 vídeos ao alto lado a lado no computador, a loja e a cerâmica; eram 3 até 14 dez, a Brenda achou confuso; 1 a ecrã inteiro no telemóvel) |
 | Início | Novidades (grelha 4) · As nossas lojas (2 colunas) | Categorias (fila de fotografias 4:5) · Novidades (fila com setas) · Visite-nos |
 | Loja | separadores em linha + grelha 4, quadrados, cantos retos | pastilhas + grelha 3 com cartões |
 | Ficha | fotografia grande, miniaturas em baixo | miniaturas ao lado |

@@ -52,19 +52,20 @@
 .gaveta__cats { padding-top: 16px; border-top: 1px solid var(--linha); }
 .gaveta__cats img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
 
-/* ——— capa: o vídeo da loja (um no telemóvel; três ao alto, lado a lado, no computador) ——— */
+/* ——— capa: o vídeo da loja (um no telemóvel; dois ao alto, lado a lado, no computador: a loja e a cerâmica; eram três
+   até 14 dez, a Brenda achou confuso) ——— */
 .capa { position: relative; display: grid; height: 100svh; min-height: 560px; max-height: 940px; overflow: hidden; background: #1c1b17; color: #fff; }
 .capa__videos { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .capa__video { width: 100%; height: 100%; object-fit: cover; }
-.capa__video--2, .capa__video--3 { display: none; }
+.capa__video--2 { display: none; }
 .capa__slot { position: relative; min-width: 0; overflow: hidden; }
 .capa__foto, .capa__slot .capa__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .capa__foto { object-position: 15% 50%; }
 .capa__slot .capa__video { opacity: 0; transition: opacity .8s ease; }
 .capa__slot .capa__video.a-tocar { opacity: 1; }
 @media (min-width: 900px) {
-  .capa__videos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .capa__video--2, .capa__video--3 { display: block; }
+  .capa__videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .capa__video--2 { display: block; }
 }
 .capa::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(18, 14, 10, .55) 0, rgba(18, 14, 10, 0) 22%, rgba(18, 14, 10, 0) 38%, rgba(18, 14, 10, .82) 100%); }
 .capa__texto { position: relative; z-index: 1; align-self: end; display: grid; gap: 14px; justify-items: start; max-width: 780px; padding: 0 var(--margem) clamp(84px, 12vh, 120px); }

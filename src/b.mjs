@@ -1,4 +1,4 @@
-// Proposta B «Vitrine» — a loja em movimento: a capa é o vídeo da loja (três vídeos ao alto lado a lado no computador,
+// Proposta B «Vitrine» — a loja em movimento: a capa é o vídeo da loja (dois vídeos ao alto lado a lado no computador,
 // um a ecrã inteiro no telemóvel) com o logótipo branco por cima; o cabeçalho fica branco ao descer. No início: as
 // categorias numa fila de fotografias 4:5, as novidades numa fila com setas e «Visite-nos». Loja com pastilhas e
 // grelha de 3; ficha com as miniaturas ao lado. Cantos suaves, botões em cápsula cor de ferrugem. Letra: Red Hat Display.
@@ -6,7 +6,7 @@ import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, esc, t, L, url, foto, 
 
 // A imagem parada da capa: a 1.ª fotografia da A (a Brenda, 14 dez 2026). O vídeo da loja entra por cima quando dá.
 const CAPA_FOTO = 'cena-made-in-portugal';
-const CAPA_SIZES = '(min-width: 900px) 34vw, 100vw';
+const CAPA_SIZES = '(min-width: 900px) 50vw, 100vw';
 import {
   ligacaoLingua, botaoCesto, cartao, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
 } from './partes.mjs';
@@ -49,7 +49,6 @@ const inicio = () => `<section class="capa">
       ${video('loja', { classe: 'capa__video capa__video--1', poster: false })}
     </div>
     ${video('sardinhas', { classe: 'capa__video capa__video--2' })}
-    ${video('malas', { classe: 'capa__video capa__video--3' })}
   </div>
   <div class="capa__texto">
     <p class="capa__sobre">Albufeira · Algarve</p>
