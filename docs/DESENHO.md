@@ -31,7 +31,10 @@ Shop II, Praia dos Pescadores). Clientes: sobretudo turistas. Dona: Brenda (fala
   pelo peso em `content/portes.json` e na ajuda. Grátis a partir de 50 € em Portugal continua. As peças ainda não têm
   peso: até terem, o pedido mostra os portes a confirmar.
 - **Mais verde na B** («está um pouco preto e branco»): o verde-salva das andorinhas do ícone, escuro nos botões
-  (`#3B6D44`) e muito claro nas caixas, na faixa da revenda e no rodapé. A A fica a preto e branco.
+  (`#3B6D44`) e muito claro nas caixas, na faixa da revenda e no rodapé. A A fica a preto e branco. Ela gostou («está
+  melhor assim com o verde») e pediu **o logótipo ao meio** no cabeçalho da B: o menu à esquerda, a língua e o cesto
+  à direita. E **o cabeçalho verde** («gosto muito de cor»): verde-salva `#8FC799`, a cor das andorinhas sem escurecer,
+  com o logótipo a tinta; no início fica transparente por cima da fotografia até se descer.
 
 ## As duas propostas (sites completos, não peles)
 
@@ -44,7 +47,7 @@ Está na história do git (commit 4402716).
 |---|---|---|
 | Fundo | branco | branco, capa escura |
 | Letra | Spline Sans | Red Hat Display |
-| Cabeçalho | linha fina em cima (As lojas, Revenda, PT/EN, Cesto; só no computador); logótipo empilhado ao centro; menu das categorias em maiúsculas espaçadas; ao descer fica só o menu, com logótipo pequeno e cesto | transparente sobre o vídeo, logótipo branco à esquerda, menu à direita; ao descer fica branco e opaco, logótipo original |
+| Cabeçalho | linha fina em cima (As lojas, Revenda, PT/EN, Cesto; só no computador); logótipo empilhado ao centro; menu das categorias em maiúsculas espaçadas; ao descer fica só o menu, com logótipo pequeno e cesto | transparente sobre o vídeo, logótipo branco ao meio, menu à esquerda, língua e cesto à direita; ao descer (e nas outras páginas) fica verde-salva, logótipo original |
 | Capa | faixa larga de fotografias da loja (carrossel), sem texto por cima; por baixo o título, a frase e as duas vantagens (portes grátis a partir de 50 €, levantar em Albufeira) | vídeo da loja (3 vídeos ao alto lado a lado no computador, 1 a ecrã inteiro no telemóvel) |
 | Início | Novidades (grelha 4) · As nossas lojas (2 colunas) | Categorias (fila de fotografias 4:5) · Novidades (fila com setas) · Visite-nos |
 | Loja | separadores em linha + grelha 4, quadrados, cantos retos | pastilhas + grelha 3 com cartões |

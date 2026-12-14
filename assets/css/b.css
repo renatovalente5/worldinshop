@@ -1,23 +1,28 @@
-/* Proposta B «Vitrine» — a loja em movimento: o vídeo na capa, o cabeçalho por cima que fica branco ao descer, filas
+/* Proposta B «Vitrine» — a loja em movimento: o vídeo na capa, o cabeçalho por cima que fica verde ao descer, filas
    de fotografias, cantos suaves e botões em cápsula verdes. Red Hat Display.
    O verde é o verde-salva das andorinhas do ícone (#8FC799), escurecido para levar letra branca (a Brenda, 14 dez 2026:
    «trabalhar um pouco com o tom verde, está um pouco preto e branco»); até aí os botões eram cor de ferrugem.
    Cores medidas: tinta #1C1B17 no branco 17,4:1 · suave #5F5B53 6,8:1 · letra branca no verde #3B6D44 6,1:1 ·
-   verde #3B6D44 no verde-claro #EBF5ED 5,4:1 · suave no verde-claro 6,1:1. */
+   verde #3B6D44 no verde-claro #EBF5ED 5,4:1 · suave no verde-claro 6,1:1 · tinta no verde-salva 8,9:1.
+   O cabeçalho é verde-salva, a cor das andorinhas sem escurecer (a Brenda, 14 dez 2026: «esse banner também verde
+   ficava bem, gosto muito de cor»). */
 :root {
   --letra: 'Red Hat Display', system-ui, sans-serif;
   --fundo-2: #eef5ef;
   --verde-claro: #ebf5ed;
+  --salva: #8fc799;
   --acento: #3b6d44; --acento-tinta: #fff; --botao: #3b6d44; --botao-tinta: #fff;
   --raio: 14px; --raio-botao: 999px;
 }
 .campo input, .campo select, .opcao, .revenda__q input { border-radius: 12px; }
 .botao { font-weight: 700; padding: 12px 28px; }
 
-/* ——— cabeçalho: por cima do vídeo no início (transparente, logótipo branco); branco nas outras páginas e ao descer ——— */
-.topo { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 var(--margem); background: #fff; border-bottom: 1px solid var(--linha); transition: background-color .25s, color .25s, border-color .25s; }
+/* ——— cabeçalho: o logótipo ao meio (a Brenda, 14 dez 2026: «podias só pôr o World In Shop no meio»), o menu à esquerda,
+   a língua e o cesto à direita. Por cima do vídeo no início (transparente, logótipo branco); verde-salva nas outras
+   páginas e ao descer ——— */
+.topo { position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; height: 72px; padding: 0 var(--margem); background: var(--salva); border-bottom: 1px solid transparent; transition: background-color .25s, color .25s, border-color .25s; }
 .topo--sobre { position: fixed; left: 0; right: 0; color: #fff; background: transparent; border-bottom-color: transparent; }
-.rolado .topo--sobre { color: var(--tinta); background: #fff; border-bottom-color: var(--linha); }
+.rolado .topo--sobre { color: var(--tinta); background: var(--salva); }
 .topo .icone { width: 24px; height: 24px; stroke-width: 1.5; }
 .topo__logo { position: relative; display: block; flex: none; }
 .topo__logo .logo { height: 46px; width: auto; transition: opacity .25s; }
@@ -26,22 +31,22 @@
 .topo--sobre .logo--tinta { opacity: 0; }
 .rolado .topo--sobre .logo--branco { opacity: 0; }
 .rolado .topo--sobre .logo--tinta { opacity: 1; }
-.topo__nav { margin-left: auto; }
-.topo__nav ul { display: flex; gap: 30px; }
+.topo__esq { display: flex; align-items: center; min-width: 0; }
+.topo__nav ul { display: flex; gap: clamp(20px, 2.2vw, 30px); }
 .topo__nav a { position: relative; display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; text-decoration: none; }
 .topo__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transition: transform .2s; }
 .topo__nav a:hover::after, .topo__nav a[aria-current="page"]::after { transform: none; }
-.topo__acoes { display: flex; align-items: center; gap: 6px; }
+.topo__acoes { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .lingua { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: .875rem; text-decoration: none; }
 .topo__cesto { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
 .topo__cesto__n { position: absolute; top: 2px; right: -1px; }
-.lingua:hover, .topo__cesto:hover { background: rgba(130, 62, 48, .1); }
+.lingua:hover, .topo__cesto:hover { background: rgba(59, 109, 68, .1); }
 .topo__menu { display: none; }
 @media (max-width: 899px) {
-  .topo { height: 60px; gap: 12px; }
+  .topo { height: 60px; gap: 8px; }
   .topo__nav { display: none; }
-  .topo__acoes { margin-left: auto; }
-  .topo__menu { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+  .topo__menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; color: inherit; cursor: pointer; }
+  .topo__acoes { margin-right: -10px; }
   .topo__logo .logo { height: 36px; }
 }
 .gaveta__cats { padding-top: 16px; border-top: 1px solid var(--linha); }

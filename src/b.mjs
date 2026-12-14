@@ -22,12 +22,14 @@ const navPrincipal = (pg) => {
 };
 
 const cabecalho = (pg) => `<header class="topo${pg.caminho === '/' ? ' topo--sobre' : ''}" data-topo>
+  <div class="topo__esq">
+    <button class="topo__menu" type="button" data-menu-abrir aria-expanded="false" aria-controls="gaveta">${icone('menu')}<span class="sr">Menu</span></button>
+    <nav class="topo__nav" aria-label="${t('Principal', 'Main')}">${navPrincipal(pg)}</nav>
+  </div>
   <a class="topo__logo" href="${url('/')}" aria-label="World In Shop, ${t('página inicial', 'home page')}">${logotipo({ classe: 'logo logo--tinta' })}${pg.caminho === '/' ? logotipo({ cor: 'branco', classe: 'logo logo--branco' }) : ''}</a>
-  <nav class="topo__nav" aria-label="${t('Principal', 'Main')}">${navPrincipal(pg)}</nav>
   <div class="topo__acoes">
     ${ligacaoLingua(pg)}
     ${botaoCesto('topo__cesto', { texto: false })}
-    <button class="topo__menu" type="button" data-menu-abrir aria-expanded="false" aria-controls="gaveta">${icone('menu')}<span class="sr">Menu</span></button>
   </div>
 </header>
 <div class="gaveta" id="gaveta" data-gaveta hidden>
@@ -154,6 +156,6 @@ const rodape = () => `<footer class="rodape">
 const precarregar = (pg) => (pg.caminho === '/' ? fotoPreload(CAPA_FOTO, CAPA_SIZES) : '');
 
 export default {
-  id: 'b', nome: 'Vitrine', fonte: 'red-hat-display.woff2', corTema: '#ffffff',
+  id: 'b', nome: 'Vitrine', fonte: 'red-hat-display.woff2', corTema: '#8fc799',
   precarregar, cabecalho, rodape, inicio, loja: lojaPg, produto, pagina,
 };
