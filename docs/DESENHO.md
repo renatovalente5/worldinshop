@@ -66,7 +66,9 @@ vermelhão `#C9492F`, verde-salva `#8FC799`, areia `#E3B877`, laranja `#D98349`.
 - O logótipo é o dela (`_cliente/marca/world-in-logo-preto.pdf`), só recolorido a branco para o fundo escuro.
 - Preços: os que ela publicou no Instagram; os outros `[por confirmar]` (só na pré-visualização). Uma peça sem preço
   não entra no cesto.
-- Pagamento (MB WAY, Multibanco, cartão — Stripe) NÃO está ligado na pré-visualização: o botão avisa.
+- Pagamento (MB WAY, Multibanco, cartão — Stripe; com o cartão, Apple Pay e Google Pay) NÃO está ligado na
+  pré-visualização: o botão avisa. Ao ligar a Stripe: Apple Pay e Google Pay LIGADOS nas formas de pagamento (podem vir
+  desligados) e o PayPal (pedido a 14 dez; juntá-lo então a `pagamentos` ou `carteiras` em content/marca.json).
 - Entrega: CTT em Portugal, continental e ilhas (pelo peso, grátis a partir de 50 €), União Europeia (pelo peso),
   levantar numa das lojas (grátis). A tabela é a da Limas'Crafts (`content/portes.json`).
 - Alojamento: a pré-visualização no GitHub Pages (noindex). **Quando for para o ar com pagamentos, vai para um Worker da

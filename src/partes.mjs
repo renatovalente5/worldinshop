@@ -133,8 +133,8 @@ export function encomendaCorpo() {
         <span class="opcao__texto"><strong>${esc(L(x.nome))}</strong><small>${esc(L(x.frase))}</small></span>
         <span class="opcao__preco" data-entrega-preco="${x.id}">${x.preco === 0 ? t('Grátis', 'Free') : `<small>${t('pelo peso', 'by weight')}</small>`}</span>
       </label>`).join('\n      ');
-  const pagamentos = L(MARCA.pagamentos).map((p, i) => `<label class="opcao opcao--curta"><input type="radio" name="pagamento" value="${esc(p)}"${i === 0 ? ' checked' : ''}><span class="opcao__texto"><strong>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</strong></span></label>`).join('\n      ');
-  return `<form class="encomenda" data-encomenda data-previa="${esc(t('Esta é a pré-visualização: o pagamento (MB WAY, Multibanco e cartão) liga-se quando o site for para o ar. Nenhuma encomenda foi enviada.', 'This is a preview: payment (MB WAY, Multibanco and card) is switched on when the site goes live. No order was sent.'))}" novalidate>
+  const pagamentos = L(MARCA.pagamentos).map((p, i) => `<label class="opcao opcao--curta"><input type="radio" name="pagamento" value="${esc(p)}"${i === 0 ? ' checked' : ''}><span class="opcao__texto"><strong>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</strong>${/^(cartão|card)$/.test(p) && MARCA.carteiras ? `<small>${esc(MARCA.carteiras.join(t(' e ', ' and ')))}</small>` : ''}</span></label>`).join('\n      ');
+  return `<form class="encomenda" data-encomenda data-previa="${esc(t('Esta é a pré-visualização: o pagamento liga-se quando o site for para o ar. Nenhuma encomenda foi enviada.', 'This is a preview: payment is switched on when the site goes live. No order was sent.'))}" novalidate>
   <div class="encomenda__passos">
     <fieldset class="passo">
       <legend>${t('Os seus dados', 'Your details')}</legend>

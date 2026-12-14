@@ -38,6 +38,7 @@
   "tourVirtual": "https://my.matterport.com/show/?m=5es4bAhiq6b",
   "empresa": { "nome": null, "nif": null, "morada": null },
   "pagamentos": { "pt": ["MB WAY", "Multibanco", "cartão"], "en": ["MB WAY", "Multibanco", "card"] },
+  "carteiras": ["Apple Pay", "Google Pay"],
   "portesGratis": 50,
   "entregas": [
     {

@@ -6,7 +6,7 @@ import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, textoGarantia,
   ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, CNPD_URL,
 } from '../legal-comum/index.mjs';
-import { MARCA, esc, url, euros, porConfirmar, pagamentosTexto, t, L, emIngles } from './util.mjs';
+import { MARCA, esc, url, euros, porConfirmar, pagamentosTexto, todosPagamentos, t, L, emIngles } from './util.mjs';
 
 const e = MARCA.empresa;
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
@@ -32,7 +32,7 @@ const TERMOS_PT = () => `
 <h2>1. Quem vende</h2>
 ${identificacao()}
 <h2>2. Como se faz a encomenda</h2>
-${COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: L(MARCA.pagamentos), linguas: ['português', 'inglês'], urlTermos: url('/termos/'), classe: 'passos-legais' })}
+${COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: todosPagamentos(), linguas: ['português', 'inglês'], urlTermos: url('/termos/'), classe: 'passos-legais' })}
 <h2>3. Preços e pagamento</h2>
 <p>Os preços são finais, com o IVA incluído. Os portes aparecem no cesto, antes de pagar. Formas de pagamento: ${esc(pagamentosTexto())}. A encomenda fica confirmada com o pagamento.</p>
 <h2>4. Entregas</h2>

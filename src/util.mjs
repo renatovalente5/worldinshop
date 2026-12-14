@@ -100,8 +100,10 @@ export function preco(p) {
   if (!temPreco(p)) return porConfirmar(t('preço', 'price'));
   return `${p.desde ? `<small>${t('desde', 'from')}</small> ` : ''}${euros(p.preco)}`;
 }
+/** Todas as formas de pagamento: as do formulário e as carteiras (na Stripe, o Apple Pay e o Google Pay vêm com o cartão). */
+export const todosPagamentos = () => [...L(MARCA.pagamentos), ...(MARCA.carteiras || [])];
 export const pagamentosTexto = () => {
-  const p = L(MARCA.pagamentos);
+  const p = todosPagamentos();
   return `${p.slice(0, -1).join(', ')} ${t('ou', 'or')} ${p.at(-1)}`;
 };
 
