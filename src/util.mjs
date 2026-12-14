@@ -4,6 +4,7 @@
 // Os modelos escrevem SEMPRE os caminhos em português (url('/loja/ceramica/')); o url() traduz para a língua da
 // construção. Os textos: t('português', 'english'); no conteúdo, os campos { pt, en } com L(campo).
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const raiz = new URL('..', import.meta.url);
 const ler = (f) => JSON.parse(readFileSync(new URL(f, raiz), 'utf8'));
@@ -70,6 +71,13 @@ export const urlNa = (caminho, lingua) => CFG.base + caminhoEm(caminho, lingua);
 export const urlDaProposta = (v, caminho) => (CFG.propostas[v] ?? '') + caminhoEm(caminho);
 /** Um ficheiro de assets/ (partilhado: fica na A). */
 export const asset = (f) => `${CFG.baseImg}/assets/${f}`;
+// Uma fotografia com a sua versão (8 letras do md5 do ficheiro): quando a fotografia muda (uma mala rodada, uma foto
+// trocada), o endereço muda e nenhuma cache a mostra antiga; as que não mudam continuam em cache.
+const versoes = new Map();
+export const assetV = (f) => {
+  if (!versoes.has(f)) versoes.set(f, createHash('md5').update(readFileSync(new URL(`assets/${f}`, raiz))).digest('hex').slice(0, 8));
+  return `${asset(f)}?v=${versoes.get(f)}`;
+};
 export const absoluto = (u) => (u.startsWith('http') ? u : CFG.site + u);
 
 // ——— o catálogo ———
@@ -106,19 +114,19 @@ export const pagamentosTexto = () => {
 export function foto(nome, { alt = '', sizes = '100vw', classe = '', eager = false, prioridade = false } = {}) {
   const im = IMAGENS[nome];
   if (!im) throw new Error(`Fotografia que não existe: ${nome} (correr scripts/fotos.py e scripts/imagens.py)`);
-  const srcset = im.larguras.map((w) => `${asset(`img/${nome}-${w}.webp`)} ${w}w`).join(', ');
+  const srcset = im.larguras.map((w) => `${assetV(`img/${nome}-${w}.webp`)} ${w}w`).join(', ');
   const meio = im.larguras.find((w) => w >= 720) || im.larguras.at(-1);
-  return `<img src="${asset(`img/${nome}-${meio}.webp`)}" srcset="${srcset}" sizes="${esc(sizes)}" width="${im.w}" height="${im.h}" alt="${esc(alt)}"${classe ? ` class="${classe}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async"${prioridade ? ' fetchpriority="high"' : ''}>`;
+  return `<img src="${assetV(`img/${nome}-${meio}.webp`)}" srcset="${srcset}" sizes="${esc(sizes)}" width="${im.w}" height="${im.h}" alt="${esc(alt)}"${classe ? ` class="${classe}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async"${prioridade ? ' fetchpriority="high"' : ''}>`;
 }
 /** O <link rel="preload"> de uma fotografia (o mesmo srcset/sizes da <img>, para o browser a reaproveitar). */
 export function fotoPreload(nome, sizes = '100vw') {
   const im = IMAGENS[nome];
   if (!im) throw new Error(`Fotografia que não existe: ${nome}`);
-  const srcset = im.larguras.map((w) => `${asset(`img/${nome}-${w}.webp`)} ${w}w`).join(', ');
+  const srcset = im.larguras.map((w) => `${assetV(`img/${nome}-${w}.webp`)} ${w}w`).join(', ');
   return `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset}" imagesizes="${esc(sizes)}" fetchpriority="high">`;
 }
 
-export const fotoJpg = (nome) => asset(`img/${nome}-${IMAGENS[nome].jpg}.jpg`);
+export const fotoJpg = (nome) => assetV(`img/${nome}-${IMAGENS[nome].jpg}.jpg`);
 
 /** Um vídeo da capa (assets/video/<nome>.mp4), mudo, em ciclo; arranca depois do «load» (site.js). */
 export const video = (nome, { classe = '', rotulo = '', poster = true } = {}) =>

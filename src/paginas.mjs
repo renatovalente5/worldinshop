@@ -1,5 +1,5 @@
 // A lista das páginas de uma proposta, na língua da construção (o build.mjs corre-a uma vez por língua).
-import { CATEGORIAS, PRODUTOS, REVENDA, t, L, fotoJpg, asset, url, temPreco, IMAGENS } from './util.mjs';
+import { CATEGORIAS, PRODUTOS, REVENDA, t, L, fotoJpg, assetV, url, temPreco, IMAGENS } from './util.mjs';
 import { documento } from './layout.mjs';
 import { cestoCorpo, encomendaCorpo, revendaCorpo, lojasCorpo, LOJAS_TEXTO, AJUDA, ajudaCorpo, ERRO, nomeDe } from './partes.mjs';
 import { TERMOS, PRIVACIDADE } from './legal.mjs';
@@ -43,7 +43,7 @@ export function paginas(v) {
 
 /** O catálogo que o site.js lê no cesto e na encomenda: { id: { n, p, d, f, u } }. */
 export const catalogo = () => Object.fromEntries(PRODUTOS.flatMap((p) => {
-  const img = (nome) => asset(`img/${nome}-${IMAGENS[nome].larguras[0]}.webp`);
+  const img = (nome) => assetV(`img/${nome}-${IMAGENS[nome].larguras[0]}.webp`);
   // a peça sob consulta não entra no cesto (p: null)
   const base = { n: nomeDe(p), p: temPreco(p) && !p.consulta ? p.preco : null, d: !!p.desde, f: img(p.fotos[0]), u: url(`/produto/${p.id}/`) };
   // a peça com tamanhos ou opções só entra no cesto com o que se escolheu na ficha: id~tamanho+opção

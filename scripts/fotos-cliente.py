@@ -22,7 +22,7 @@ SAIDA = os.path.join(RAIZ, 'media', 'fotos-cliente')
 FOLGA = 1.16         # o quadrado tem a peça e mais 16 %
 MAIOR = 1200
 
-# nome: (ficheiro, folga própria ou None)
+# nome: (ficheiro, folga própria ou None[, graus a rodar para a esquerda, depois de tirar a marca])
 FOTOS = {
     'travessa-pequena-vermelha': ('2026-12-14/59711.jpg', None),
     'polvo-crochet-1': ('2026-12-14/59714.jpg', None),
@@ -87,7 +87,7 @@ FOTOS = {
     'brincos-azulejo-losangos': ('2026-12-14/60089.jpg', None),
     'mala-pequena-1': ('2026-12-14/60092.jpg', None),
     'mala-pequena-2': ('2026-12-14/60093.jpg', None),
-    'mala-grande-1': ('2026-12-14/60095.jpg', None),
+    'mala-grande-1': ('2026-12-14/60095.jpg', None, 90),  # fotografada deitada: a Brenda pediu-a de pé (14 dez)
     'mala-grande-2': ('2026-12-14/60096.jpg', None),
     'carteira-cartoes-verde': ('2026-12-14/60098.jpg', None),
     'carteira-cartoes-amarela': ('2026-12-14/60099.jpg', None),
@@ -212,9 +212,11 @@ if __name__ == '__main__':
     for f in os.listdir(SAIDA):
         if f.endswith('.jpg'):
             os.remove(os.path.join(SAIDA, f))
-    for nome, (ficheiro, folga) in FOTOS.items():
+    for nome, (ficheiro, folga, *rodar) in FOTOS.items():
         im = ImageOps.exif_transpose(Image.open(os.path.join(ORIGEM, ficheiro))).convert('RGB')
         im, pintada = sem_marca_dagua(im)
+        if rodar:
+            im = im.rotate(rodar[0], expand=True)
         x0, y0, x1, y1 = caixa_da_peca(im)
         bw, bh = x1 - x0, y1 - y0
         lado = max(round(max(bw, bh) * (folga or FOLGA)), round(min(im.width, im.height) * 0.55))
