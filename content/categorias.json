@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ceramica",
+    "slug_en": "ceramics",
+    "nome": { "pt": "Cerâmica", "en": "Ceramics" },
+    "frase": { "pt": "Feita em Portugal, muitas vezes pintada à mão.", "en": "Made in Portugal, often painted by hand." },
+    "foto": "cena-jarras",
+    "cor": "#EFA52D"
+  },
+  {
+    "id": "casa",
+    "slug_en": "home",
+    "nome": { "pt": "Casa", "en": "Home" },
+    "frase": { "pt": "Azulejos, cortiça, cestos e peças para a parede.", "en": "Tiles, cork, baskets and pieces for your walls." },
+    "foto": "cena-cestos",
+    "cor": "#8FC799"
+  },
+  {
+    "id": "joias",
+    "slug_en": "jewellery",
+    "nome": { "pt": "Joias", "en": "Jewellery" },
+    "frase": { "pt": "Brincos, colares, pulseiras e anéis.", "en": "Earrings, necklaces, bracelets and rings." },
+    "foto": "cena-pulseiras",
+    "cor": "#C9492F"
+  },
+  {
+    "id": "malas",
+    "slug_en": "bags",
+    "nome": { "pt": "Malas e acessórios", "en": "Bags & accessories" },
+    "frase": { "pt": "Malas, carteiras, pulseiras de cabedal e meias.", "en": "Bags, wallets, leather bracelets and socks." },
+    "foto": "cena-malas",
+    "cor": "#D98349"
+  },
+  {
+    "id": "sabores",
+    "slug_en": "flavours",
+    "nome": { "pt": "Sabores", "en": "Flavours" },
+    "frase": { "pt": "Mel, sal temperado e receitas de Portugal.", "en": "Honey, seasoned salt and Portuguese recipes." },
+    "foto": "cena-mel",
+    "cor": "#E3B877"
+  },
+  {
+    "id": "recordacoes",
+    "slug_en": "souvenirs",
+    "nome": { "pt": "Recordações", "en": "Souvenirs" },
+    "frase": { "pt": "Postais e ímanes para levar Portugal consigo.", "en": "Postcards and magnets to take Portugal home." },
+    "foto": "cena-imanes",
+    "cor": "#80B786"
+  }
+]

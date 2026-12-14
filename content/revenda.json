@@ -1,0 +1,26 @@
+{
+  "marca": "Zaba Zabi",
+  "instagram": "zaba.zabi",
+  "frase": {
+    "pt": "A Zaba Zabi é a nossa marca: brincos, canecas e azulejos feitos à mão em Portugal. Vendemos para lojas de todo o país.",
+    "en": "Zaba Zabi is our own brand: earrings, mugs and tiles handmade in Portugal. We sell to shops all over the country."
+  },
+  "pecas": [
+    { "id": "rev-brincos",
+      "nome": { "pt": "Brincos Zaba Zabi", "en": "Zaba Zabi earrings" },
+      "frase": { "pt": "Vários modelos, em cartão com a marca. Antialérgicos.", "en": "Many designs, on branded cards. Hypoallergenic." },
+      "pvp": 7.5, "fotos": ["rev-brincos-1", "rev-brincos-2", "rev-brincos-3", "rev-brincos-4"] },
+    { "id": "rev-canecas",
+      "nome": { "pt": "Canecas com frase", "en": "Mugs with a phrase" },
+      "frase": { "pt": "Pintadas à mão; cada uma é única.", "en": "Hand-painted; each one is unique." },
+      "pvp": null, "fotos": ["rev-caneca-1", "rev-caneca-2"] },
+    { "id": "rev-tacas",
+      "nome": { "pt": "Taças pintadas", "en": "Painted bowls" },
+      "frase": { "pt": "Pintadas à mão, com uma frase no fundo.", "en": "Hand-painted, with a phrase inside." },
+      "pvp": null, "fotos": ["rev-taca-1"] },
+    { "id": "rev-azulejos",
+      "nome": { "pt": "Azulejos com frase", "en": "Tiles with a phrase" },
+      "frase": { "pt": "Pintados à mão, cada um com a sua frase.", "en": "Hand-painted, each with its own phrase." },
+      "pvp": null, "fotos": ["azulejo-frase-1"] }
+  ]
+}

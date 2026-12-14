@@ -1,0 +1,62 @@
+# A PRÉ-VISUALIZAÇÃO das três propostas no GitHub Pages, a cada envio para a main (e à mão: «Run workflow»).
+#
+# O endereço: https://renatovalente5.github.io/worldinshop/ (a A «Montra»), /propostas/b/ (a B «Vitrine») e
+# /propostas/c/ (a C «Mercado»); o inglês em /en/ de cada uma. É só para mostrar à Brenda: noindex, o robots.txt
+# fechado, sem pagamentos ligados, e o que ela ainda não disse aparece «[por confirmar: …]».
+#
+# Quando a loja for para o ar com pagamentos, sai daqui para um Worker da Cloudflare (regra do CLAUDE.md: um site que
+# vende nunca fica no GitHub Pages).
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publicar
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Construir as três propostas
+        run: sh scripts/construir.sh /worldinshop https://renatovalente5.github.io
+      - name: Conferir o que sai
+        run: |
+          set -eu
+          node scripts/testar.mjs _site /worldinshop
+          for f in index.html 404.html robots.txt .nojekyll propostas/b/index.html propostas/c/index.html en/index.html; do
+            test -f "_site/$f" || { echo "FALTA _site/$f"; exit 1; }
+          done
+          grep -q 'name="robots" content="noindex' _site/index.html || { echo "a pré-visualização tem de ser noindex"; exit 1; }
+          grep -qF '<meta property="og:url" content="https://renatovalente5.github.io/worldinshop/">' _site/index.html || { echo "o endereço do site está errado"; exit 1; }
+          echo "ok: $(find _site -type f | wc -l | tr -d ' ') ficheiros"
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: ./_site
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

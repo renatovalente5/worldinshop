@@ -1,0 +1,65 @@
+{
+  "nome": "World In Shop",
+  "lema": { "pt": "Recordações e artesanato português", "en": "Portuguese souvenirs and crafts" },
+  "descricao": {
+    "pt": "Recordações e artesanato português: cerâmica, azulejos, joias, malas e sabores de Portugal. Duas lojas em Albufeira e envios para todo o país.",
+    "en": "Portuguese souvenirs and crafts: ceramics, tiles, jewellery, bags and flavours of Portugal. Two shops in Albufeira, with delivery across Portugal."
+  },
+  "instagram": "worldinshop",
+  "telefone": "928 371 887",
+  "telefoneIntl": "+351928371887",
+  "email": null,
+  "concelho": "Albufeira",
+  "lojas": [
+    {
+      "id": "i",
+      "nome": "World In Shop I",
+      "morada": "Rua 5 de Outubro, 71",
+      "cp": "8200-109 Albufeira",
+      "zona": { "pt": "Baixa de Albufeira", "en": "Albufeira old town" },
+      "curto": { "pt": "Loja na Baixa de Albufeira", "en": "Shop in Albufeira old town" },
+      "foto": "cena-loja-1",
+      "mapa": "https://www.google.com/maps/search/?api=1&query=World+In+Shop+Rua+5+de+Outubro+71+Albufeira"
+    },
+    {
+      "id": "ii",
+      "nome": "World In Shop II",
+      "morada": "Rua Cais Herculano, 6",
+      "cp": "Albufeira",
+      "zona": { "pt": "Praia dos Pescadores", "en": "Fishermen's Beach" },
+      "curto": { "pt": "Loja na Praia dos Pescadores", "en": "Shop by Fishermen's Beach" },
+      "foto": "cena-loja-2",
+      "mapa": "https://www.google.com/maps/search/?api=1&query=World+In+Shop+II+Rua+Cais+Herculano+6+Albufeira"
+    }
+  ],
+  "horario": { "pt": "Todos os dias, das 10h às 22h30", "en": "Every day, 10 am to 10.30 pm" },
+  "horarioConfirmado": false,
+  "tourVirtual": "https://my.matterport.com/show/?m=5es4bAhiq6b",
+  "empresa": { "nome": null, "nif": null, "morada": null },
+  "pagamentos": { "pt": ["MB WAY", "Multibanco", "cartão"], "en": ["MB WAY", "Multibanco", "card"] },
+  "portesGratis": 50,
+  "entregas": [
+    {
+      "id": "ctt",
+      "nome": { "pt": "Envio por CTT", "en": "Delivery by CTT" },
+      "frase": { "pt": "Portugal continental e ilhas", "en": "Mainland Portugal and the islands" },
+      "preco": null,
+      "gratisAcima": 50,
+      "morada": true
+    },
+    {
+      "id": "loja",
+      "nome": { "pt": "Levantar numa das lojas", "en": "Collect from one of our shops" },
+      "frase": { "pt": "Em Albufeira, sem custos", "en": "In Albufeira, free of charge" },
+      "preco": 0,
+      "morada": false
+    },
+    {
+      "id": "fora",
+      "nome": { "pt": "Envio para fora de Portugal", "en": "Delivery outside Portugal" },
+      "frase": { "pt": "Os portes dependem do país", "en": "Shipping depends on the country" },
+      "preco": null,
+      "morada": true
+    }
+  ]
+}

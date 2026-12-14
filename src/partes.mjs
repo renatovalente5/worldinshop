@@ -1,0 +1,305 @@
+// As peças que as três propostas partilham (cada uma arruma-as e pinta-as à sua maneira no seu CSS): o cartão de uma
+// peça, a grelha, os separadores da loja, a ficha (fotografias e compra), o cesto, a encomenda, a revenda, as lojas,
+// a ajuda e o rodapé de baixo.
+import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
+import {
+  MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
+  produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo,
+} from './util.mjs';
+import { emailHtml } from './legal.mjs';
+
+// ——— navegação ———
+export const NAV = () => [
+  ...CATEGORIAS.map((c) => ({ href: url(`/loja/${c.id}/`), t: L(c.nome), id: c.id })),
+];
+export const textoBotaoEncomenda = () => t(BOTAO_ENCOMENDA, 'Order and pay');
+export const ligacaoLingua = (pg, classe = 'lingua') => {
+  const outra = emIngles() ? 'pt' : 'en';
+  return `<a class="${classe}" href="${urlNa(pg.caminho, outra)}" data-lingua hreflang="${outra}" lang="${outra}" aria-label="${outra === 'en' ? 'English' : 'Português'}">${outra.toUpperCase()}</a>`;
+};
+/** O botão do cesto, com o contador (o site.js põe o número). */
+export const botaoCesto = (classe = 'cesto-botao', { texto = true } = {}) =>
+  `<a class="${classe}" href="${url('/cesto/')}" aria-label="${t('Cesto', 'Bag')}">${icone('cesto')}${texto ? `<span class="${classe}__texto">${t('Cesto', 'Bag')}</span>` : ''}<span class="${classe}__n" data-cesto-n hidden>0</span></a>`;
+
+// ——— uma peça ———
+export const nomeDe = (p) => L(p.nome);
+export const urlDe = (p) => url(`/produto/${p.id}/`);
+/** O cartão de uma peça: o cartão inteiro é a ligação para a ficha. */
+export function cartao(p, { sizes = '(min-width: 1100px) 25vw, 50vw', classe = 'cartao', eager = false } = {}) {
+  const cat = categoria(p.cat);
+  return `<a class="${classe}" href="${urlDe(p)}" style="--cor:${cat.cor}">
+  <span class="${classe}__foto">${foto(p.fotos[0], { alt: '', sizes, eager })}</span>
+  <span class="${classe}__texto">
+    <span class="${classe}__nome">${esc(nomeDe(p))}</span>
+    ${p.marca ? `<span class="${classe}__marca">${esc(p.marca)}</span>` : ''}
+    <span class="${classe}__preco">${preco(p)}</span>
+  </span>
+</a>`;
+}
+export const grelha = (lista, { classe = 'grelha', cartaoClasse = 'cartao', sizes, eager = 0 } = {}) =>
+  `<ul class="${classe}" data-grelha>
+${lista.map((p, i) => `<li>${cartao(p, { classe: cartaoClasse, sizes, eager: i < eager })}</li>`).join('\n')}
+</ul>`;
+
+/** Os separadores da loja: mudam a grelha no sítio (site.js: fetch + pushState), sem saltar para o topo. */
+export function separadores(atual, { classe = 'separadores' } = {}) {
+  const itens = [{ id: null, t: t('Tudo', 'All'), href: url('/loja/') }, ...CATEGORIAS.map((c) => ({ id: c.id, t: L(c.nome), href: url(`/loja/${c.id}/`) }))];
+  return `<nav class="${classe}" aria-label="${t('Categorias', 'Categories')}" data-separadores>
+  <ul>${itens.map((i) => `<li><a href="${i.href}"${i.id === atual ? ' aria-current="page"' : ''}>${esc(i.t)}</a></li>`).join('')}</ul>
+</nav>`;
+}
+
+// ——— a ficha ———
+/** As fotografias da ficha: uma faixa que desliza (com os pontos no telemóvel) e as miniaturas. */
+export function galeria(p, { modo = 'baixo', sizes = '(min-width: 900px) 50vw, 100vw' } = {}) {
+  const n = p.fotos.length;
+  const alt = (i) => `${nomeDe(p)}${n > 1 ? ` (${i + 1}/${n})` : ''}`;
+  return `<div class="galeria galeria--${modo}" data-galeria>
+  <div class="galeria__faixa" data-galeria-faixa${n > 1 ? ` tabindex="0" aria-label="${t('Fotografias', 'Photos')}"` : ''}>
+    ${p.fotos.map((f, i) => `<figure class="galeria__foto">${foto(f, { alt: alt(i), sizes, eager: i === 0, prioridade: i === 0 })}</figure>`).join('\n    ')}
+  </div>
+  ${n > 1 ? `<div class="galeria__minis">
+    ${p.fotos.map((f, i) => `<button type="button" class="galeria__mini" data-galeria-mini="${i}" aria-label="${t('Fotografia', 'Photo')} ${i + 1} ${t('de', 'of')} ${n}"${i === 0 ? ' aria-current="true"' : ''}>${foto(f, { alt: '', sizes: '96px' })}</button>`).join('\n    ')}
+  </div>` : ''}
+</div>`;
+}
+
+/** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
+export function compra(p, { classe = 'ficha' } = {}) {
+  const cat = categoria(p.cat);
+  const form = temPreco(p)
+    ? `<form class="${classe}__form" data-juntar data-id="${p.id}">
+    <div class="quantidade" data-quantidade>
+      <button type="button" data-menos aria-label="${t('Menos um', 'One less')}">${icone('menos')}</button>
+      <input type="number" name="q" value="1" min="1" max="20" inputmode="numeric" aria-label="${t('Quantidade', 'Quantity')}">
+      <button type="button" data-mais aria-label="${t('Mais um', 'One more')}">${icone('mais')}</button>
+    </div>
+    <button class="botao ${classe}__juntar" type="submit">${icone('cesto')}<span>${t('Adicionar ao cesto', 'Add to bag')}</span></button>
+  </form>`
+    : `<p class="${classe}__sem-preco">${t('Esta peça entra no cesto quando tiver o preço.', 'This piece can go in the bag once it has a price.')}</p>`;
+  return `<div class="${classe}__info">
+  <p class="${classe}__cat"><a href="${url(`/loja/${cat.id}/`)}">${esc(L(cat.nome))}</a></p>
+  <h1 class="${classe}__nome">${esc(nomeDe(p))}</h1>
+  ${p.marca ? `<p class="${classe}__marca">${esc(p.marca)}</p>` : ''}
+  <p class="${classe}__preco">${preco(p)}</p>
+  <p class="${classe}__frase">${esc(L(p.frase))}</p>
+  ${form}
+  <ul class="${classe}__linhas">
+    <li>${icone('carrinha')}<span>${t(`Portes grátis em Portugal a partir de ${eurosRedondo(MARCA.portesGratis)}`, `Free delivery in Portugal from ${eurosRedondo(MARCA.portesGratis)}`)}</span></li>
+    <li>${icone('loja')}<span>${t('Ou levante numa das lojas, em Albufeira', 'Or collect it from one of our shops in Albufeira')}</span></li>
+  </ul>
+</div>`;
+}
+export const relacionados = (p, n = 4) => PRODUTOS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, n);
+
+// ——— o cesto ———
+export const cestoCorpo = () => `<div class="cesto" data-cesto>
+  <div class="cesto__vazio" data-cesto-vazio hidden>
+    <p>${t('O cesto está vazio.', 'Your bag is empty.')}</p>
+    <a class="botao" href="${url('/loja/')}">${t('Ver a loja', 'Browse the shop')}</a>
+  </div>
+  <div class="cesto__cheio" data-cesto-cheio hidden>
+    <ul class="cesto__lista" data-cesto-lista></ul>
+    <aside class="cesto__resumo">
+      <p class="cesto__linha"><span>${t('Subtotal', 'Subtotal')}</span><b data-cesto-subtotal></b></p>
+      <p class="cesto__portes" data-cesto-portes></p>
+      <a class="botao botao--largo" href="${url('/encomenda/')}">${t('Finalizar encomenda', 'Checkout')}</a>
+      <a class="cesto__continuar" href="${url('/loja/')}">${t('Continuar a comprar', 'Continue shopping')}</a>
+    </aside>
+  </div>
+</div>`;
+
+// ——— a encomenda ———
+const campo = (nome, rotulo, { tipo = 'text', auto = '', obrigatorio = true, extra = '' } = {}) =>
+  `<label class="campo"><span>${rotulo}${obrigatorio ? '' : ` <small>(${t('opcional', 'optional')})</small>`}</span><input type="${tipo}" name="${nome}"${auto ? ` autocomplete="${auto}"` : ''}${obrigatorio ? ' required' : ''}${extra}></label>`;
+export function encomendaCorpo() {
+  const entregas = MARCA.entregas.map((x, i) => `<label class="opcao">
+        <input type="radio" name="entrega" value="${x.id}" data-morada="${x.morada ? 1 : 0}" data-preco="${x.preco ?? ''}" data-gratis="${x.gratisAcima ?? ''}"${i === 0 ? ' checked' : ''}>
+        <span class="opcao__texto"><strong>${esc(L(x.nome))}</strong><small>${esc(L(x.frase))}</small></span>
+        <span class="opcao__preco" data-entrega-preco="${x.id}">${x.preco === 0 ? t('Grátis', 'Free') : x.gratisAcima ? `${porConfirmar(t('portes', 'cost'))}` : porConfirmar(t('portes', 'cost'))}</span>
+      </label>`).join('\n      ');
+  const pagamentos = L(MARCA.pagamentos).map((p, i) => `<label class="opcao opcao--curta"><input type="radio" name="pagamento" value="${esc(p)}"${i === 0 ? ' checked' : ''}><span class="opcao__texto"><strong>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</strong></span></label>`).join('\n      ');
+  return `<form class="encomenda" data-encomenda data-previa="${esc(t('Esta é a pré-visualização: o pagamento (MB WAY, Multibanco e cartão) liga-se quando o site for para o ar. Nenhuma encomenda foi enviada.', 'This is a preview: payment (MB WAY, Multibanco and card) is switched on when the site goes live. No order was sent.'))}" novalidate>
+  <div class="encomenda__passos">
+    <fieldset class="passo">
+      <legend>${t('Os seus dados', 'Your details')}</legend>
+      ${campo('nome', t('Nome', 'Name'), { auto: 'name' })}
+      ${campo('email', 'Email', { tipo: 'email', auto: 'email' })}
+      ${campo('telemovel', t('Telemóvel', 'Mobile'), { tipo: 'tel', auto: 'tel' })}
+    </fieldset>
+    <fieldset class="passo">
+      <legend>${t('Entrega', 'Delivery')}</legend>
+      ${entregas}
+      <div class="encomenda__loja" data-so-loja hidden>
+        <label class="campo"><span>${t('Em que loja?', 'Which shop?')}</span><select name="loja">${MARCA.lojas.map((l) => `<option value="${l.id}">${esc(l.nome)} — ${esc(L(l.zona))}</option>`).join('')}</select></label>
+      </div>
+      <div class="encomenda__morada" data-so-morada>
+        ${campo('morada', t('Morada', 'Address'), { auto: 'street-address' })}
+        <div class="campos-2">
+          ${campo('cp', t('Código postal', 'Postcode'), { auto: 'postal-code' })}
+          ${campo('localidade', t('Localidade', 'Town'), { auto: 'address-level2' })}
+        </div>
+        <div data-so-fora hidden>${campo('pais', t('País', 'Country'), { auto: 'country-name' })}</div>
+      </div>
+    </fieldset>
+    <fieldset class="passo">
+      <legend>${t('Pagamento', 'Payment')}</legend>
+      <div class="opcoes-linha">
+      ${pagamentos}
+      </div>
+      ${campo('nif', t('NIF para a fatura', 'Tax number (NIF) for the invoice'), { obrigatorio: false, extra: ' inputmode="numeric"' })}
+    </fieldset>
+  </div>
+  <aside class="encomenda__resumo">
+    <h2>${t('Resumo', 'Summary')}</h2>
+    <ul class="resumo__lista" data-resumo-lista></ul>
+    <p class="resumo__linha"><span>${t('Subtotal', 'Subtotal')}</span><b data-resumo-subtotal></b></p>
+    <p class="resumo__linha"><span>${t('Portes', 'Delivery')}</span><b data-resumo-portes></b></p>
+    <p class="resumo__linha resumo__total"><span>Total</span><b data-resumo-total></b></p>
+    <p class="resumo__nota">${t('Ao encomendar, aceita os', 'By ordering, you accept the')} <a href="${url('/termos/')}">${t('termos e condições', 'terms and conditions')}</a>.</p>
+    <button class="botao botao--largo" type="submit">${icone('cadeado')}<span>${textoBotaoEncomenda()}</span></button>
+    <p class="resumo__pagamentos">${esc(pagamentosTexto())}</p>
+  </aside>
+</form>`;
+}
+
+// ——— a revenda ———
+export function revendaCorpo() {
+  const pecas = REVENDA.pecas.map((r) => `<li class="revenda__peca" data-revenda-peca="${r.id}">
+        <span class="revenda__foto">${foto(r.fotos[0], { alt: L(r.nome), sizes: '(min-width: 900px) 200px, 40vw' })}</span>
+        <span class="revenda__texto">
+          <strong>${esc(L(r.nome))}</strong>
+          <small>${esc(L(r.frase))}</small>
+          <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: ${porConfirmar(t('preço', 'price'))}</span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
+        </span>
+        <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}"></label>
+      </li>`).join('\n      ');
+  const contactos = `<ul class="revenda__contactos">
+        <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a></li>
+        <li>${icone('instagram')}${fora(instagramUrl(REVENDA.instagram), '@' + esc(REVENDA.instagram))}</li>
+        <li>${icone('email')}${emailHtml()}</li>
+      </ul>`;
+  return `<div class="revenda" data-revenda data-previa="${esc(t('Esta é a pré-visualização: o pedido de revenda liga-se quando o site for para o ar. Nada foi enviado.', 'This is a preview: wholesale orders are switched on when the site goes live. Nothing was sent.'))}">
+  <div class="revenda__portas" data-revenda-portas>
+    <section class="revenda__porta">
+      <h2>${icone('cadeado')}${t('Já é revendedor?', 'Already a reseller?')}</h2>
+      <p>${t('Escreva o seu email. Enviamos um código para entrar e ver os preços de revenda.', 'Enter your email. We will send you a code to sign in and see the wholesale prices.')}</p>
+      <form class="revenda__form" data-revenda-email novalidate>
+        <label class="campo"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>
+        <button class="botao" type="submit">${t('Receber o código', 'Get the code')}</button>
+      </form>
+      <form class="revenda__form" data-revenda-codigo hidden novalidate>
+        <label class="campo"><span>${t('Código de 6 algarismos', '6-digit code')}</span><input type="text" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <button class="botao" type="submit">${t('Entrar', 'Sign in')}</button>
+        <p class="revenda__demo">${t('Na pré-visualização não se envia nenhum email: escreva 123456.', 'In this preview no email is sent: type 123456.')}</p>
+      </form>
+    </section>
+    <section class="revenda__porta">
+      <h2>${icone('loja')}${t('Quer ser revendedor?', 'Want to become a reseller?')}</h2>
+      <p>${t('Fale connosco. Depois de combinarmos, o seu email passa a entrar aqui.', 'Get in touch. Once we have agreed, your email will be able to sign in here.')}</p>
+      ${contactos}
+    </section>
+  </div>
+  <form class="revenda__catalogo" data-revenda-catalogo hidden>
+    <div class="revenda__ola"><p data-revenda-ola></p><button type="button" class="ligacao" data-revenda-sair>${t('Sair', 'Sign out')}</button></div>
+    <ul class="revenda__lista">
+      ${pecas}
+    </ul>
+    <p class="revenda__nota">${t('Mínimos por modelo e prazos', 'Minimum per design and lead times')}: ${porConfirmar(t('condições de revenda', 'wholesale terms'))}</p>
+    <button class="botao" type="submit">${t('Enviar o pedido de revenda', 'Send the wholesale order')}</button>
+  </form>
+</div>`;
+}
+
+// ——— as lojas ———
+export const loja = (l, { classe = 'loja-cartao', sizes = '(min-width: 900px) 40vw, 100vw' } = {}) => `<article class="${classe}">
+  <div class="${classe}__foto">${foto(l.foto, { alt: `${l.nome}, ${L(l.zona)}`, sizes })}</div>
+  <div class="${classe}__texto">
+    <h3>${esc(l.nome)}</h3>
+    <p class="${classe}__zona">${esc(L(l.zona))}</p>
+    <p>${esc(l.morada)}<br>${esc(l.cp)}</p>
+    <p>${esc(L(MARCA.horario))}${MARCA.horarioConfirmado ? '' : ` ${porConfirmar(t('horário de inverno', 'winter hours'))}`}</p>
+    ${fora(l.mapa, `${icone('mapa')}<span>${t('Como chegar', 'Directions')}</span>`, `class="${classe}__mapa"`)}
+  </div>
+</article>`;
+export const LOJAS_TEXTO = () => ({
+  titulo: t('As nossas lojas', 'Our shops'),
+  frase: t('Produtos portugueses, artesanato, CDs de fado e comércio justo, em duas lojas em Albufeira.', 'Portuguese products, crafts, fado CDs and fair trade, in two shops in Albufeira.'),
+});
+export const lojasCorpo = () => `<div class="lojas">
+  ${MARCA.lojas.map((l) => loja(l)).join('\n  ')}
+</div>
+<ul class="lojas__extra">
+  <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a> <small>(${t('chamada para a rede móvel nacional', 'call to a Portuguese mobile number')})</small></li>
+  <li>${icone('instagram')}${fora(instagramUrl(), '@' + esc(MARCA.instagram))}</li>
+  <li>${icone('ver')}${fora(MARCA.tourVirtual, t('Visita virtual a uma das lojas', 'Virtual tour of one of our shops'))}</li>
+</ul>`;
+
+// ——— a ajuda ———
+export const AJUDA = () => ({
+  titulo: t('Ajuda', 'Help'),
+  frase: t('Como comprar, os portes, o pagamento e as trocas.', 'How to buy, delivery, payment and returns.'),
+  seccoes: [
+    {
+      id: 'comprar', t: t('Como comprar', 'How to buy'), html: `<p>${t(
+        'Escolha as peças, junte-as ao cesto e, no fim, diga como quer receber: em casa, por CTT, ou numa das lojas em Albufeira.',
+        'Choose your pieces, add them to the bag and, at the end, tell us how you want to receive them: at home by CTT, or from one of our shops in Albufeira.')}</p>` },
+    {
+      id: 'portes', t: t('Portes e entregas', 'Delivery'), html: `<ul class="lista-entregas">
+${MARCA.entregas.map((x) => `  <li><strong>${esc(L(x.nome))}</strong> <span>${esc(L(x.frase))}</span> <b>${x.preco === 0 ? t('Grátis', 'Free') : porConfirmar(t('portes', 'cost'))}</b></li>`).join('\n')}
+</ul>
+<p>${t(`Em Portugal, os portes são grátis a partir de ${eurosRedondo(MARCA.portesGratis)}.`, `In Portugal, delivery is free from ${eurosRedondo(MARCA.portesGratis)}.`)}</p>` },
+    {
+      id: 'pagamento', t: t('Pagamento', 'Payment'), html: `<p>${t(
+        `${esc(pagamentosTexto())}, no fim da encomenda. Recebe a confirmação por email.`,
+        `${esc(pagamentosTexto())}, at the end of your order. You receive the confirmation by email.`)}</p>` },
+    {
+      id: 'trocas', t: t('Trocas e devoluções', 'Returns'), html: `<p>${t(
+        'Tem 14 dias, a contar da entrega, para desistir da compra.',
+        'You have 14 days from delivery to change your mind.')} <a href="${url('/termos/#livre-resolucao')}">${t('Como fazer', 'How to do it')}</a>.</p>
+<p>${t('Se uma peça chegar partida, diga-nos com uma fotografia e resolvemos.', 'If a piece arrives broken, send us a photo and we will put it right.')}</p>` },
+    {
+      id: 'revenda', t: t('Revenda', 'Wholesale'), html: `<p>${t('Tem uma loja? Veja a', 'Do you have a shop? See our')} <a href="${url('/revenda/')}">${t('página da revenda', 'wholesale page')}</a>.</p>` },
+  ],
+});
+export const ajudaCorpo = () => `<div class="ajuda">
+${AJUDA().seccoes.map((s) => `  <section class="ajuda__seccao" id="${s.id}">
+    <h2>${s.t}</h2>
+    ${s.html}
+  </section>`).join('\n')}
+</div>`;
+
+// ——— o rodapé (o mesmo conteúdo nas três; cada proposta arruma-o e pinta-o à sua maneira) ———
+// A marca (logótipo, frase, Instagram) e três colunas curtas: a Loja, a Ajuda e «Lojas e envios» (onde estão as lojas,
+// como se envia e como se paga). Sem morada inteira, horário, telefone nem NIF: vivem nas páginas das lojas e nos termos.
+export const rodapeMarca = () => `<div class="rodape__marca">
+    <a class="rodape__logo" href="${url('/')}" aria-label="World In Shop, ${t('página inicial', 'home page')}">${logotipo({ eager: false })}</a>
+    <p>${t('Recordações e artesanato português, em Albufeira.', 'Portuguese souvenirs and crafts, in Albufeira.')}</p>
+    <p class="rodape__redes"><a href="${instagramUrl()}" target="_blank" rel="noopener" aria-label="Instagram @${MARCA.instagram} ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('instagram')}</a></p>
+  </div>`;
+export const rodapeColunas = () => `<nav class="rodape__col rodape__col--loja" aria-label="${t('Loja', 'Shop')}">
+    <h2>${t('Loja', 'Shop')}</h2>
+    <ul>${CATEGORIAS.map((c) => `<li><a href="${url(`/loja/${c.id}/`)}" style="--cor:${c.cor}">${esc(L(c.nome))}</a></li>`).join('')}<li><a href="${url('/revenda/')}">${t('Revenda', 'Wholesale')}</a></li></ul>
+  </nav>
+  <nav class="rodape__col rodape__col--ajuda" aria-label="${t('Ajuda', 'Help')}">
+    <h2>${t('Ajuda', 'Help')}</h2>
+    <ul>${AJUDA().seccoes.slice(0, 4).map((s) => `<li><a href="${url(`/ajuda/#${s.id}`)}">${s.t}</a></li>`).join('')}</ul>
+  </nav>
+  <div class="rodape__col rodape__col--envios">
+    <h2>${t('Lojas e envios', 'Shops & delivery')}</h2>
+    <ul class="rodape__envios">
+      ${MARCA.lojas.map((l) => `<li>${icone('loja')}<a href="${url('/lojas/')}">${esc(L(l.curto))}</a></li>`).join('\n      ')}
+      <li>${icone('carrinha')}<span>${t('Envios por CTT para todo o país', 'CTT delivery across Portugal')}</span></li>
+      <li>${icone('cadeado')}<span>${esc(pagamentosTexto())}</span></li>
+    </ul>
+  </div>`;
+
+// ——— o rodapé de baixo (igual nas três): «©» à esquerda, legais à direita ———
+export const rodapeBase = (classe = 'rodape') => `<div class="${classe}__base">
+  <span class="${classe}__copy">© ${ANO} World In Shop</span>
+  <span class="${classe}__legais"><a href="${url('/termos/')}">${t('Termos', 'Terms')}</a> · <a href="${url('/privacidade/')}">${t('Privacidade', 'Privacy')}</a> · ${livroReclamacoes({ variante: 'discreto', texto: t('Livro de Reclamações', 'Complaints Book'), lingua: CFG.lingua === 'en' ? 'en' : 'pt' })}</span>
+</div>`;
+export const ERRO = () => ({
+  titulo: t('Esta página não existe.', 'This page doesn’t exist.'),
+  frase: t('Mas as peças continuam todas na loja.', 'But all the pieces are still in the shop.'),
+});
