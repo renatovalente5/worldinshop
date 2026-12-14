@@ -1,4 +1,4 @@
-// As páginas legais (iguais nas três propostas; noindex e fora do mapa do site). O português vem da legal-comum; o
+// As páginas legais (iguais nas duas propostas; noindex e fora do mapa do site). O português vem da legal-comum; o
 // inglês é a tradução (prevalece o português). Quem vende fala no plural («nós»): são duas lojas.
 // O que a Brenda ainda não disse (firma, NIF, morada da sede, email) aparece «[por confirmar: …]».
 // QUANDO O PORTUGUÊS MUDAR (uma legal-comum nova), rever o inglês.

@@ -1,4 +1,4 @@
-// As peças que as três propostas partilham (cada uma arruma-as e pinta-as à sua maneira no seu CSS): o cartão de uma
+// As peças que as duas propostas partilham (cada uma arruma-as e pinta-as à sua maneira no seu CSS): o cartão de uma
 // peça, a grelha, os separadores da loja, a ficha (fotografias e compra), o cesto, a encomenda, a revenda, as lojas,
 // a ajuda e o rodapé de baixo.
 import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
@@ -269,7 +269,7 @@ ${AJUDA().seccoes.map((s) => `  <section class="ajuda__seccao" id="${s.id}">
   </section>`).join('\n')}
 </div>`;
 
-// ——— o rodapé (o mesmo conteúdo nas três; cada proposta arruma-o e pinta-o à sua maneira) ———
+// ——— o rodapé (o mesmo conteúdo nas duas; cada proposta arruma-o e pinta-o à sua maneira) ———
 // A marca (logótipo, frase, Instagram) e três colunas curtas: a Loja, a Ajuda e «Lojas e envios» (onde estão as lojas,
 // como se envia e como se paga). Sem morada inteira, horário, telefone nem NIF: vivem nas páginas das lojas e nos termos.
 export const rodapeMarca = () => `<div class="rodape__marca">
@@ -294,7 +294,7 @@ export const rodapeColunas = () => `<nav class="rodape__col rodape__col--loja" a
     </ul>
   </div>`;
 
-// ——— o rodapé de baixo (igual nas três): «©» à esquerda, legais à direita ———
+// ——— o rodapé de baixo (igual nas duas): «©» à esquerda, legais à direita ———
 export const rodapeBase = (classe = 'rodape') => `<div class="${classe}__base">
   <span class="${classe}__copy">© ${ANO} World In Shop</span>
   <span class="${classe}__legais"><a href="${url('/termos/')}">${t('Termos', 'Terms')}</a> · <a href="${url('/privacidade/')}">${t('Privacidade', 'Privacy')}</a> · ${livroReclamacoes({ variante: 'discreto', texto: t('Livro de Reclamações', 'Complaints Book'), lingua: CFG.lingua === 'en' ? 'en' : 'pt' })}</span>

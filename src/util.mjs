@@ -1,4 +1,4 @@
-// Peças pequenas que as três propostas usam: a configuração da construção, o conteúdo, as línguas (PT na raiz, EN em
+// Peças pequenas que as duas propostas usam: a configuração da construção, o conteúdo, as línguas (PT na raiz, EN em
 // /en/ com os endereços traduzidos), escapar texto, imagens, preços, ícones e o «[por confirmar]».
 //
 // Os modelos escrevem SEMPRE os caminhos em português (url('/loja/ceramica/')); o url() traduz para a língua da

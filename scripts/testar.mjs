@@ -54,7 +54,7 @@ for (const p of paginas) {
   }
 }
 
-for (const pasta of ['', 'propostas/b', 'propostas/c']) {
+for (const pasta of ['', 'propostas/b']) {
   for (const lingua of ['', 'en']) {
     const f = join(SAIDA, pasta, lingua, 'catalogo.json');
     if (!existsSync(f)) { falha(`falta ${relative(SAIDA, f)}`); continue; }
@@ -67,9 +67,10 @@ for (const pasta of ['', 'propostas/b', 'propostas/c']) {
     }
   }
 }
-for (const f of ['index.html', '404.html', 'en/404.html', 'robots.txt', '.nojekyll', 'propostas/b/index.html', 'propostas/c/en/index.html']) {
+for (const f of ['index.html', '404.html', 'en/404.html', 'robots.txt', '.nojekyll', 'propostas/b/index.html', 'propostas/b/en/index.html']) {
   if (!existsSync(join(SAIDA, f))) falha(`falta ${f}`);
 }
+if (existsSync(join(SAIDA, 'propostas/c'))) falha('a proposta C saiu a 14 dez 2026: não se publica');
 if (existsSync(join(SAIDA, 'robots.txt')) && !/Disallow: \/\s*$/m.test(readFileSync(join(SAIDA, 'robots.txt'), 'utf8'))) falha('o robots.txt devia fechar o site (pré-visualização)');
 
 if (falhas.length) {

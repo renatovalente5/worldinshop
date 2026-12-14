@@ -2,7 +2,7 @@
 // barrinha para trocar de proposta e o aviso (o «role=status» que o site.js usa).
 import { CFG, MARCA, esc, t, L, url, urlNa, urlDaProposta, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles } from './util.mjs';
 
-const NOMES = { a: 'Montra', b: 'Vitrine', c: 'Mercado' };
+const NOMES = { a: 'Montra', b: 'Vitrine' };
 
 /** Os textos curtos que o site.js mostra (na língua da página). */
 const textosJs = () => JSON.stringify({
@@ -27,7 +27,7 @@ const textosJs = () => JSON.stringify({
 });
 
 /**
- * @param {object} v a proposta (src/a.mjs, b.mjs, c.mjs)
+ * @param {object} v a proposta (src/a.mjs, b.mjs)
  * @param {{ caminho: string, titulo?: string, descricao?: string, corpo: string, classe?: string, imagem?: string,
  *   tipo?: string, legal?: boolean }} pg
  */

@@ -1,4 +1,4 @@
-// O comportamento das três propostas (o HTML de cada uma usa os mesmos data-*): o cesto (guardado só no browser), o
+// O comportamento das duas propostas (o HTML de cada uma usa os mesmos data-*): o cesto (guardado só no browser), o
 // contador, o menu do telemóvel, as filas com setas, a galeria da ficha, os separadores da loja que mudam no sítio,
 // a encomenda e a revenda (na pré-visualização não se envia nada: aparece o aviso) e os vídeos da capa.
 (() => {

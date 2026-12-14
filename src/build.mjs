@@ -1,6 +1,6 @@
-// Constrói UMA proposta, nas duas línguas (PT na raiz, EN em /en/): src/build.mjs --variante=a|b|c --base=… --saida=…
-// As três juntas: sh scripts/construir.sh. A A copia os ficheiros partilhados (assets/) e escreve o robots.txt; a B e a
-// C usam os da A (--base-img).
+// Constrói UMA proposta, nas duas línguas (PT na raiz, EN em /en/): src/build.mjs --variante=a|b --base=… --saida=…
+// As duas juntas: sh scripts/construir.sh. A A copia os ficheiros partilhados (assets/) e escreve o robots.txt; a B
+// usa os da A (--base-img).
 import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CFG, LINGUAS, caminhoEm } from './util.mjs';

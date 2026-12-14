@@ -1,7 +1,7 @@
-# A PRÉ-VISUALIZAÇÃO das três propostas no GitHub Pages, a cada envio para a main (e à mão: «Run workflow»).
+# A PRÉ-VISUALIZAÇÃO das duas propostas no GitHub Pages, a cada envio para a main (e à mão: «Run workflow»).
 #
-# O endereço: https://renatovalente5.github.io/worldinshop/ (a A «Montra»), /propostas/b/ (a B «Vitrine») e
-# /propostas/c/ (a C «Mercado»); o inglês em /en/ de cada uma. É só para mostrar à Brenda: noindex, o robots.txt
+# O endereço: https://renatovalente5.github.io/worldinshop/ (a A «Montra») e /propostas/b/ (a B «Vitrine»); o inglês
+# em /en/ de cada uma. É só para mostrar à Brenda: noindex, o robots.txt
 # fechado, sem pagamentos ligados, e o que ela ainda não disse aparece «[por confirmar: …]».
 #
 # Quando a loja for para o ar com pagamentos, sai daqui para um Worker da Cloudflare (regra do CLAUDE.md: um site que
@@ -31,13 +31,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: Construir as três propostas
+      - name: Construir as duas propostas
         run: sh scripts/construir.sh /worldinshop https://renatovalente5.github.io
       - name: Conferir o que sai
         run: |
           set -eu
           node scripts/testar.mjs _site /worldinshop
-          for f in index.html 404.html robots.txt .nojekyll propostas/b/index.html propostas/c/index.html en/index.html; do
+          for f in index.html 404.html robots.txt .nojekyll propostas/b/index.html propostas/b/en/index.html en/index.html; do
             test -f "_site/$f" || { echo "FALTA _site/$f"; exit 1; }
           done
           grep -q 'name="robots" content="noindex' _site/index.html || { echo "a pré-visualização tem de ser noindex"; exit 1; }
