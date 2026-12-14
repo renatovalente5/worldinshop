@@ -132,6 +132,43 @@
   });
   desenharCesto();
 
+  // ——— partilhar o cesto: uma ligação com as peças (a loja manda-a a um cliente pelo WhatsApp; ele abre-a e paga) ———
+  // As peças vão como «id:quantidade» separadas por vírgulas, com tudo o que não é letra, algarismo, «-» ou «.» em %XX:
+  // o WhatsApp faz negrito com *, itálico com _ e risca com ~, e estragava a ligação.
+  if ($('[data-cesto]')) {
+    const recebido = new URLSearchParams(location.search).get('cesto');
+    if (recebido != null) {
+      const itens = recebido.split(',').map((s) => {
+        const [id, q] = s.split(':');
+        return { id, q: Math.max(1, Math.min(99, parseInt(q, 10) || 1)) };
+      }).filter((x) => x.id);
+      catalogo().then((cat) => {
+        const bons = itens.filter((x) => cat[x.id] && cat[x.id].p != null);
+        history.replaceState(null, '', location.pathname);
+        if (!bons.length) return;
+        gravarCesto(bons);
+        desenharCesto();
+        avisar(escHtml(T.cestoRecebido));
+      });
+    }
+  }
+  document.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-cesto-partilhar]')) return;
+    const c = lerCesto();
+    if (!c.length) return;
+    const seguro = (s) => encodeURIComponent(s).replace(/[!'()*~_]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`);
+    const ligacao = `${location.origin}${location.pathname}?cesto=${seguro(c.map((x) => `${x.id}:${x.q}`).join(','))}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: T.partilharTitulo, url: ligacao }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(ligacao);
+      avisar(escHtml(T.ligacaoCopiada), 6);
+    } catch {
+      avisar(`${escHtml(T.ligacaoCopiar)} <a href="${escHtml(ligacao)}">${escHtml(ligacao)}</a>`, 15);
+    }
+  });
+
   // ——— a encomenda ———
   const E = $('[data-encomenda]');
   function desenharResumo() {

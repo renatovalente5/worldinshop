@@ -189,6 +189,10 @@ main { display: block; outline: none; }
 .cesto__linha { display: flex; justify-content: space-between; gap: 12px; font-size: 1.125rem; }
 .cesto__portes { font-size: .9375rem; color: var(--suave); }
 .cesto__continuar { justify-self: center; font-size: .9375rem; }
+.cesto__partilhar { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--suave); font: inherit; font-size: .9375rem; cursor: pointer; }
+.cesto__partilhar:hover { color: var(--tinta); }
+.cesto__partilhar .icone { width: 20px; height: 20px; }
+.aviso a { word-break: break-all; }
 
 /* ——— a encomenda ——— */
 .encomenda { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: start; }

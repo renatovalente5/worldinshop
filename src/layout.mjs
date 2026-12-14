@@ -23,6 +23,10 @@ const textosJs = () => JSON.stringify({
   codigoErrado: t('O código não está certo.', 'That code is not right.'),
   emailErrado: t('Escreva um email válido.', 'Please enter a valid email.'),
   nadaPedido: t('Escolha a quantidade de pelo menos uma peça.', 'Choose a quantity for at least one piece.'),
+  partilharTitulo: t('O cesto na World In Shop', 'Your bag at World In Shop'),
+  ligacaoCopiada: t('Copiei a ligação do cesto: cole-a numa conversa, por exemplo no WhatsApp.', 'Bag link copied: paste it into a chat, for example on WhatsApp.'),
+  ligacaoCopiar: t('Copie esta ligação:', 'Copy this link:'),
+  cestoRecebido: t('Este é o cesto que lhe enviaram.', 'This is the bag that was shared with you.'),
   minimo: t('{p}: o mínimo são {n} unidades.', '{p}: the minimum is {n} units.'),
   moeda: emIngles() ? 'en' : 'pt',
 });

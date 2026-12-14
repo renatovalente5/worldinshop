@@ -119,6 +119,7 @@ export const cestoCorpo = () => `<div class="cesto" data-cesto>
       <p class="cesto__portes" data-cesto-portes></p>
       <a class="botao botao--largo" href="${url('/encomenda/')}">${t('Finalizar encomenda', 'Checkout')}</a>
       <a class="cesto__continuar" href="${url('/loja/')}">${t('Continuar a comprar', 'Continue shopping')}</a>
+      <button type="button" class="cesto__partilhar" data-cesto-partilhar>${icone('partilhar')}<span>${t('Partilhar o cesto', 'Share this bag')}</span></button>
     </aside>
   </div>
 </div>`;
