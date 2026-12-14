@@ -249,7 +249,8 @@ export const lojasCorpo = () => `<div class="lojas">
 </div>
 <ul class="lojas__extra">
   <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a> <small>(${t('chamada para a rede móvel nacional', 'call to a Portuguese mobile number')})</small></li>
-  <li>${icone('instagram')}${fora(instagramUrl(), '@' + esc(MARCA.instagram))}</li>
+  ${MARCA.email ? `<li>${icone('email')}${emailHtml()}</li>
+  ` : ''}<li>${icone('instagram')}${fora(instagramUrl(), '@' + esc(MARCA.instagram))}</li>
   <li>${icone('ver')}${fora(MARCA.tourVirtual, t('Visita virtual a uma das lojas', 'Virtual tour of one of our shops'))}</li>
 </ul>`;
 

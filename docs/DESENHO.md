@@ -88,5 +88,5 @@ vermelhão `#C9492F`, verde-salva `#8FC799`, areia `#E3B877`, laranja `#D98349`.
 
 ## Por confirmar com a Brenda
 
-O peso de cada peça (para os portes); prazo de envio; quem pode entrar na revenda; email da loja; firma, NIF e morada
-(termos e privacidade); horário de inverno.
+O peso de cada peça (para os portes); prazo de envio; quem pode entrar na revenda; firma, NIF e morada (termos e
+privacidade); horário de inverno. O email da loja deu-o a 14 dez (content/marca.json).
