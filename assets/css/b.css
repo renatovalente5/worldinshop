@@ -14,7 +14,7 @@
   --acento: #3b6d44; --acento-tinta: #fff; --botao: #3b6d44; --botao-tinta: #fff;
   --raio: 14px; --raio-botao: 999px;
 }
-.campo input, .campo select, .opcao, .revenda__q input { border-radius: 12px; }
+.campo input, .campo select, .campo textarea, .opcao, .revenda__q input { border-radius: 12px; }
 .botao { font-weight: 700; padding: 12px 28px; }
 
 /* ——— cabeçalho: o logótipo ao meio (a Brenda, 14 dez 2026: «podias só pôr o World In Shop no meio»), o menu à esquerda,
@@ -129,7 +129,10 @@
 .pagina--ficha .bloco { padding-left: 0; padding-right: 0; }
 @media (min-width: 900px) {
   .galeria--lado { grid-template-columns: 76px minmax(0, 1fr); align-items: start; }
-  .galeria--lado .galeria__minis { order: -1; flex-direction: column; flex-wrap: nowrap; }
+  /* a coluna das miniaturas: da altura da fotografia (não conta para a altura da linha) e desliza quando são muitas */
+  .galeria--lado .galeria__minis { order: -1; flex-direction: column; flex-wrap: nowrap; align-self: stretch; contain: size; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; }
+  .galeria--lado .galeria__minis::-webkit-scrollbar { display: none; }
+  .galeria--lado .galeria__mini { flex: none; }
   .galeria--lado .galeria__mini { width: 76px; height: 76px; }
   .ficha__info { position: sticky; top: 100px; }
 }

@@ -39,6 +39,56 @@
   ],
   "jpg": 720
  },
+ "anel-olho-azul": {
+  "w": 872,
+  "h": 872,
+  "larguras": [
+   360,
+   720,
+   872
+  ],
+  "jpg": 720
+ },
+ "anel-pedra-roxa": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "anel-pedras-verdes": {
+  "w": 845,
+  "h": 845,
+  "larguras": [
+   360,
+   720,
+   845
+  ],
+  "jpg": 720
+ },
+ "anel-pedras-vermelhas": {
+  "w": 845,
+  "h": 845,
+  "larguras": [
+   360,
+   720,
+   845
+  ],
+  "jpg": 720
+ },
+ "azeite-lata": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "azulejo-1": {
   "w": 1080,
   "h": 1080,
@@ -88,6 +138,96 @@
   ],
   "jpg": 690
  },
+ "azulejo-frase-arte": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-casa-gato": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-energia": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-fluir": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-gato-feliz": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-inspirar": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-notificacao": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-plano": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "azulejo-frase-terapeuta": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "azulejo-zaba-1": {
   "w": 1080,
   "h": 1080,
@@ -128,7 +268,67 @@
   ],
   "jpg": 720
  },
- "base-sardinhas-1": {
+ "base-copos-quadrada-verde": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "base-copos-quadrada": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "base-copos-redonda": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "base-panelas-grande": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "base-panelas-pequena": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "bases-copos": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "bloco-bordado": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -139,6 +339,56 @@
   "jpg": 720
  },
  "brincos-azulejo-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-azulejo-losangos": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-azulejo-ovais": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-azulejo-redondos-amarelos": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-azulejo-redondos-azuis": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-azulejo-redondos-pequenos": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -168,6 +418,46 @@
   ],
   "jpg": 720
  },
+ "brincos-grandes-3": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-grandes-4": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-grandes-5": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-grandes-6": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "brincos-pedra-1": {
   "w": 1080,
   "h": 1080,
@@ -188,6 +478,116 @@
   ],
   "jpg": 720
  },
+ "brincos-pequenos-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-10": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-11": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-3": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-4": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-5": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-6": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-7": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-8": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "brincos-pequenos-9": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "buzio-1": {
   "w": 753,
   "h": 753,
@@ -195,6 +595,76 @@
    360,
    720,
    753
+  ],
+  "jpg": 720
+ },
+ "caderno-algarve": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "caderno-gato": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "caderno-inhale": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "caderno-limited": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "caderno-people": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "caderno-portugal": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "caderno-weird": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
   ],
   "jpg": 720
  },
@@ -241,6 +711,26 @@
  "carteira-2": {
   "w": 1080,
   "h": 1081,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "carteira-cartoes-amarela": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "carteira-cartoes-verde": {
+  "w": 1080,
+  "h": 1080,
   "larguras": [
    360,
    720,
@@ -438,6 +928,16 @@
   ],
   "jpg": 720
  },
+ "cha-lata": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "chavena-cafe-1": {
   "w": 1080,
   "h": 1080,
@@ -455,6 +955,16 @@
    360,
    720,
    1080
+  ],
+  "jpg": 720
+ },
+ "chavena-cafe-3": {
+  "w": 961,
+  "h": 961,
+  "larguras": [
+   360,
+   720,
+   961
   ],
   "jpg": 720
  },
@@ -479,6 +989,16 @@
   "jpg": 720
  },
  "copo-frase-3": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "copos-flores": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -517,7 +1037,37 @@
   ],
   "jpg": 640
  },
+ "iman-ceramica-varios": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "iman-ceramica": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "iman-portas-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "iman-sardinhas": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -567,6 +1117,96 @@
   ],
   "jpg": 720
  },
+ "lata-ceramica-amarela": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "lata-ceramica-azul-escura": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "lata-ceramica-azul-esverdeada": {
+  "w": 1049,
+  "h": 1049,
+  "larguras": [
+   360,
+   720,
+   1049
+  ],
+  "jpg": 720
+ },
+ "lata-ceramica-vermelha": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "linogravura-conchas": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "linogravura-lagos": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "linogravura-pontos-e-linhas": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "linogravura-sardinhas": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "linogravuras": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "livro-1": {
   "w": 1080,
   "h": 1080,
@@ -607,6 +1247,46 @@
   ],
   "jpg": 720
  },
+ "mala-grande-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "mala-grande-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "mala-pequena-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "mala-pequena-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "meias-1": {
   "w": 1080,
   "h": 1080,
@@ -618,6 +1298,16 @@
   "jpg": 720
  },
  "mel-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "mel-algarve": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -657,6 +1347,56 @@
   ],
   "jpg": 720
  },
+ "peixe-ceramica-1": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "peixe-ceramica-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "peixe-ceramica-3": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "peixe-ceramica-4": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "peixe-ceramica-5": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "pendente-1": {
   "w": 1080,
   "h": 1080,
@@ -668,6 +1408,16 @@
   "jpg": 720
  },
  "pendente-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "piri-piri": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -707,6 +1457,16 @@
   ],
   "jpg": 720
  },
+ "porta-moedas": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "postal-1": {
   "w": 1080,
   "h": 1080,
@@ -718,6 +1478,56 @@
   "jpg": 720
  },
  "postal-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "postal-grande-abraco": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "postal-grande-gatos": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "postal-pequeno-abraco": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "postal-pequeno-gato-preto": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "postal-pequeno-rapariga": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -837,6 +1647,96 @@
   ],
   "jpg": 720
  },
+ "pulseira-duas-pedras-branca-pulso": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "pulseira-duas-pedras-branca": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "pulseira-duas-pedras-laranja-pulso": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "pulseira-duas-pedras-laranja": {
+  "w": 845,
+  "h": 845,
+  "larguras": [
+   360,
+   720,
+   845
+  ],
+  "jpg": 720
+ },
+ "pulseira-pedra-branca": {
+  "w": 845,
+  "h": 845,
+  "larguras": [
+   360,
+   720,
+   845
+  ],
+  "jpg": 720
+ },
+ "pulseira-pedra-verde-clara": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "pulseira-pedra-verde-escura": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "rapa-alho-azul-esverdeado": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "rapa-alho-vermelho": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "rev-brincos-1": {
   "w": 1080,
   "h": 1080,
@@ -905,6 +1805,16 @@
   ],
   "jpg": 720
  },
+ "sabonetes": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
  "sal-1": {
   "w": 1080,
   "h": 1080,
@@ -946,6 +1856,16 @@
   "jpg": 720
  },
  "sardinha-ceramica-2": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "sardinhas-chocolate": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -1035,7 +1955,7 @@
   ],
   "jpg": 720
  },
- "travessa-mini-1": {
+ "travessa-mini-amarela": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -1045,7 +1965,7 @@
   ],
   "jpg": 720
  },
- "travessa-pequena-1": {
+ "travessa-mini-azul": {
   "w": 1080,
   "h": 1080,
   "larguras": [
@@ -1055,7 +1975,87 @@
   ],
   "jpg": 720
  },
- "travessa-pequena-2": {
+ "travessa-mini-colorida": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-mini-preta": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-pequena-amarela": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-pequena-azul": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-pequena-preta": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-pequena-vermelha": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-torteira-azul": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessa-torteira-colorida": {
+  "w": 1080,
+  "h": 1080,
+  "larguras": [
+   360,
+   720,
+   1080
+  ],
+  "jpg": 720
+ },
+ "travessas-medidas": {
   "w": 1080,
   "h": 1080,
   "larguras": [

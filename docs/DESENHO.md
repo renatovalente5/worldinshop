@@ -60,8 +60,9 @@ vermelhão `#C9492F`, verde-salva `#8FC799`, areia `#E3B877`, laranja `#D98349`.
 
 ## Regras
 
-- Fotografias reais do Instagram dela (`_cliente/instagram/media`), recortadas a 1:1 com a peça inteira
-  (`scripts/fotos.py`). Nada de imagens geradas.
+- Fotografias reais dela: desde 14 dez, as que mandou pelo WhatsApp (`_cliente/whatsapp/<dia>/<n.º>.jpg`, recortadas a
+  1:1 e sem a marca «Dola AI» por `scripts/fotos-cliente.py`); antes, as do Instagram (`scripts/fotos.py`). Nada de
+  imagens geradas.
 - O logótipo é o dela (`_cliente/marca/world-in-logo-preto.pdf`), só recolorido a branco para o fundo escuro.
 - Preços: os que ela publicou no Instagram; os outros `[por confirmar]` (só na pré-visualização). Uma peça sem preço
   não entra no cesto.
@@ -71,8 +72,21 @@ vermelhão `#C9492F`, verde-salva `#8FC799`, areia `#E3B877`, laranja `#D98349`.
 - Alojamento: a pré-visualização no GitHub Pages (noindex). **Quando for para o ar com pagamentos, vai para um Worker da
   Cloudflare** (regra do CLAUDE.md: lojas nunca no GitHub Pages).
 
+## O catálogo dela (WhatsApp, 14 dez 2026, à tarde)
+
+- Mandou as peças de todas as categorias, com fotografias, preços, medidas e variantes. O catálogo passou a ser só o
+  dela (`content/produtos.json`, 43 peças): as que eu tinha tirado do Instagram saíram.
+- **Opções de uma peça** (`opcoes`: cor, modelo, sabor…), além dos `tamanhos`: cada opção pode ter a sua fotografia
+  (escolher «Vermelho» mostra a lata vermelha) e entra no cesto com o nome (`id+opcao`, `id~tamanho+opcao`).
+- **Zaba Zabi**: categoria nova, a marca dela (brincos, azulejos, copos, chávenas, velas e cadernos).
+- **Sob consulta** (`consulta: true`): peças que nem sempre há (peixes de cerâmica, copos com flores, blocos bordados).
+  Mostram o preço «desde» e, em vez do cesto, «Perguntar pelo WhatsApp» com o nome da peça já escrito.
+- **Revenda**: as peças que vende às lojas, cada uma com o mínimo (10, 12 ou 24 unidades, sortidas ou à escolha) e um
+  campo de notas. **Os preços de revenda não entram no repositório (é público)**: estão em
+  `_cliente/revenda-precos.json` e só aparecem no site a sério, atrás da entrada das lojas.
+- Fichas com muitas fotografias: as miniaturas deslizam numa fila (telemóvel) ou numa coluna da altura da fotografia (B).
+
 ## Por confirmar com a Brenda
 
-O resto da lista de produtos e preços (ela manda 2 ou 3 fotografias por categoria); o peso de cada peça (para os
-portes); prazo de envio; preços de revenda da Zaba Zabi e quem pode entrar; email da loja; firma, NIF e morada (termos
-e privacidade); horário de inverno.
+O peso de cada peça (para os portes); prazo de envio; quem pode entrar na revenda; email da loja; firma, NIF e morada
+(termos e privacidade); horário de inverno.

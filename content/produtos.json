@@ -1,188 +1,1846 @@
 [
-  {"id": "copo-com-frase", "cat": "ceramica", "marca": "Zaba Zabi", "novo": true,
-    "nome": {"pt": "Copo com frase", "en": "Cup with a phrase"},
-    "frase": {"pt": "Pintado à mão, sem asa, com uma frase diferente em cada copo.", "en": "Hand-painted, without a handle, with a different phrase on each cup."},
-    "preco": 7, "fotos": ["copo-frase-1", "copo-frase-2", "copo-frase-3", "caneca-1", "caneca-2"] },
-  {"id": "chavena-de-cafe", "cat": "ceramica", "marca": "Zaba Zabi", "novo": true,
-    "nome": {"pt": "Chávena de café com frase", "en": "Espresso cup with a phrase"},
-    "frase": {"pt": "Pintada à mão, com asa e uma frase diferente em cada chávena.", "en": "Hand-painted, with a handle and a different phrase on each cup."},
-    "preco": 6, "fotos": ["chavena-cafe-1", "chavena-cafe-2", "caneca-3"] },
-  {"id": "taca-colorida", "cat": "ceramica",
-    "nome": {"pt": "Taça pequena colorida", "en": "Small colourful bowl"},
-    "frase": {"pt": "Feita à mão em Portugal, em cores vivas. Cada uma é diferente.", "en": "Handmade in Portugal in bright colours. Each one is different."},
-    "preco": null, "fotos": ["taca-1", "taca-2", "taca-3"] },
-  {"id": "pratinho-com-flores", "cat": "ceramica",
-    "nome": {"pt": "Pratinho com flores", "en": "Small plate with flowers"},
-    "frase": {"pt": "Feito à mão, com flores estampadas. Há em dois tamanhos.", "en": "Handmade, with printed flowers. Comes in two sizes."},
-    "preco": 12.5, "desde": true, "fotos": ["pratinho-1", "pratinho-2", "pratinho-3"] },
-  {"id": "prato-com-relevo", "cat": "ceramica",
-    "nome": {"pt": "Prato com flores em relevo", "en": "Plate with raised flowers"},
-    "frase": {"pt": "Feito em Portugal, com flores em relevo e cores suaves.", "en": "Made in Portugal, with raised flowers in soft colours."},
-    "preco": 12, "desde": true, "fotos": ["prato-relevo-1", "prato-relevo-2", "prato-relevo-3"] },
-  {"id": "jarro-de-verao", "cat": "ceramica",
-    "nome": {"pt": "Jarro de verão", "en": "Summer jug"},
-    "frase": {"pt": "Cores frescas de verão. Há em dois tamanhos.", "en": "Fresh summer colours. Comes in two sizes."},
-    "preco": 23, "desde": true, "fotos": ["jarro-1"] },
-  {"id": "jarra-ondulada", "cat": "ceramica",
-    "nome": {"pt": "Jarra alta ondulada", "en": "Tall wavy vase"},
-    "frase": {"pt": "Feita à mão em Portugal, em várias cores.", "en": "Handmade in Portugal, in several colours."},
-    "preco": null, "fotos": ["jarra-1", "jarra-2"] },
-  {"id": "travessa-sardinhas", "cat": "ceramica",
-    "nome": {"pt": "Travessa com sardinhas", "en": "Sardine serving dish"},
-    "frase": {"pt": "Cerâmica pintada com sardinhas, para levar à mesa. Há em dois tamanhos.", "en": "Ceramic painted with sardines, to bring to the table. Comes in two sizes."},
-    "tamanhos": [{"id": "mini", "nome": {"pt": "Mini", "en": "Mini"}, "preco": 14.9}, {"id": "pequena", "nome": {"pt": "Pequena", "en": "Small"}, "preco": 19.9}],
-    "preco": null, "fotos": ["travessa-pequena-1", "travessa-pequena-2", "travessa-mini-1", "travessa-1"] },
-  {"id": "sardinha-de-ceramica", "cat": "ceramica", "novo": true,
-    "nome": {"pt": "Sardinha pequena de cerâmica", "en": "Small ceramic sardine"},
-    "frase": {"pt": "Sardinhas de cerâmica pintadas, em várias cores e padrões.", "en": "Painted ceramic sardines, in many colours and patterns."},
-    "preco": 5, "fotos": ["sardinha-ceramica-1", "sardinha-ceramica-2"] },
-  {"id": "pote-com-tampa", "cat": "ceramica",
-    "nome": {"pt": "Pote com tampa de madeira", "en": "Jar with a wooden lid"},
-    "frase": {"pt": "Cerâmica com sardinhas desenhadas e tampa de madeira.", "en": "Ceramic with drawn sardines and a wooden lid."},
-    "preco": null, "fotos": ["pote-1"] },
-  {"id": "azulejo-com-frase", "cat": "casa", "marca": "Zaba Zabi",
-    "nome": {"pt": "Azulejo com frase", "en": "Tile with a phrase"},
-    "frase": {"pt": "Pintado à mão, cada um com a sua frase.", "en": "Hand-painted, each with its own phrase."},
-    "preco": 5, "fotos": ["azulejo-zaba-1", "azulejo-zaba-2", "azulejo-frase-1", "azulejo-frase-2"] },
-  {"id": "azulejo-de-autor", "cat": "casa",
-    "nome": {"pt": "Azulejo de autor", "en": "Artist's tile"},
-    "frase": {"pt": "Azulejo pintado, feito em Portugal.", "en": "Painted tile, made in Portugal."},
-    "preco": null, "fotos": ["azulejo-1", "azulejo-2", "azulejo-3"] },
-  {"id": "base-de-cortica", "cat": "casa",
-    "nome": {"pt": "Base de cortiça pintada", "en": "Painted cork trivet"},
-    "frase": {"pt": "Base para tachos quentes, só à venda nas nossas lojas.", "en": "A trivet for hot pans, sold only in our shops."},
-    "preco": null, "fotos": ["base-1", "base-2"] },
-  {"id": "base-de-cortica-sardinhas", "cat": "casa", "novo": true,
-    "nome": {"pt": "Base de cortiça com sardinhas", "en": "Cork trivet with sardines"},
-    "frase": {"pt": "Para pousar as panelas quentes: quatro sardinhas de cortiça, com um cordão para pendurar.", "en": "For hot pans: four cork sardines, with a rope to hang it up."},
-    "preco": 10, "fotos": ["base-sardinhas-1"] },
-  {"id": "peixe-de-barco", "cat": "casa",
-    "nome": {"pt": "Peixe de madeira de barco", "en": "Fish made from boat wood"},
-    "frase": {"pt": "Feito com madeira de barcos de pesca que já não navegam. Cada peixe é único.", "en": "Made from the wood of old fishing boats. Every fish is unique."},
-    "preco": null, "fotos": ["peixe-1"] },
-  {"id": "andorinha-de-parede", "cat": "casa",
-    "nome": {"pt": "Andorinha de parede", "en": "Wall swallow"},
-    "frase": {"pt": "A andorinha de Portugal, em cerâmica, para pôr na parede. Há em três tamanhos.", "en": "The Portuguese swallow in ceramic, to hang on the wall. Comes in three sizes."},
-    "tamanhos": [{"id": "pequena", "nome": {"pt": "Pequena", "en": "Small"}, "preco": 5.5}, {"id": "media", "nome": {"pt": "Média", "en": "Medium"}, "preco": 7}, {"id": "grande", "nome": {"pt": "Grande", "en": "Large"}, "preco": 8.5}],
-    "fotos": ["andorinhas-cores-1", "andorinhas-1"] },
-  {"id": "vela-em-taca", "cat": "casa", "marca": "Zaba Zabi", "novo": true,
-    "nome": {"pt": "Vela em taça pintada", "en": "Candle in a painted bowl"},
-    "frase": {"pt": "Uma vela numa taça de cerâmica pintada à mão, com flores secas.", "en": "A candle in a hand-painted ceramic bowl, with dried flowers."},
-    "preco": 9.9, "fotos": ["vela-taca-1"] },
-  {"id": "espanta-espiritos", "cat": "casa",
-    "nome": {"pt": "Espanta-espíritos", "en": "Dreamcatcher"},
-    "frase": {"pt": "Fitas coloridas e uma frase no centro.", "en": "Colourful ribbons with a phrase in the middle."},
-    "preco": null, "fotos": ["espanta-1", "espanta-2"] },
-  {"id": "cesto-de-palma", "cat": "casa",
-    "nome": {"pt": "Cesto de palma", "en": "Palm basket"},
-    "frase": {"pt": "Entrançado à mão, para plantas ou para arrumar.", "en": "Hand-woven, for plants or storage."},
-    "preco": null, "fotos": ["cesto-1", "cesto-2"] },
-  {"id": "brincos-zaba-zabi", "cat": "joias", "marca": "Zaba Zabi",
-    "nome": {"pt": "Brincos Zaba Zabi", "en": "Zaba Zabi earrings"},
-    "frase": {"pt": "Feitos à mão em Portugal e antialérgicos. Cada par é único.", "en": "Handmade in Portugal and hypoallergenic. Every pair is unique."},
-    "preco": 7.5, "fotos": ["zaba-1", "zaba-2"] },
-  {"id": "brincos-grandes-zaba-zabi", "cat": "joias", "marca": "Zaba Zabi", "novo": true,
-    "nome": {"pt": "Brincos grandes Zaba Zabi", "en": "Large Zaba Zabi earrings"},
-    "frase": {"pt": "Grandes e coloridos, num cartão com a marca. Feitos em Portugal e antialérgicos.", "en": "Big and colourful, on a branded card. Made in Portugal and hypoallergenic."},
-    "preco": 8.5, "fotos": ["brincos-grandes-1", "brincos-grandes-2"] },
-  {"id": "colar-de-surf", "cat": "joias",
-    "nome": {"pt": "Colar de surf", "en": "Surf necklace"},
-    "frase": {"pt": "Uma prancha de madeira num fio com contas.", "en": "A wooden surfboard on a beaded cord."},
-    "preco": 6.5, "fotos": ["surf-1", "surf-2"] },
-  {"id": "brincos-de-buzio", "cat": "joias",
-    "nome": {"pt": "Brincos de búzio", "en": "Cowrie shell earrings"},
-    "frase": {"pt": "Búzios coloridos, para combinar com o verão.", "en": "Colourful cowrie shells to go with summer."},
-    "preco": 3.5, "fotos": ["buzio-1"] },
-  {"id": "pulseira-com-pedra", "cat": "joias",
-    "nome": {"pt": "Pulseira com pedra", "en": "Bangle with a stone"},
-    "frase": {"pt": "Banhada a ouro, com uma pedra de cor.", "en": "Gold-plated, with a coloured stone."},
-    "preco": null, "fotos": ["pulseira-1", "pulseira-2"] },
-  {"id": "brincos-com-pedra", "cat": "joias",
-    "nome": {"pt": "Brincos com pedra", "en": "Stone earrings"},
-    "frase": {"pt": "Dourados, com pedras de cor.", "en": "Gold-tone, with coloured stones."},
-    "preco": null, "fotos": ["brincos-pedra-1", "brincos-pedra-2"] },
-  {"id": "brincos-de-azulejo", "cat": "joias",
-    "nome": {"pt": "Brincos de azulejo", "en": "Tile earrings"},
-    "frase": {"pt": "Com o desenho dos azulejos portugueses.", "en": "With the pattern of Portuguese tiles."},
-    "preco": null, "fotos": ["brincos-azulejo-1"] },
-  {"id": "anel-com-pedra", "cat": "joias",
-    "nome": {"pt": "Anel com pedra", "en": "Ring with a stone"},
-    "frase": {"pt": "Dourado, com uma pedra de cor.", "en": "Gold-tone, with a coloured stone."},
-    "preco": null, "fotos": ["anel-1", "anel-2"] },
-  {"id": "carteira", "cat": "malas",
-    "nome": {"pt": "Carteira", "en": "Wallet"},
-    "frase": {"pt": "Prática, com padrões e cores à escolha.", "en": "Practical, in a choice of patterns and colours."},
-    "preco": null, "fotos": ["carteira-1", "carteira-2"] },
-  {"id": "mala-a-tiracolo", "cat": "malas",
-    "nome": {"pt": "Mala a tiracolo", "en": "Crossbody bag"},
-    "frase": {"pt": "Com a aba em padrão de leopardo ou de zebra.", "en": "With a leopard or zebra print flap."},
-    "preco": null, "fotos": ["tiracolo-1", "tiracolo-2"] },
-  {"id": "mala-com-borla", "cat": "malas", "novo": true,
-    "nome": {"pt": "Mala com aba de leopardo", "en": "Bag with a leopard-print flap"},
-    "frase": {"pt": "Verde, com a aba em padrão de leopardo e uma borla.", "en": "Green, with a leopard-print flap and a tassel."},
-    "preco": 38, "fotos": ["mala-borla-1"] },
-  {"id": "mala-de-cabedal", "cat": "malas",
-    "nome": {"pt": "Mala de cabedal", "en": "Leather bag"},
-    "frase": {"pt": "Em cabedal, de várias cores.", "en": "In leather, in several colours."},
-    "preco": null, "fotos": ["mala-1"] },
-  {"id": "pulseira-de-cabedal", "cat": "malas",
-    "nome": {"pt": "Pulseira de cabedal", "en": "Leather bracelet"},
-    "frase": {"pt": "Feita à mão em Portugal, em várias combinações de cores.", "en": "Handmade in Portugal, in many colour combinations."},
-    "preco": 14, "fotos": ["pulseira-cabedal-1"] },
-  {"id": "meias-chule", "cat": "malas",
-    "nome": {"pt": "Meias Chulé", "en": "Chulé socks"},
-    "frase": {"pt": "Meias com desenhos portugueses.", "en": "Socks with Portuguese designs."},
-    "preco": 4.5, "fotos": ["meias-1"] },
-  {"id": "pendente-para-o-carro", "cat": "malas",
-    "nome": {"pt": "Pendente para o carro", "en": "Car hanging decoration"},
-    "frase": {"pt": "Feito em Portugal, com uma borla. Dois por 12 €.", "en": "Made in Portugal, with a tassel. Two for €12."},
-    "preco": null, "fotos": ["pendente-1", "pendente-2"] },
-  {"id": "sal-temperado", "cat": "sabores",
-    "nome": {"pt": "Sal temperado", "en": "Seasoned salt"},
-    "frase": {"pt": "Sal com especiarias, num tubo de vidro com rolha.", "en": "Salt with spices, in a glass tube with a cork."},
-    "preco": 3.5, "fotos": ["sal-1"] },
-  {"id": "mel-em-tubo", "cat": "sabores",
-    "nome": {"pt": "Mel em tubo", "en": "Honey in a tube"},
-    "frase": {"pt": "Mel português num tubo pequeno, fácil de levar na viagem.", "en": "Portuguese honey in a small tube, easy to take on your trip."},
-    "preco": null, "fotos": ["mel-tubo-1", "mel-tubo-2"] },
-  {"id": "mel-em-frasco", "cat": "sabores",
-    "nome": {"pt": "Mel em frasco", "en": "Honey in a jar"},
-    "frase": {"pt": "Mel português, num frasco de vidro.", "en": "Portuguese honey in a glass jar."},
-    "preco": null, "fotos": ["mel-1"] },
-  {"id": "livro-portugal-a-mesa", "cat": "sabores",
-    "nome": {"pt": "Livro «Portugal à Mesa»", "en": "“Portugal à Mesa” book"},
-    "frase": {"pt": "Receitas da cozinha tradicional portuguesa.", "en": "Recipes from traditional Portuguese cooking."},
-    "preco": null, "fotos": ["livro-1", "livro-2"] },
-  {"id": "postal-ilustrado", "cat": "recordacoes",
-    "nome": {"pt": "Postal ilustrado", "en": "Illustrated postcard"},
-    "frase": {"pt": "Postais com ilustrações divertidas.", "en": "Postcards with fun illustrations."},
-    "preco": 2.2, "fotos": ["postal-1", "postal-2"] },
-  {"id": "iman-com-areia", "cat": "recordacoes",
-    "nome": {"pt": "Íman com areia", "en": "Sand magnet"},
-    "frase": {"pt": "Um íman com areia e uma paisagem de Portugal.", "en": "A magnet with sand and a Portuguese landscape."},
-    "preco": 2.7, "fotos": ["iman-areia-1"] },
-  {"id": "iman-saudades", "cat": "recordacoes",
-    "nome": {"pt": "Íman «Saudades de Portugal»", "en": "“Saudades de Portugal” magnet"},
-    "frase": {"pt": "As portas e os azulejos de Portugal num íman.", "en": "Portugal's doors and tiles on a magnet."},
-    "preco": null, "fotos": ["iman-portas-1"] },
-  {"id": "polvo-de-crochet", "cat": "recordacoes", "novo": true,
-    "nome": {"pt": "Polvo de crochet", "en": "Crochet octopus"},
-    "frase": {"pt": "Feito em crochet, em várias cores, com chapéu.", "en": "Crocheted in many colours, with a little hat."},
-    "preco": 16, "fotos": ["polvo-crochet-1"] },
-  {"id": "postal-com-sementes", "cat": "recordacoes",
-    "nome": {"pt": "Postal com sementes", "en": "Seed postcard"},
-    "frase": {"pt": "Depois de lido, planta-se: o papel tem sementes.", "en": "Once read, plant it: the paper has seeds in it."},
-    "preco": 3.5, "fotos": ["postal-sementes-1"] },
-  {"id": "kit-de-cultivo", "cat": "recordacoes",
-    "nome": {"pt": "Kit de cultivo em cortiça", "en": "Cork grow kit"},
-    "frase": {"pt": "Sementes num vaso de cortiça, prontas a plantar.", "en": "Seeds in a cork pot, ready to plant."},
-    "preco": null, "fotos": ["kit-1"] },
-  {"id": "porta-chaves-sardinha-colorida", "cat": "recordacoes",
-    "nome": {"pt": "Porta-chaves sardinha colorida", "en": "Colourful sardine keyring"},
-    "frase": {"pt": "Sardinha de tecido em padrões coloridos, com olhos grandes e argola para as chaves.", "en": "A fabric sardine in colourful patterns, with big eyes and a key ring."},
-    "preco": 6, "fotos": ["porta-chaves-olhos-1", "sardinha-2", "sardinha-1"] },
-  {"id": "porta-chaves-sardinha", "cat": "recordacoes",
-    "nome": {"pt": "Porta-chaves sardinha", "en": "Sardine keyring"},
-    "frase": {"pt": "Sardinha de tecido estampado, com argola para as chaves.", "en": "A sardine in printed fabric, with a key ring."},
-    "preco": 5, "fotos": ["porta-chaves-tecido-1"] }
+  {
+    "id": "travessa-mini-sardinhas",
+    "cat": "ceramica",
+    "novo": true,
+    "nome": {
+      "pt": "Travessa mini com sardinhas",
+      "en": "Mini sardine dish"
+    },
+    "frase": {
+      "pt": "Travessa de cerâmica com sardinhas, 13 × 16 cm. Vem numa caixa.",
+      "en": "Ceramic dish with sardines, 13 × 16 cm. Comes in a box."
+    },
+    "preco": 16.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "azul",
+          "nome": {
+            "pt": "Azul",
+            "en": "Blue"
+          },
+          "foto": "travessa-mini-azul"
+        },
+        {
+          "id": "preta",
+          "nome": {
+            "pt": "Preto e branco",
+            "en": "Black and white"
+          },
+          "foto": "travessa-mini-preta"
+        },
+        {
+          "id": "colorida",
+          "nome": {
+            "pt": "Várias cores",
+            "en": "Multicoloured"
+          },
+          "foto": "travessa-mini-colorida"
+        },
+        {
+          "id": "amarela",
+          "nome": {
+            "pt": "Amarelo e azul",
+            "en": "Yellow and blue"
+          },
+          "foto": "travessa-mini-amarela"
+        }
+      ]
+    },
+    "fotos": [
+      "travessa-mini-azul",
+      "travessa-mini-preta",
+      "travessa-mini-colorida",
+      "travessa-mini-amarela"
+    ]
+  },
+  {
+    "id": "travessa-pequena-sardinhas",
+    "cat": "ceramica",
+    "nome": {
+      "pt": "Travessa pequena com sardinhas",
+      "en": "Small sardine dish"
+    },
+    "frase": {
+      "pt": "Travessa de cerâmica com sardinhas, 26 × 14 cm. Vem numa caixa.",
+      "en": "Ceramic dish with sardines, 26 × 14 cm. Comes in a box."
+    },
+    "preco": 19.9,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "azul",
+          "nome": {
+            "pt": "Azul",
+            "en": "Blue"
+          },
+          "foto": "travessa-pequena-azul"
+        },
+        {
+          "id": "amarela",
+          "nome": {
+            "pt": "Amarelo e azul",
+            "en": "Yellow and blue"
+          },
+          "foto": "travessa-pequena-amarela"
+        },
+        {
+          "id": "preta",
+          "nome": {
+            "pt": "Preto e branco",
+            "en": "Black and white"
+          },
+          "foto": "travessa-pequena-preta"
+        },
+        {
+          "id": "vermelha",
+          "nome": {
+            "pt": "Azul e vermelho",
+            "en": "Blue and red"
+          },
+          "foto": "travessa-pequena-vermelha"
+        }
+      ]
+    },
+    "fotos": [
+      "travessa-pequena-azul",
+      "travessa-pequena-amarela",
+      "travessa-pequena-preta",
+      "travessa-pequena-vermelha"
+    ]
+  },
+  {
+    "id": "travessa-torteira-sardinhas",
+    "cat": "ceramica",
+    "nome": {
+      "pt": "Travessa torteira com sardinhas",
+      "en": "Long sardine dish"
+    },
+    "frase": {
+      "pt": "Travessa de cerâmica com sardinhas, 33 × 15 cm. Vem numa caixa.",
+      "en": "Ceramic dish with sardines, 33 × 15 cm. Comes in a box."
+    },
+    "preco": 29.9,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "colorida",
+          "nome": {
+            "pt": "Várias cores",
+            "en": "Multicoloured"
+          },
+          "foto": "travessa-torteira-colorida"
+        },
+        {
+          "id": "azul",
+          "nome": {
+            "pt": "Azul",
+            "en": "Blue"
+          },
+          "foto": "travessa-torteira-azul"
+        }
+      ]
+    },
+    "fotos": [
+      "travessa-torteira-colorida",
+      "travessa-torteira-azul"
+    ]
+  },
+  {
+    "id": "lata-de-ceramica",
+    "cat": "ceramica",
+    "novo": true,
+    "nome": {
+      "pt": "Lata de cerâmica",
+      "en": "Ceramic sardine tin"
+    },
+    "frase": {
+      "pt": "Uma lata de sardinhas em cerâmica, com 11 × 7 × 3 cm.",
+      "en": "A sardine tin made of ceramic, 11 × 7 × 3 cm."
+    },
+    "preco": 14.9,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "amarelo",
+          "nome": {
+            "pt": "Amarelo",
+            "en": "Yellow"
+          },
+          "foto": "lata-ceramica-amarela"
+        },
+        {
+          "id": "vermelho",
+          "nome": {
+            "pt": "Vermelho",
+            "en": "Red"
+          },
+          "foto": "lata-ceramica-vermelha"
+        },
+        {
+          "id": "azul-escuro",
+          "nome": {
+            "pt": "Azul-escuro",
+            "en": "Dark blue"
+          },
+          "foto": "lata-ceramica-azul-escura"
+        },
+        {
+          "id": "azul-esverdeado",
+          "nome": {
+            "pt": "Azul-esverdeado",
+            "en": "Teal"
+          },
+          "foto": "lata-ceramica-azul-esverdeada"
+        }
+      ]
+    },
+    "fotos": [
+      "lata-ceramica-amarela",
+      "lata-ceramica-vermelha",
+      "lata-ceramica-azul-escura",
+      "lata-ceramica-azul-esverdeada"
+    ]
+  },
+  {
+    "id": "rapa-alho",
+    "cat": "ceramica",
+    "nome": {
+      "pt": "Rapa-alho",
+      "en": "Garlic grater plate"
+    },
+    "frase": {
+      "pt": "Prato de cerâmica para ralar alho, com sardinhas na borda. 12 cm de diâmetro e 3 cm de altura.",
+      "en": "Ceramic plate for grating garlic, with sardines around the rim. 12 cm across and 3 cm high."
+    },
+    "preco": 15,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "vermelho",
+          "nome": {
+            "pt": "Vermelho",
+            "en": "Red"
+          },
+          "foto": "rapa-alho-vermelho"
+        },
+        {
+          "id": "azul-esverdeado",
+          "nome": {
+            "pt": "Azul-esverdeado",
+            "en": "Teal"
+          },
+          "foto": "rapa-alho-azul-esverdeado"
+        }
+      ]
+    },
+    "fotos": [
+      "rapa-alho-vermelho",
+      "rapa-alho-azul-esverdeado"
+    ]
+  },
+  {
+    "id": "sardinha-de-ceramica",
+    "cat": "ceramica",
+    "nome": {
+      "pt": "Sardinha pequena de cerâmica",
+      "en": "Small ceramic sardine"
+    },
+    "frase": {
+      "pt": "Sardinhas de cerâmica pintadas, em várias cores e padrões.",
+      "en": "Painted ceramic sardines, in many colours and patterns."
+    },
+    "preco": 5,
+    "fotos": [
+      "sardinha-ceramica-1",
+      "sardinha-ceramica-2"
+    ]
+  },
+  {
+    "id": "linogravura",
+    "cat": "casa",
+    "novo": true,
+    "nome": {
+      "pt": "Linogravura",
+      "en": "Linocut print"
+    },
+    "frase": {
+      "pt": "Linogravura em papel, com 14,5 × 20,5 cm.",
+      "en": "Linocut print on paper, 14.5 × 20.5 cm."
+    },
+    "preco": 12.9,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Gravura",
+        "en": "Print"
+      },
+      "valores": [
+        {
+          "id": "pontos-e-linhas",
+          "nome": {
+            "pt": "Pontos e linhas",
+            "en": "Dots and lines"
+          },
+          "foto": "linogravura-pontos-e-linhas"
+        },
+        {
+          "id": "lagos",
+          "nome": {
+            "pt": "Lagos",
+            "en": "Lagos"
+          },
+          "foto": "linogravura-lagos"
+        },
+        {
+          "id": "conchas",
+          "nome": {
+            "pt": "Conchas na areia",
+            "en": "Shells in the sand"
+          },
+          "foto": "linogravura-conchas"
+        },
+        {
+          "id": "sardinhas",
+          "nome": {
+            "pt": "Sardinhas",
+            "en": "Sardines"
+          },
+          "foto": "linogravura-sardinhas"
+        }
+      ]
+    },
+    "fotos": [
+      "linogravura-pontos-e-linhas",
+      "linogravura-lagos",
+      "linogravura-conchas",
+      "linogravura-sardinhas",
+      "linogravuras"
+    ]
+  },
+  {
+    "id": "base-de-cortica-sardinhas",
+    "cat": "casa",
+    "nome": {
+      "pt": "Base de cortiça para panelas",
+      "en": "Cork pot stand"
+    },
+    "frase": {
+      "pt": "Sardinhas de cortiça presas com corda, para pousar as panelas quentes. Pequena 15 × 16 cm; grande 23 × 33 cm.",
+      "en": "Cork sardines tied with rope, to rest hot pans on. Small 15 × 16 cm; large 23 × 33 cm."
+    },
+    "tamanhos": [
+      {
+        "id": "pequena",
+        "nome": {
+          "pt": "Pequena",
+          "en": "Small"
+        },
+        "preco": 10,
+        "foto": "base-panelas-pequena"
+      },
+      {
+        "id": "grande",
+        "nome": {
+          "pt": "Grande",
+          "en": "Large"
+        },
+        "preco": 15,
+        "foto": "base-panelas-grande"
+      }
+    ],
+    "fotos": [
+      "base-panelas-pequena",
+      "base-panelas-grande"
+    ]
+  },
+  {
+    "id": "base-para-copos",
+    "cat": "casa",
+    "nome": {
+      "pt": "Base para copos",
+      "en": "Coaster"
+    },
+    "frase": {
+      "pt": "Redonda ou quadrada, com 9,5 cm.",
+      "en": "Round or square, 9.5 cm."
+    },
+    "rotuloTamanho": {
+      "pt": "Formato",
+      "en": "Shape"
+    },
+    "tamanhos": [
+      {
+        "id": "redonda",
+        "nome": {
+          "pt": "Redonda",
+          "en": "Round"
+        },
+        "preco": 5,
+        "foto": "base-copos-redonda"
+      },
+      {
+        "id": "quadrada",
+        "nome": {
+          "pt": "Quadrada",
+          "en": "Square"
+        },
+        "preco": 6,
+        "foto": "base-copos-quadrada"
+      }
+    ],
+    "fotos": [
+      "base-copos-redonda",
+      "base-copos-quadrada",
+      "base-copos-quadrada-verde",
+      "bases-copos"
+    ]
+  },
+  {
+    "id": "andorinha-de-parede",
+    "cat": "casa",
+    "nome": {
+      "pt": "Andorinha de parede",
+      "en": "Wall swallow"
+    },
+    "frase": {
+      "pt": "A andorinha de Portugal, em cerâmica, para pôr na parede. Há em três tamanhos.",
+      "en": "The Portuguese swallow in ceramic, to hang on the wall. Comes in three sizes."
+    },
+    "tamanhos": [
+      {
+        "id": "pequena",
+        "nome": {
+          "pt": "Pequena",
+          "en": "Small"
+        },
+        "preco": 5.5
+      },
+      {
+        "id": "media",
+        "nome": {
+          "pt": "Média",
+          "en": "Medium"
+        },
+        "preco": 7
+      },
+      {
+        "id": "grande",
+        "nome": {
+          "pt": "Grande",
+          "en": "Large"
+        },
+        "preco": 8.5
+      }
+    ],
+    "fotos": [
+      "andorinhas-cores-1"
+    ]
+  },
+  {
+    "id": "pulseira-duas-pedras",
+    "cat": "joias",
+    "novo": true,
+    "nome": {
+      "pt": "Pulseira com duas pedras",
+      "en": "Two-stone bangle"
+    },
+    "frase": {
+      "pt": "Pulseira aberta, dourada, ajustável.",
+      "en": "Open gold-tone bangle, adjustable."
+    },
+    "preco": 16,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "branca-e-preta",
+          "nome": {
+            "pt": "Branca e preta",
+            "en": "White and black"
+          },
+          "foto": "pulseira-duas-pedras-branca"
+        },
+        {
+          "id": "laranja",
+          "nome": {
+            "pt": "Cor de laranja",
+            "en": "Orange"
+          },
+          "foto": "pulseira-duas-pedras-laranja"
+        }
+      ]
+    },
+    "fotos": [
+      "pulseira-duas-pedras-branca",
+      "pulseira-duas-pedras-branca-pulso",
+      "pulseira-duas-pedras-laranja",
+      "pulseira-duas-pedras-laranja-pulso"
+    ]
+  },
+  {
+    "id": "pulseira-uma-pedra",
+    "cat": "joias",
+    "nome": {
+      "pt": "Pulseira com uma pedra",
+      "en": "Single-stone bangle"
+    },
+    "frase": {
+      "pt": "Pulseira fina e dourada, com uma pedra.",
+      "en": "Fine gold-tone bangle with one stone."
+    },
+    "preco": 12,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "verde-escura",
+          "nome": {
+            "pt": "Verde-escura",
+            "en": "Dark green"
+          },
+          "foto": "pulseira-pedra-verde-escura"
+        },
+        {
+          "id": "branca",
+          "nome": {
+            "pt": "Branca",
+            "en": "White"
+          },
+          "foto": "pulseira-pedra-branca"
+        },
+        {
+          "id": "verde-clara",
+          "nome": {
+            "pt": "Verde-clara",
+            "en": "Light green"
+          },
+          "foto": "pulseira-pedra-verde-clara"
+        }
+      ]
+    },
+    "fotos": [
+      "pulseira-pedra-verde-escura",
+      "pulseira-pedra-branca",
+      "pulseira-pedra-verde-clara"
+    ]
+  },
+  {
+    "id": "anel-uma-pedra",
+    "cat": "joias",
+    "nome": {
+      "pt": "Anel com uma pedra",
+      "en": "Single-stone ring"
+    },
+    "frase": {
+      "pt": "Anel dourado com uma pedra.",
+      "en": "Gold-tone ring with one stone."
+    },
+    "preco": 10,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "roxa",
+          "nome": {
+            "pt": "Pedra roxa",
+            "en": "Purple stone"
+          },
+          "foto": "anel-pedra-roxa"
+        },
+        {
+          "id": "olho",
+          "nome": {
+            "pt": "Olho azul",
+            "en": "Blue eye"
+          },
+          "foto": "anel-olho-azul"
+        }
+      ]
+    },
+    "fotos": [
+      "anel-pedra-roxa",
+      "anel-olho-azul"
+    ]
+  },
+  {
+    "id": "anel-varias-pedras",
+    "cat": "joias",
+    "nome": {
+      "pt": "Anel com duas ou mais pedras",
+      "en": "Ring with two or more stones"
+    },
+    "frase": {
+      "pt": "Anel dourado com duas ou três pedras.",
+      "en": "Gold-tone ring with two or three stones."
+    },
+    "preco": 14,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "verdes",
+          "nome": {
+            "pt": "Três pedras verdes",
+            "en": "Three green stones"
+          },
+          "foto": "anel-pedras-verdes"
+        },
+        {
+          "id": "vermelhas",
+          "nome": {
+            "pt": "Duas pedras vermelhas",
+            "en": "Two red stones"
+          },
+          "foto": "anel-pedras-vermelhas"
+        }
+      ]
+    },
+    "fotos": [
+      "anel-pedras-verdes",
+      "anel-pedras-vermelhas"
+    ]
+  },
+  {
+    "id": "brincos-de-azulejo",
+    "cat": "joias",
+    "nome": {
+      "pt": "Brincos de azulejo",
+      "en": "Tile earrings"
+    },
+    "frase": {
+      "pt": "Brincos com padrões de azulejo, num cartão da World In Shop.",
+      "en": "Earrings with tile patterns, on a World In Shop card."
+    },
+    "preco": 5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "redondos-pequenos",
+          "nome": {
+            "pt": "Redondos pequenos",
+            "en": "Small round"
+          },
+          "foto": "brincos-azulejo-redondos-pequenos"
+        },
+        {
+          "id": "redondos-amarelos",
+          "nome": {
+            "pt": "Redondos amarelos",
+            "en": "Round yellow"
+          },
+          "foto": "brincos-azulejo-redondos-amarelos"
+        },
+        {
+          "id": "ovais",
+          "nome": {
+            "pt": "Ovais",
+            "en": "Oval"
+          },
+          "foto": "brincos-azulejo-ovais"
+        },
+        {
+          "id": "redondos-azuis",
+          "nome": {
+            "pt": "Redondos azuis",
+            "en": "Round blue"
+          },
+          "foto": "brincos-azulejo-redondos-azuis"
+        },
+        {
+          "id": "losangos",
+          "nome": {
+            "pt": "Losangos",
+            "en": "Diamond"
+          },
+          "foto": "brincos-azulejo-losangos"
+        }
+      ]
+    },
+    "fotos": [
+      "brincos-azulejo-redondos-pequenos",
+      "brincos-azulejo-redondos-amarelos",
+      "brincos-azulejo-ovais",
+      "brincos-azulejo-redondos-azuis",
+      "brincos-azulejo-losangos"
+    ]
+  },
+  {
+    "id": "mala-pequena",
+    "cat": "malas",
+    "nome": {
+      "pt": "Mala pequena",
+      "en": "Small bag"
+    },
+    "frase": {
+      "pt": "Mala de aba, com bolsos por dentro. 18 × 20 cm.",
+      "en": "Flap bag with pockets inside. 18 × 20 cm."
+    },
+    "preco": 45,
+    "fotos": [
+      "mala-pequena-1",
+      "mala-pequena-2"
+    ]
+  },
+  {
+    "id": "mala-grande",
+    "cat": "malas",
+    "novo": true,
+    "nome": {
+      "pt": "Mala grande",
+      "en": "Large bag"
+    },
+    "frase": {
+      "pt": "Mala de aba, com divisórias por dentro. 24 × 20 cm.",
+      "en": "Flap bag with compartments inside. 24 × 20 cm."
+    },
+    "preco": 48,
+    "fotos": [
+      "mala-grande-1",
+      "mala-grande-2"
+    ]
+  },
+  {
+    "id": "mala-com-borla",
+    "cat": "malas",
+    "nome": {
+      "pt": "Mala com aba de leopardo",
+      "en": "Bag with a leopard-print flap"
+    },
+    "frase": {
+      "pt": "Verde, com a aba em padrão de leopardo e uma borla.",
+      "en": "Green, with a leopard-print flap and a tassel."
+    },
+    "preco": 38,
+    "fotos": [
+      "mala-borla-1"
+    ]
+  },
+  {
+    "id": "carteira-porta-cartoes",
+    "cat": "malas",
+    "nome": {
+      "pt": "Carteira porta-cartões",
+      "en": "Card wallet"
+    },
+    "frase": {
+      "pt": "Cartões dos dois lados e, no meio, uma bolsa com fecho para o dinheiro. 17 × 8 cm.",
+      "en": "Cards on both sides and, in the middle, a zipped pocket for cash. 17 × 8 cm."
+    },
+    "preco": 17.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "verde",
+          "nome": {
+            "pt": "Verde",
+            "en": "Green"
+          },
+          "foto": "carteira-cartoes-verde"
+        },
+        {
+          "id": "amarela",
+          "nome": {
+            "pt": "Amarela",
+            "en": "Yellow"
+          },
+          "foto": "carteira-cartoes-amarela"
+        }
+      ]
+    },
+    "fotos": [
+      "carteira-cartoes-verde",
+      "carteira-cartoes-amarela"
+    ]
+  },
+  {
+    "id": "porta-moedas",
+    "cat": "malas",
+    "nome": {
+      "pt": "Porta-moedas",
+      "en": "Coin purse"
+    },
+    "frase": {
+      "pt": "Com fecho, 11 × 8 cm.",
+      "en": "Zipped, 11 × 8 cm."
+    },
+    "preco": 14.9,
+    "fotos": [
+      "porta-moedas"
+    ]
+  },
+  {
+    "id": "azeite-em-lata",
+    "cat": "sabores",
+    "nome": {
+      "pt": "Azeite em lata",
+      "en": "Olive oil in a tin"
+    },
+    "frase": {
+      "pt": "Azeite virgem extra, em lata de 200 ml ou de 500 ml.",
+      "en": "Extra virgin olive oil, in a 200 ml or 500 ml tin."
+    },
+    "tamanhos": [
+      {
+        "id": "200ml",
+        "nome": {
+          "pt": "200 ml",
+          "en": "200 ml"
+        },
+        "preco": 6
+      },
+      {
+        "id": "500ml",
+        "nome": {
+          "pt": "500 ml",
+          "en": "500 ml"
+        },
+        "preco": 10
+      }
+    ],
+    "fotos": [
+      "azeite-lata"
+    ]
+  },
+  {
+    "id": "cha-em-lata",
+    "cat": "sabores",
+    "novo": true,
+    "nome": {
+      "pt": "Chá em lata",
+      "en": "Tea in a tin"
+    },
+    "frase": {
+      "pt": "Com sabor a pastel de nata ou a amêndoa do Algarve, em lata de 30 g ou de 100 g.",
+      "en": "Custard tart or Algarve almond flavour, in a 30 g or 100 g tin."
+    },
+    "tamanhos": [
+      {
+        "id": "30g",
+        "nome": {
+          "pt": "30 g",
+          "en": "30 g"
+        },
+        "preco": 6.5
+      },
+      {
+        "id": "100g",
+        "nome": {
+          "pt": "100 g",
+          "en": "100 g"
+        },
+        "preco": 14.9
+      }
+    ],
+    "opcoes": {
+      "rotulo": {
+        "pt": "Sabor",
+        "en": "Flavour"
+      },
+      "valores": [
+        {
+          "id": "pastel-de-nata",
+          "nome": {
+            "pt": "Pastel de nata",
+            "en": "Custard tart"
+          }
+        },
+        {
+          "id": "amendoa",
+          "nome": {
+            "pt": "Amêndoa do Algarve",
+            "en": "Algarve almond"
+          }
+        }
+      ]
+    },
+    "fotos": [
+      "cha-lata"
+    ]
+  },
+  {
+    "id": "mel-do-algarve",
+    "cat": "sabores",
+    "nome": {
+      "pt": "Mel do Algarve",
+      "en": "Algarve honey"
+    },
+    "frase": {
+      "pt": "Mel do Algarve, em frasco de 100 g ou de 250 g.",
+      "en": "Honey from the Algarve, in a 100 g or 250 g jar."
+    },
+    "tamanhos": [
+      {
+        "id": "100g",
+        "nome": {
+          "pt": "100 g",
+          "en": "100 g"
+        },
+        "preco": 5
+      },
+      {
+        "id": "250g",
+        "nome": {
+          "pt": "250 g",
+          "en": "250 g"
+        },
+        "preco": 6
+      }
+    ],
+    "fotos": [
+      "mel-algarve"
+    ]
+  },
+  {
+    "id": "piri-piri-do-algarve",
+    "cat": "sabores",
+    "nome": {
+      "pt": "Piri-piri do Algarve",
+      "en": "Algarve piri-piri"
+    },
+    "frase": {
+      "pt": "Em garrafa de 5 cl.",
+      "en": "In a 5 cl bottle."
+    },
+    "preco": 4.9,
+    "fotos": [
+      "piri-piri"
+    ]
+  },
+  {
+    "id": "sardinhas-de-chocolate",
+    "cat": "sabores",
+    "nome": {
+      "pt": "Sardinhas de chocolate",
+      "en": "Chocolate sardines"
+    },
+    "frase": {
+      "pt": "Uma caixa de 40 g, de chocolate de leite ou negro.",
+      "en": "A 40 g box, in milk or dark chocolate."
+    },
+    "preco": 6,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Chocolate",
+        "en": "Chocolate"
+      },
+      "valores": [
+        {
+          "id": "leite",
+          "nome": {
+            "pt": "De leite",
+            "en": "Milk"
+          }
+        },
+        {
+          "id": "negro",
+          "nome": {
+            "pt": "Negro",
+            "en": "Dark"
+          }
+        }
+      ]
+    },
+    "fotos": [
+      "sardinhas-chocolate"
+    ]
+  },
+  {
+    "id": "postal-grande",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Postal grande",
+      "en": "Large postcard"
+    },
+    "frase": {
+      "pt": "Postal ilustrado, com 21 × 15 cm.",
+      "en": "Illustrated postcard, 21 × 15 cm."
+    },
+    "preco": 7.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Ilustração",
+        "en": "Illustration"
+      },
+      "valores": [
+        {
+          "id": "abraco",
+          "nome": {
+            "pt": "Abraço",
+            "en": "Hug"
+          },
+          "foto": "postal-grande-abraco"
+        },
+        {
+          "id": "gatos",
+          "nome": {
+            "pt": "Gatos",
+            "en": "Cats"
+          },
+          "foto": "postal-grande-gatos"
+        }
+      ]
+    },
+    "fotos": [
+      "postal-grande-abraco",
+      "postal-grande-gatos"
+    ]
+  },
+  {
+    "id": "postal-pequeno",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Postal pequeno",
+      "en": "Small postcard"
+    },
+    "frase": {
+      "pt": "Postal ilustrado, com 21 × 9,5 cm.",
+      "en": "Illustrated postcard, 21 × 9.5 cm."
+    },
+    "preco": 4.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Ilustração",
+        "en": "Illustration"
+      },
+      "valores": [
+        {
+          "id": "gato-preto",
+          "nome": {
+            "pt": "Gato preto",
+            "en": "Black cat"
+          },
+          "foto": "postal-pequeno-gato-preto"
+        },
+        {
+          "id": "rapariga",
+          "nome": {
+            "pt": "Rapariga e gato",
+            "en": "Girl and cat"
+          },
+          "foto": "postal-pequeno-rapariga"
+        },
+        {
+          "id": "abraco",
+          "nome": {
+            "pt": "Abraço ao gato",
+            "en": "Cat hug"
+          },
+          "foto": "postal-pequeno-abraco"
+        }
+      ]
+    },
+    "fotos": [
+      "postal-pequeno-gato-preto",
+      "postal-pequeno-rapariga",
+      "postal-pequeno-abraco"
+    ]
+  },
+  {
+    "id": "iman-sardinha",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Íman de sardinha",
+      "en": "Sardine magnet"
+    },
+    "frase": {
+      "pt": "Sardinha colorida para o frigorífico. Pequena 7,5 cm; grande 11 cm.",
+      "en": "A colourful sardine for the fridge. Small 7.5 cm; large 11 cm."
+    },
+    "tamanhos": [
+      {
+        "id": "pequeno",
+        "nome": {
+          "pt": "Pequeno",
+          "en": "Small"
+        },
+        "preco": 5
+      },
+      {
+        "id": "grande",
+        "nome": {
+          "pt": "Grande",
+          "en": "Large"
+        },
+        "preco": 5
+      }
+    ],
+    "opcoes": {
+      "rotulo": {
+        "pt": "Cor",
+        "en": "Colour"
+      },
+      "valores": [
+        {
+          "id": "rosa",
+          "nome": {
+            "pt": "Rosa",
+            "en": "Pink"
+          }
+        },
+        {
+          "id": "verde",
+          "nome": {
+            "pt": "Verde",
+            "en": "Green"
+          }
+        },
+        {
+          "id": "azul",
+          "nome": {
+            "pt": "Azul",
+            "en": "Blue"
+          }
+        },
+        {
+          "id": "vermelho",
+          "nome": {
+            "pt": "Vermelho",
+            "en": "Red"
+          }
+        }
+      ]
+    },
+    "fotos": [
+      "iman-sardinhas"
+    ]
+  },
+  {
+    "id": "iman-de-ceramica",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Íman de cerâmica",
+      "en": "Ceramic magnet"
+    },
+    "frase": {
+      "pt": "Com «Albufeira» em relevo, de 8 a 9 cm.",
+      "en": "With «Albufeira» in relief, 8 to 9 cm."
+    },
+    "preco": 5.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "cavalo-marinho",
+          "nome": {
+            "pt": "Cavalo-marinho",
+            "en": "Seahorse"
+          }
+        },
+        {
+          "id": "golfinho",
+          "nome": {
+            "pt": "Golfinho",
+            "en": "Dolphin"
+          }
+        },
+        {
+          "id": "sardinha",
+          "nome": {
+            "pt": "Sardinha",
+            "en": "Sardine"
+          }
+        }
+      ]
+    },
+    "fotos": [
+      "iman-ceramica",
+      "iman-ceramica-varios"
+    ]
+  },
+  {
+    "id": "sabonete",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Sabonete",
+      "en": "Soap"
+    },
+    "frase": {
+      "pt": "Sabonete de 150 g, com 9 × 5 cm, em papel com azulejos.",
+      "en": "A 150 g soap, 9 × 5 cm, wrapped in tile-pattern paper."
+    },
+    "preco": 5.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Aroma",
+        "en": "Scent"
+      },
+      "valores": [
+        {
+          "id": "ameixa",
+          "nome": {
+            "pt": "Ameixa",
+            "en": "Plum"
+          }
+        },
+        {
+          "id": "minerais",
+          "nome": {
+            "pt": "Minerais do mar",
+            "en": "Sea minerals"
+          }
+        },
+        {
+          "id": "peonia",
+          "nome": {
+            "pt": "Peónia",
+            "en": "Peony"
+          }
+        }
+      ]
+    },
+    "fotos": [
+      "sabonetes"
+    ]
+  },
+  {
+    "id": "polvo-de-crochet",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Polvo de crochet",
+      "en": "Crochet octopus"
+    },
+    "frase": {
+      "pt": "Feito em crochet, em várias cores, com chapéu.",
+      "en": "Crocheted in many colours, with a little hat."
+    },
+    "preco": 16,
+    "fotos": [
+      "polvo-crochet-1"
+    ]
+  },
+  {
+    "id": "porta-chaves-sardinha-colorida",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Porta-chaves sardinha colorida",
+      "en": "Colourful sardine keyring"
+    },
+    "frase": {
+      "pt": "Sardinha de tecido em padrões coloridos, com olhos grandes e argola para as chaves.",
+      "en": "A fabric sardine in colourful patterns, with big eyes and a key ring."
+    },
+    "preco": 6,
+    "fotos": [
+      "porta-chaves-olhos-1"
+    ]
+  },
+  {
+    "id": "porta-chaves-sardinha",
+    "cat": "recordacoes",
+    "nome": {
+      "pt": "Porta-chaves sardinha",
+      "en": "Sardine keyring"
+    },
+    "frase": {
+      "pt": "Sardinha de tecido estampado, com argola para as chaves.",
+      "en": "A sardine in printed fabric, with a key ring."
+    },
+    "preco": 5,
+    "fotos": [
+      "porta-chaves-tecido-1"
+    ]
+  },
+  {
+    "id": "brincos-grandes-zaba-zabi",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "novo": true,
+    "nome": {
+      "pt": "Brincos grandes",
+      "en": "Large earrings"
+    },
+    "frase": {
+      "pt": "Grandes e coloridos, num cartão da Zaba Zabi. Feitos em Portugal e antialérgicos.",
+      "en": "Big and colourful, on a Zaba Zabi card. Made in Portugal and hypoallergenic."
+    },
+    "preco": 8.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "sol-verde",
+          "nome": {
+            "pt": "Sol verde",
+            "en": "Green sun"
+          },
+          "foto": "brincos-grandes-1"
+        },
+        {
+          "id": "sol-laranja",
+          "nome": {
+            "pt": "Sol cor de laranja",
+            "en": "Orange sun"
+          },
+          "foto": "brincos-grandes-2"
+        },
+        {
+          "id": "crocodilo",
+          "nome": {
+            "pt": "Crocodilo",
+            "en": "Crocodile"
+          },
+          "foto": "brincos-grandes-3"
+        },
+        {
+          "id": "coracao-e-peixe",
+          "nome": {
+            "pt": "Coração e peixe",
+            "en": "Heart and fish"
+          },
+          "foto": "brincos-grandes-4"
+        },
+        {
+          "id": "peixes-azuis",
+          "nome": {
+            "pt": "Peixes azuis",
+            "en": "Blue fish"
+          },
+          "foto": "brincos-grandes-5"
+        },
+        {
+          "id": "andorinha",
+          "nome": {
+            "pt": "Andorinha",
+            "en": "Swallow"
+          },
+          "foto": "brincos-grandes-6"
+        }
+      ]
+    },
+    "fotos": [
+      "brincos-grandes-1",
+      "brincos-grandes-2",
+      "brincos-grandes-3",
+      "brincos-grandes-4",
+      "brincos-grandes-5",
+      "brincos-grandes-6"
+    ]
+  },
+  {
+    "id": "brincos-pequenos-zaba-zabi",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "novo": true,
+    "nome": {
+      "pt": "Brincos pequenos",
+      "en": "Small earrings"
+    },
+    "frase": {
+      "pt": "Pequenos, num cartão da Zaba Zabi. Feitos em Portugal e antialérgicos.",
+      "en": "Small, on a Zaba Zabi card. Made in Portugal and hypoallergenic."
+    },
+    "preco": 6,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Modelo",
+        "en": "Design"
+      },
+      "valores": [
+        {
+          "id": "lua-e-estrela",
+          "nome": {
+            "pt": "Lua e estrela",
+            "en": "Moon and star"
+          },
+          "foto": "brincos-pequenos-1"
+        },
+        {
+          "id": "peixes-verdes",
+          "nome": {
+            "pt": "Peixes verdes",
+            "en": "Green fish"
+          },
+          "foto": "brincos-pequenos-2"
+        },
+        {
+          "id": "notas-rosa",
+          "nome": {
+            "pt": "Notas cor-de-rosa",
+            "en": "Pink notes"
+          },
+          "foto": "brincos-pequenos-3"
+        },
+        {
+          "id": "peixinhos",
+          "nome": {
+            "pt": "Peixinhos",
+            "en": "Little fish"
+          },
+          "foto": "brincos-pequenos-4"
+        },
+        {
+          "id": "coracoes",
+          "nome": {
+            "pt": "Corações",
+            "en": "Hearts"
+          },
+          "foto": "brincos-pequenos-5"
+        },
+        {
+          "id": "trevos",
+          "nome": {
+            "pt": "Trevos",
+            "en": "Clovers"
+          },
+          "foto": "brincos-pequenos-6"
+        },
+        {
+          "id": "notas-verdes",
+          "nome": {
+            "pt": "Notas verdes",
+            "en": "Green notes"
+          },
+          "foto": "brincos-pequenos-7"
+        },
+        {
+          "id": "andorinhas",
+          "nome": {
+            "pt": "Andorinhas",
+            "en": "Swallows"
+          },
+          "foto": "brincos-pequenos-8"
+        },
+        {
+          "id": "pranchas",
+          "nome": {
+            "pt": "Pranchas de surf",
+            "en": "Surfboards"
+          },
+          "foto": "brincos-pequenos-9"
+        },
+        {
+          "id": "golfinhos",
+          "nome": {
+            "pt": "Golfinhos",
+            "en": "Dolphins"
+          },
+          "foto": "brincos-pequenos-10"
+        },
+        {
+          "id": "andorinhas-pendentes",
+          "nome": {
+            "pt": "Andorinhas pendentes",
+            "en": "Hanging swallows"
+          },
+          "foto": "brincos-pequenos-11"
+        }
+      ]
+    },
+    "fotos": [
+      "brincos-pequenos-1",
+      "brincos-pequenos-2",
+      "brincos-pequenos-3",
+      "brincos-pequenos-4",
+      "brincos-pequenos-5",
+      "brincos-pequenos-6",
+      "brincos-pequenos-7",
+      "brincos-pequenos-8",
+      "brincos-pequenos-9",
+      "brincos-pequenos-10",
+      "brincos-pequenos-11"
+    ]
+  },
+  {
+    "id": "azulejo-com-frase",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "novo": true,
+    "nome": {
+      "pt": "Azulejo com frase",
+      "en": "Tile with a phrase"
+    },
+    "frase": {
+      "pt": "Pintado à mão, com 10,5 × 10,5 cm. Se quiser uma frase sua, fale connosco.",
+      "en": "Hand-painted, 10.5 × 10.5 cm. For a phrase of your own, get in touch."
+    },
+    "preco": 5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Frase",
+        "en": "Phrase"
+      },
+      "valores": [
+        {
+          "id": "plano",
+          "nome": {
+            "pt": "Follow your plan",
+            "en": "Follow your plan"
+          },
+          "foto": "azulejo-frase-plano"
+        },
+        {
+          "id": "inspirar",
+          "nome": {
+            "pt": "Inhale love",
+            "en": "Inhale love"
+          },
+          "foto": "azulejo-frase-inspirar"
+        },
+        {
+          "id": "gato-feliz",
+          "nome": {
+            "pt": "Happy cat",
+            "en": "Happy cat"
+          },
+          "foto": "azulejo-frase-gato-feliz"
+        },
+        {
+          "id": "casa-gato",
+          "nome": {
+            "pt": "Home is where my cat is",
+            "en": "Home is where my cat is"
+          },
+          "foto": "azulejo-frase-casa-gato"
+        },
+        {
+          "id": "fluir",
+          "nome": {
+            "pt": "Go with the flow",
+            "en": "Go with the flow"
+          },
+          "foto": "azulejo-frase-fluir"
+        },
+        {
+          "id": "terapeuta",
+          "nome": {
+            "pt": "Someone's therapist",
+            "en": "Someone's therapist"
+          },
+          "foto": "azulejo-frase-terapeuta"
+        },
+        {
+          "id": "notificacao",
+          "nome": {
+            "pt": "Favourite notification",
+            "en": "Favourite notification"
+          },
+          "foto": "azulejo-frase-notificacao"
+        },
+        {
+          "id": "energia",
+          "nome": {
+            "pt": "Energy, inspiration…",
+            "en": "Energy, inspiration…"
+          },
+          "foto": "azulejo-frase-energia"
+        },
+        {
+          "id": "arte",
+          "nome": {
+            "pt": "Make some art",
+            "en": "Make some art"
+          },
+          "foto": "azulejo-frase-arte"
+        },
+        {
+          "id": "brighter",
+          "nome": {
+            "pt": "People like you",
+            "en": "People like you"
+          },
+          "foto": "azulejo-zaba-1"
+        },
+        {
+          "id": "pausas",
+          "nome": {
+            "pt": "A vida pede pausas",
+            "en": "A vida pede pausas"
+          },
+          "foto": "azulejo-zaba-2"
+        },
+        {
+          "id": "loved",
+          "nome": {
+            "pt": "How loved you are",
+            "en": "How loved you are"
+          },
+          "foto": "azulejo-zaba-2"
+        }
+      ]
+    },
+    "fotos": [
+      "azulejo-frase-plano",
+      "azulejo-frase-inspirar",
+      "azulejo-frase-gato-feliz",
+      "azulejo-frase-casa-gato",
+      "azulejo-frase-fluir",
+      "azulejo-frase-terapeuta",
+      "azulejo-frase-notificacao",
+      "azulejo-frase-energia",
+      "azulejo-frase-arte",
+      "azulejo-zaba-1",
+      "azulejo-zaba-2"
+    ]
+  },
+  {
+    "id": "copo-com-frase",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "nome": {
+      "pt": "Copo com frase",
+      "en": "Cup with a phrase"
+    },
+    "frase": {
+      "pt": "Pintado à mão, sem asa, com 6 cm de diâmetro e 7,5 cm de altura. Se quiser outra frase, fale connosco.",
+      "en": "Hand-painted, without a handle, 6 cm across and 7.5 cm high. For another phrase, get in touch."
+    },
+    "preco": 7,
+    "fotos": [
+      "copo-frase-1",
+      "copo-frase-2",
+      "copo-frase-3"
+    ]
+  },
+  {
+    "id": "chavena-de-cafe",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "nome": {
+      "pt": "Chávena de café com frase",
+      "en": "Espresso cup with a phrase"
+    },
+    "frase": {
+      "pt": "Pintada à mão, com asa e 5 cm de altura. Se quiser outra frase, fale connosco.",
+      "en": "Hand-painted, with a handle, 5 cm high. For another phrase, get in touch."
+    },
+    "preco": 6,
+    "fotos": [
+      "chavena-cafe-3",
+      "chavena-cafe-1",
+      "chavena-cafe-2"
+    ]
+  },
+  {
+    "id": "vela-em-taca",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "nome": {
+      "pt": "Vela em taça pintada",
+      "en": "Candle in a painted bowl"
+    },
+    "frase": {
+      "pt": "Cera de soja com fragrância e flores secas, numa taça pintada à mão com 9 cm de diâmetro. Se quiser outra palavra ou frase, fale connosco.",
+      "en": "Scented soy wax with dried flowers, in a hand-painted bowl 9 cm across. For another word or phrase, get in touch."
+    },
+    "preco": 9.9,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Frase",
+        "en": "Phrase"
+      },
+      "valores": [
+        {
+          "id": "be-happy",
+          "nome": {
+            "pt": "Be happy",
+            "en": "Be happy"
+          },
+          "foto": "vela-taca-1"
+        },
+        {
+          "id": "follow-your-dreams",
+          "nome": {
+            "pt": "Follow your dreams",
+            "en": "Follow your dreams"
+          }
+        }
+      ]
+    },
+    "fotos": [
+      "vela-taca-1"
+    ]
+  },
+  {
+    "id": "caderno",
+    "cat": "zaba-zabi",
+    "marca": "Zaba Zabi",
+    "novo": true,
+    "nome": {
+      "pt": "Caderno",
+      "en": "Notebook"
+    },
+    "frase": {
+      "pt": "Caderno de 10 × 15 cm, com folhas brancas.",
+      "en": "A 10 × 15 cm notebook with plain pages."
+    },
+    "preco": 4.5,
+    "opcoes": {
+      "rotulo": {
+        "pt": "Capa",
+        "en": "Cover"
+      },
+      "valores": [
+        {
+          "id": "people",
+          "nome": {
+            "pt": "People like you",
+            "en": "People like you"
+          },
+          "foto": "caderno-people"
+        },
+        {
+          "id": "algarve",
+          "nome": {
+            "pt": "Algarve",
+            "en": "Algarve"
+          },
+          "foto": "caderno-algarve"
+        },
+        {
+          "id": "weird",
+          "nome": {
+            "pt": "You are so weird",
+            "en": "You are so weird"
+          },
+          "foto": "caderno-weird"
+        },
+        {
+          "id": "inhale",
+          "nome": {
+            "pt": "Inhale, exhale",
+            "en": "Inhale, exhale"
+          },
+          "foto": "caderno-inhale"
+        },
+        {
+          "id": "portugal",
+          "nome": {
+            "pt": "Portugal",
+            "en": "Portugal"
+          },
+          "foto": "caderno-portugal"
+        },
+        {
+          "id": "gato",
+          "nome": {
+            "pt": "Limited edition, com gato",
+            "en": "Limited edition, with a cat"
+          },
+          "foto": "caderno-gato"
+        },
+        {
+          "id": "limited",
+          "nome": {
+            "pt": "Limited edition",
+            "en": "Limited edition"
+          },
+          "foto": "caderno-limited"
+        }
+      ]
+    },
+    "fotos": [
+      "caderno-people",
+      "caderno-algarve",
+      "caderno-weird",
+      "caderno-inhale",
+      "caderno-portugal",
+      "caderno-gato",
+      "caderno-limited"
+    ]
+  },
+  {
+    "id": "peixe-de-ceramica",
+    "cat": "sob-consulta",
+    "nome": {
+      "pt": "Peixe de cerâmica",
+      "en": "Ceramic fish"
+    },
+    "frase": {
+      "pt": "Peixes de cerâmica pintados; cada um é diferente.",
+      "en": "Painted ceramic fish; each one is different."
+    },
+    "preco": 26.5,
+    "desde": true,
+    "consulta": true,
+    "fotos": [
+      "peixe-ceramica-1",
+      "peixe-ceramica-2",
+      "peixe-ceramica-3",
+      "peixe-ceramica-4",
+      "peixe-ceramica-5"
+    ]
+  },
+  {
+    "id": "copo-com-flores",
+    "cat": "sob-consulta",
+    "nome": {
+      "pt": "Copo de cerâmica com flores",
+      "en": "Ceramic cup with flowers"
+    },
+    "frase": {
+      "pt": "Copos de cerâmica com flores estampadas.",
+      "en": "Ceramic cups with printed flowers."
+    },
+    "preco": 14.9,
+    "desde": true,
+    "consulta": true,
+    "fotos": [
+      "copos-flores"
+    ]
+  },
+  {
+    "id": "bloco-bordado",
+    "cat": "sob-consulta",
+    "nome": {
+      "pt": "Bloco bordado",
+      "en": "Embroidered notebook"
+    },
+    "frase": {
+      "pt": "Bloco artesanal bordado, com 14 × 20 cm.",
+      "en": "Handmade embroidered notebook, 14 × 20 cm."
+    },
+    "preco": 12.5,
+    "desde": true,
+    "consulta": true,
+    "fotos": [
+      "bloco-bordado"
+    ]
+  }
 ]

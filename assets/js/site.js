@@ -67,7 +67,8 @@
     e.preventDefault();
     const q = Math.max(1, Math.min(20, parseInt(f.q.value, 10) || 1));
     const tam = $('input[name="tamanho"]:checked', f);
-    const id = f.dataset.id + (tam ? `~${tam.value}` : '');
+    const op = $('input[name="opcao"]:checked', f);
+    const id = f.dataset.id + (tam ? `~${tam.value}` : '') + (op ? `+${op.value}` : '');
     const c = lerCesto();
     const x = c.find((y) => y.id === id);
     if (x) x.q = Math.min(99, x.q + q); else c.push({ id, q });
@@ -75,11 +76,13 @@
     avisar(`<span>${T.juntou}</span> <a href="${document.body.dataset.cestoUrl}">${T.verCesto}</a>`);
   }));
 
-  // ——— o tamanho na ficha: o preço passa a ser o do tamanho escolhido ———
+  // ——— as escolhas na ficha: o preço passa a ser o do tamanho escolhido; a escolha com foto mostra-a na galeria ———
   $$('form[data-juntar]').forEach((f) => f.addEventListener('change', (e) => {
-    if (e.target.name !== 'tamanho') return;
+    if (e.target.name !== 'tamanho' && e.target.name !== 'opcao') return;
     const preco = $('[data-ficha-preco]');
-    if (preco) preco.textContent = euros(e.target.dataset.preco);
+    if (e.target.name === 'tamanho' && preco) preco.textContent = euros(e.target.dataset.preco);
+    const g = $('[data-galeria]');
+    if (e.target.dataset.foto && g && g.mostrar) g.mostrar(Number(e.target.dataset.foto), false);
   }));
 
   // ——— a página do cesto ———
@@ -211,7 +214,17 @@
     });
     cat.addEventListener('submit', (e) => {
       e.preventDefault();
-      const algum = $$('input[type="number"]', cat).some((i) => Number(i.value) > 0);
+      const qs = $$('input[type="number"]', cat);
+      // cada peça tem um mínimo (a Zaba Zabi vende às dúzias): 0 ou, pelo menos, o mínimo
+      qs.forEach((i) => i.closest('.revenda__q').classList.remove('revenda__q--erro'));
+      const curto = qs.find((i) => Number(i.value) > 0 && Number(i.value) < Number(i.dataset.minimo || 0));
+      if (curto) {
+        curto.closest('.revenda__q').classList.add('revenda__q--erro');
+        curto.focus();
+        avisar(escHtml(T.minimo.replace('{p}', curto.dataset.nome).replace('{n}', curto.dataset.minimo)), 5);
+        return;
+      }
+      const algum = qs.some((i) => Number(i.value) > 0);
       avisar(algum ? escHtml(R.dataset.previa) : T.nadaPedido, algum ? 8 : 4);
     });
   }
@@ -281,13 +294,29 @@
     const minis = $$('[data-galeria-mini]', g);
     if (!faixa || !minis.length) return;
     const fotos = $$('.galeria__foto', faixa);
-    minis.forEach((m) => m.addEventListener('click', () => {
-      const f = fotos[Number(m.dataset.galeriaMini)];
+    // mostrar a foto i: na faixa que desliza, desliza; nas fotos umas por baixo das outras, a página só desce a ela
+    // quando se carrega numa miniatura (escolher uma cor na ficha não faz a página saltar)
+    g.mostrar = (i, descer = true) => {
+      const f = fotos[i];
+      if (!f) return;
       if (faixa.scrollWidth > faixa.clientWidth + 2) faixa.scrollTo({ left: f.offsetLeft - faixa.offsetLeft, behavior: reduzir.matches ? 'auto' : 'smooth' });
-      else f.scrollIntoView({ block: 'nearest', behavior: reduzir.matches ? 'auto' : 'smooth' });
-      marcar(Number(m.dataset.galeriaMini));
-    }));
-    const marcar = (i) => minis.forEach((m, j) => (j === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
+      else if (descer) f.scrollIntoView({ block: 'nearest', behavior: reduzir.matches ? 'auto' : 'smooth' });
+      marcar(i);
+    };
+    minis.forEach((m) => m.addEventListener('click', () => g.mostrar(Number(m.dataset.galeriaMini))));
+    // marcar a miniatura da foto à vista e trazê-la à vista na fila (ou na coluna) das miniaturas, sem mexer na página
+    let atual = 0;
+    const marcar = (i) => {
+      if (i === atual) return;
+      atual = i;
+      minis.forEach((m, j) => (j === i ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current')));
+      const m = minis[i];
+      const fila = m && m.parentElement;
+      if (!fila) return;
+      const comportamento = reduzir.matches ? 'auto' : 'smooth';
+      if (fila.scrollWidth > fila.clientWidth + 2) fila.scrollTo({ left: m.offsetLeft - fila.offsetLeft - (fila.clientWidth - m.offsetWidth) / 2, behavior: comportamento });
+      else if (fila.scrollHeight > fila.clientHeight + 2) fila.scrollTo({ top: m.offsetTop - fila.offsetTop - (fila.clientHeight - m.offsetHeight) / 2, behavior: comportamento });
+    };
     faixa.addEventListener('scroll', () => {
       if (faixa.scrollWidth <= faixa.clientWidth + 2) return;
       marcar(Math.round(faixa.scrollLeft / faixa.clientWidth));

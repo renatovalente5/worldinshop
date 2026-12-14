@@ -2,46 +2,175 @@
   "marca": "Zaba Zabi",
   "instagram": "zaba.zabi",
   "frase": {
-    "pt": "A Zaba Zabi é a nossa marca: brincos, canecas e azulejos feitos à mão em Portugal. Vendemos para lojas de todo o país.",
-    "en": "Zaba Zabi is our own brand: earrings, mugs and tiles handmade in Portugal. We sell to shops all over the country."
+    "pt": "A Zaba Zabi é a nossa marca: brincos, azulejos, copos e cadernos, feitos em Portugal. Vendemos para lojas de todo o país.",
+    "en": "Zaba Zabi is our own brand: earrings, tiles, cups and notebooks, made in Portugal. We sell to shops all over the country."
   },
   "_faixa": "A faixa de fotografias no cimo da página da revenda (a Brenda, 14 dez 2026: «um banner com várias fotos para mostrar que produtos tem a Zaba Zabi»).",
   "faixa": [
-    {"foto": "brincos-grandes-1", "alt": {"pt": "Brincos grandes Zaba Zabi", "en": "Large Zaba Zabi earrings"}},
-    {"foto": "copo-frase-2", "alt": {"pt": "Copos com frase", "en": "Cups with a phrase"}},
-    {"foto": "azulejo-zaba-2", "alt": {"pt": "Azulejos com frase", "en": "Tiles with a phrase"}},
-    {"foto": "chavena-cafe-1", "alt": {"pt": "Chávenas de café com frase", "en": "Espresso cups with a phrase"}},
-    {"foto": "rev-brincos-1", "alt": {"pt": "Brincos Zaba Zabi", "en": "Zaba Zabi earrings"}},
-    {"foto": "vela-taca-1", "alt": {"pt": "Vela em taça pintada", "en": "Candle in a painted bowl"}}
+    {
+      "foto": "brincos-grandes-1",
+      "alt": {
+        "pt": "Brincos grandes Zaba Zabi",
+        "en": "Large Zaba Zabi earrings"
+      }
+    },
+    {
+      "foto": "copo-frase-2",
+      "alt": {
+        "pt": "Copos com frase",
+        "en": "Cups with a phrase"
+      }
+    },
+    {
+      "foto": "azulejo-zaba-2",
+      "alt": {
+        "pt": "Azulejos com frase",
+        "en": "Tiles with a phrase"
+      }
+    },
+    {
+      "foto": "chavena-cafe-1",
+      "alt": {
+        "pt": "Chávenas de café com frase",
+        "en": "Espresso cups with a phrase"
+      }
+    },
+    {
+      "foto": "brincos-pequenos-1",
+      "alt": {
+        "pt": "Brincos pequenos Zaba Zabi",
+        "en": "Small Zaba Zabi earrings"
+      }
+    },
+    {
+      "foto": "caderno-people",
+      "alt": {
+        "pt": "Caderno Zaba Zabi",
+        "en": "Zaba Zabi notebook"
+      }
+    }
   ],
   "pecas": [
-    { "id": "rev-brincos",
-      "nome": {"pt": "Brincos Zaba Zabi", "en": "Zaba Zabi earrings"},
-      "frase": {"pt": "Vários modelos, em cartão com a marca. Antialérgicos.", "en": "Many designs, on branded cards. Hypoallergenic."},
-      "pvp": 7.5, "fotos": ["rev-brincos-1", "rev-brincos-2", "rev-brincos-3", "rev-brincos-4"] },
-    { "id": "rev-brincos-grandes",
-      "nome": {"pt": "Brincos grandes Zaba Zabi", "en": "Large Zaba Zabi earrings"},
-      "frase": {"pt": "Grandes e coloridos, em cartão com a marca. Antialérgicos.", "en": "Big and colourful, on branded cards. Hypoallergenic."},
-      "pvp": 8.5, "fotos": ["brincos-grandes-1", "brincos-grandes-2"] },
-    { "id": "rev-canecas",
-      "nome": {"pt": "Copos com frase", "en": "Cups with a phrase"},
-      "frase": {"pt": "Pintados à mão, sem asa; cada um é único.", "en": "Hand-painted, without a handle; each one is unique."},
-      "pvp": 7, "fotos": ["copo-frase-2", "copo-frase-1", "caneca-1"] },
-    { "id": "rev-chavenas",
-      "nome": {"pt": "Chávenas de café com frase", "en": "Espresso cups with a phrase"},
-      "frase": {"pt": "Pintadas à mão, com asa; cada uma é única.", "en": "Hand-painted, with a handle; each one is unique."},
-      "pvp": 6, "fotos": ["chavena-cafe-1", "rev-caneca-2", "rev-caneca-1"] },
-    { "id": "rev-tacas",
-      "nome": {"pt": "Taças pintadas", "en": "Painted bowls"},
-      "frase": {"pt": "Pintadas à mão, com uma frase no fundo.", "en": "Hand-painted, with a phrase inside."},
-      "pvp": null, "fotos": ["rev-taca-1"] },
-    { "id": "rev-azulejos",
-      "nome": {"pt": "Azulejos com frase", "en": "Tiles with a phrase"},
-      "frase": {"pt": "Pintados à mão, cada um com a sua frase.", "en": "Hand-painted, each with its own phrase."},
-      "pvp": 5, "fotos": ["azulejo-zaba-1", "azulejo-zaba-2", "azulejo-frase-1"] },
-    { "id": "rev-velas",
-      "nome": {"pt": "Velas em taça pintada", "en": "Candles in a painted bowl"},
-      "frase": {"pt": "Numa taça pintada à mão, com flores secas.", "en": "In a hand-painted bowl, with dried flowers."},
-      "pvp": 9.9, "fotos": ["vela-taca-1"] }
-  ]
+    {
+      "id": "rev-brincos-grandes",
+      "nome": {
+        "pt": "Brincos grandes",
+        "en": "Large earrings"
+      },
+      "frase": {
+        "pt": "Num cartão da Zaba Zabi. Antialérgicos.",
+        "en": "On a Zaba Zabi card. Hypoallergenic."
+      },
+      "pvp": 8.5,
+      "minimo": 12,
+      "sortido": {
+        "pt": "modelos sortidos",
+        "en": "assorted designs"
+      },
+      "fotos": [
+        "brincos-grandes-1"
+      ]
+    },
+    {
+      "id": "rev-brincos-pequenos",
+      "nome": {
+        "pt": "Brincos pequenos",
+        "en": "Small earrings"
+      },
+      "frase": {
+        "pt": "Num cartão da Zaba Zabi. Antialérgicos.",
+        "en": "On a Zaba Zabi card. Hypoallergenic."
+      },
+      "pvp": 6,
+      "minimo": 24,
+      "sortido": {
+        "pt": "modelos sortidos",
+        "en": "assorted designs"
+      },
+      "fotos": [
+        "brincos-pequenos-1"
+      ]
+    },
+    {
+      "id": "rev-azulejos",
+      "nome": {
+        "pt": "Azulejos com frase",
+        "en": "Tiles with a phrase"
+      },
+      "frase": {
+        "pt": "Com 10,5 × 10,5 cm.",
+        "en": "10.5 × 10.5 cm."
+      },
+      "pvp": 5,
+      "minimo": 24,
+      "sortido": {
+        "pt": "desenhos e frases sortidos",
+        "en": "assorted designs and phrases"
+      },
+      "fotos": [
+        "azulejo-frase-plano"
+      ]
+    },
+    {
+      "id": "rev-cadernos",
+      "nome": {
+        "pt": "Cadernos",
+        "en": "Notebooks"
+      },
+      "frase": {
+        "pt": "Com 10 × 15 cm e folha branca.",
+        "en": "10 × 15 cm, plain paper."
+      },
+      "pvp": 4.5,
+      "minimo": 12,
+      "sortido": {
+        "pt": "modelos à escolha",
+        "en": "designs of your choice"
+      },
+      "fotos": [
+        "caderno-people"
+      ]
+    },
+    {
+      "id": "rev-copos",
+      "nome": {
+        "pt": "Copos com frase",
+        "en": "Cups with a phrase"
+      },
+      "frase": {
+        "pt": "Com 7,5 cm de altura.",
+        "en": "7.5 cm tall."
+      },
+      "pvp": 7,
+      "minimo": 10,
+      "sortido": {
+        "pt": "desenhos e frases sortidos",
+        "en": "assorted designs and phrases"
+      },
+      "fotos": [
+        "copo-frase-1"
+      ]
+    },
+    {
+      "id": "rev-chavenas",
+      "nome": {
+        "pt": "Chávenas de café com frase",
+        "en": "Espresso cups with a phrase"
+      },
+      "frase": {
+        "pt": "Com 5 cm de altura.",
+        "en": "5 cm tall."
+      },
+      "pvp": 6,
+      "minimo": 10,
+      "sortido": {
+        "pt": "desenhos e frases sortidos",
+        "en": "assorted designs and phrases"
+      },
+      "fotos": [
+        "chavena-cafe-3"
+      ]
+    }
+  ],
+  "_pecas": "As peças que a Zaba Zabi vende às lojas (a Brenda, 14 dez 2026), com o mínimo de cada uma. O preço de revenda não está aqui de propósito (o repositório é público): está em _cliente/revenda-precos.json, para o site a sério."
 }

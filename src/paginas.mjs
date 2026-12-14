@@ -43,11 +43,14 @@ export function paginas(v) {
 
 /** O catálogo que o site.js lê no cesto e na encomenda: { id: { n, p, d, f, u } }. */
 export const catalogo = () => Object.fromEntries(PRODUTOS.flatMap((p) => {
-  const base = {
-    n: nomeDe(p), p: temPreco(p) ? p.preco : null, d: !!p.desde,
-    f: asset(`img/${p.fotos[0]}-${IMAGENS[p.fotos[0]].larguras[0]}.webp`), u: url(`/produto/${p.id}/`),
-  };
-  // a peça com tamanhos só entra no cesto com o tamanho escolhido na ficha
-  if (!p.tamanhos) return [[p.id, base]];
-  return [[p.id, { ...base, p: null }], ...p.tamanhos.map((x) => [`${p.id}~${x.id}`, { ...base, n: `${nomeDe(p)} (${L(x.nome)})`, p: x.preco, d: false }])];
+  const img = (nome) => asset(`img/${nome}-${IMAGENS[nome].larguras[0]}.webp`);
+  // a peça sob consulta não entra no cesto (p: null)
+  const base = { n: nomeDe(p), p: temPreco(p) && !p.consulta ? p.preco : null, d: !!p.desde, f: img(p.fotos[0]), u: url(`/produto/${p.id}/`) };
+  // a peça com tamanhos ou opções só entra no cesto com o que se escolheu na ficha: id~tamanho+opção
+  if (!p.tamanhos && !p.opcoes) return [[p.id, base]];
+  const tams = p.tamanhos ? p.tamanhos.map((x) => ({ k: `~${x.id}`, n: L(x.nome), p: x.preco, foto: x.foto })) : [{ k: '', n: '', p: base.p }];
+  const ops = p.opcoes ? p.opcoes.valores.map((x) => ({ k: `+${x.id}`, n: L(x.nome), foto: x.foto })) : [{ k: '', n: '' }];
+  return [[p.id, { ...base, p: null }], ...tams.flatMap((a) => ops.map((o) => [`${p.id}${a.k}${o.k}`, {
+    ...base, n: `${nomeDe(p)} (${[a.n, o.n].filter(Boolean).join(', ')})`, p: a.p, d: false, f: img(o.foto || a.foto || p.fotos[0]),
+  }]))];
 }));

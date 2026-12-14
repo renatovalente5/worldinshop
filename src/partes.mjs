@@ -67,14 +67,20 @@ export function galeria(p, { modo = 'baixo', sizes = '(min-width: 900px) 50vw, 1
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
   const cat = categoria(p.cat);
-  const tamanhos = p.tamanhos ? `<fieldset class="tamanhos">
-      <legend>${t('Tamanho', 'Size')}</legend>
+  // uma escolha da ficha (o tamanho, com o seu preço; ou a opção: a cor, o modelo, o sabor), em pastilhas
+  const escolha = (nome, rotulo, valores, comPreco) => `<fieldset class="tamanhos">
+      <legend>${esc(L(rotulo))}</legend>
       <div class="tamanhos__lista">
-      ${p.tamanhos.map((x, i) => `<label class="tamanho"><input type="radio" name="tamanho" value="${x.id}" data-preco="${x.preco}"${i === 0 ? ' checked' : ''}><span>${esc(L(x.nome))}</span></label>`).join('\n      ')}
+      ${valores.map((x, i) => `<label class="tamanho"><input type="radio" name="${nome}" value="${x.id}"${comPreco ? ` data-preco="${x.preco}"` : ''}${x.foto ? ` data-foto="${p.fotos.indexOf(x.foto)}"` : ''}${i === 0 ? ' checked' : ''}><span>${esc(L(x.nome))}</span></label>`).join('\n      ')}
       </div>
     </fieldset>
-    ` : '';
-  const form = temPreco(p)
+    `;
+  const tamanhos = (p.tamanhos ? escolha('tamanho', p.rotuloTamanho || { pt: 'Tamanho', en: 'Size' }, p.tamanhos, true) : '')
+    + (p.opcoes ? escolha('opcao', p.opcoes.rotulo, p.opcoes.valores, false) : '');
+  // a peça sob consulta não vai para o cesto: pergunta-se pelo WhatsApp, com o nome da peça já escrito
+  const consulta = () => `<p class="${classe}__consulta">${t('Peça sob consulta: pergunte-nos o que há e o preço de cada uma.', 'On request: ask us what we have and the price of each piece.')}</p>
+  <a class="botao ${classe}__perguntar" href="${esc(whatsappUrl(t(`Olá! Queria saber o que têm de «${nomeDe(p)}».`, `Hello! I would like to know what you have in “${nomeDe(p)}”.`)))}" target="_blank" rel="noopener">${icone('whatsapp')}<span>${t('Perguntar pelo WhatsApp', 'Ask on WhatsApp')}</span></a>`;
+  const form = p.consulta ? consulta() : temPreco(p)
     ? `<form class="${classe}__form" data-juntar data-id="${p.id}">
     ${tamanhos}<div class="quantidade" data-quantidade>
       <button type="button" data-menos aria-label="${t('Menos um', 'One less')}">${icone('menos')}</button>
@@ -178,9 +184,10 @@ export function revendaCorpo() {
         <span class="revenda__texto">
           <strong>${esc(L(r.nome))}</strong>
           <small>${esc(L(r.frase))}</small>
-          <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: ${porConfirmar(t('preço', 'price'))}</span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
+          <span class="revenda__minimo">${t('Mínimo', 'Minimum')}: ${r.minimo} ${t('unidades', 'units')}, ${esc(L(r.sortido))}</span>
+          <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: <span class="por-confirmar">[${t('aparece quando o site for para o ar', 'shown when the site goes live')}]</span></span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
         </span>
-        <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}"></label>
+        <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}" data-minimo="${r.minimo}" data-nome="${esc(L(r.nome))}"></label>
       </li>`).join('\n      ');
   const contactos = `<ul class="revenda__contactos">
         <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a></li>
@@ -216,7 +223,7 @@ export function revendaCorpo() {
     <ul class="revenda__lista">
       ${pecas}
     </ul>
-    <p class="revenda__nota">${t('Mínimos por modelo e prazos', 'Minimum per design and lead times')}: ${porConfirmar(t('condições de revenda', 'wholesale terms'))}</p>
+    <label class="campo revenda__notas"><span>${t('Notas', 'Notes')} <small>(${t('opcional', 'optional')})</small></span><textarea name="notas" rows="3" maxlength="1000" placeholder="${t('Por exemplo, os modelos de caderno que quer.', 'For example, the notebook designs you want.')}"></textarea></label>
     <button class="botao" type="submit">${t('Enviar o pedido de revenda', 'Send the wholesale order')}</button>
   </form>
 </div>`;

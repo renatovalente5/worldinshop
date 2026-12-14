@@ -18,6 +18,12 @@ for (const p of PRODUTOS) {
   p.preco = precos.length ? Math.min(...precos) : null;
   p.desde = new Set(precos).size > 1;
 }
+// As escolhas da ficha (os tamanhos e as opções) só podem apontar para fotografias da própria peça.
+for (const p of PRODUTOS) {
+  for (const x of [...(p.tamanhos || []), ...((p.opcoes && p.opcoes.valores) || [])]) {
+    if (x.foto && !p.fotos.includes(x.foto)) throw new Error(`${p.id}: a escolha «${x.id}» aponta para a foto «${x.foto}», que não é da peça`);
+  }
+}
 /** Os portes pelo peso da encomenda, por zona (content/portes.json: os da Limas'Crafts, como a Brenda pediu). */
 export const PORTES = ler('content/portes.json');
 export const REVENDA = ler('content/revenda.json');
@@ -156,5 +162,6 @@ export const fora = (href, html, atributos = '') =>
   `<a href="${esc(href)}" target="_blank" rel="noopener"${atributos ? ' ' + atributos : ''}>${html}<span class="sr"> ${t('(abre numa nova janela)', '(opens in a new window)')}</span></a>`;
 export const instagramUrl = (conta = MARCA.instagram) => `https://www.instagram.com/${conta}/`;
 /** A conversa no WhatsApp da loja (o número confirmado pela Brenda a 14 dez 2026). */
-export const whatsappUrl = () => `https://wa.me/${String(MARCA.whatsapp).replace(/\D/g, '')}`;
+/** A conversa do WhatsApp da loja; com «texto», a mensagem já vem escrita (as peças sob consulta). */
+export const whatsappUrl = (texto = '') => `https://wa.me/${String(MARCA.whatsapp).replace(/\D/g, '')}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 export const telefoneUrl = () => `tel:${MARCA.telefoneIntl}`;

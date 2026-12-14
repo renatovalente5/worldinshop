@@ -23,6 +23,7 @@ const textosJs = () => JSON.stringify({
   codigoErrado: t('O código não está certo.', 'That code is not right.'),
   emailErrado: t('Escreva um email válido.', 'Please enter a valid email.'),
   nadaPedido: t('Escolha a quantidade de pelo menos uma peça.', 'Choose a quantity for at least one piece.'),
+  minimo: t('{p}: o mínimo são {n} unidades.', '{p}: the minimum is {n} units.'),
   moeda: emIngles() ? 'en' : 'pt',
 });
 
