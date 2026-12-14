@@ -66,11 +66,20 @@
   $$('form[data-juntar]').forEach((f) => f.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = Math.max(1, Math.min(20, parseInt(f.q.value, 10) || 1));
+    const tam = $('input[name="tamanho"]:checked', f);
+    const id = f.dataset.id + (tam ? `~${tam.value}` : '');
     const c = lerCesto();
-    const x = c.find((y) => y.id === f.dataset.id);
-    if (x) x.q = Math.min(99, x.q + q); else c.push({ id: f.dataset.id, q });
+    const x = c.find((y) => y.id === id);
+    if (x) x.q = Math.min(99, x.q + q); else c.push({ id, q });
     gravarCesto(c);
     avisar(`<span>${T.juntou}</span> <a href="${document.body.dataset.cestoUrl}">${T.verCesto}</a>`);
+  }));
+
+  // ——— o tamanho na ficha: o preço passa a ser o do tamanho escolhido ———
+  $$('form[data-juntar]').forEach((f) => f.addEventListener('change', (e) => {
+    if (e.target.name !== 'tamanho') return;
+    const preco = $('[data-ficha-preco]');
+    if (preco) preco.textContent = euros(e.target.dataset.preco);
   }));
 
   // ——— a página do cesto ———
@@ -313,13 +322,19 @@
   addEventListener('popstate', () => { if ($('[data-troca]') && $('[data-separadores]')) trocar(location.href, false); });
 
   // ——— a barrinha das propostas sai quando chega o rodapé (não tapa os legais) ———
+  // (e o botão do WhatsApp: no rodapé há o ícone ao lado do Instagram)
   const barrinha = $('[data-propostas]');
+  const whatsapp = $('[data-whatsapp]');
   const base = $('.rodape__base');
-  if (barrinha && base && 'IntersectionObserver' in window) {
-    new IntersectionObserver((es) => barrinha.classList.toggle('propostas--fora', es[0].isIntersecting)).observe(base);
+  if ((barrinha || whatsapp) && base && 'IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      if (barrinha) barrinha.classList.toggle('propostas--fora', es[0].isIntersecting);
+      if (whatsapp) whatsapp.classList.toggle('whatsapp--fora', es[0].isIntersecting);
+    }).observe(base);
   }
 
   // ——— os vídeos da capa: só depois do «load», só os que se veem, e nunca com «reduzir movimento» ———
+  $$('video[data-video]').forEach((v) => v.addEventListener('playing', () => v.classList.add('a-tocar'), { once: true }));
   addEventListener('load', () => {
     if (reduzir.matches) return;
     const vs = $$('video[data-video]').filter((v) => getComputedStyle(v).display !== 'none');

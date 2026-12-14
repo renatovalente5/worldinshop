@@ -123,6 +123,14 @@ main { display: block; outline: none; }
 .ficha__preco { font-size: 1.5rem; font-weight: 700; }
 .ficha__frase { color: var(--suave); max-width: 46ch; }
 .ficha__form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.tamanhos { flex: 1 1 100%; display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tamanhos legend { padding: 0; margin-bottom: 8px; font-size: .9375rem; font-weight: 600; }
+.tamanhos__lista { display: flex; flex-wrap: wrap; gap: 8px; }
+.tamanho { position: relative; display: inline-flex; }
+.tamanho input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tamanho span { display: inline-grid; place-items: center; min-width: 76px; min-height: 44px; padding: 0 16px; border: 1px solid var(--campo-borda); border-radius: var(--raio-botao); background: var(--fundo); font-weight: 500; }
+.tamanho input:checked + span { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); font-weight: 700; }
+.tamanho input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
 .ficha__juntar { flex: 1 1 200px; }
 .ficha__sem-preco { padding: 12px 14px; background: var(--fundo-2); color: var(--suave); font-size: .9375rem; border-radius: var(--raio); }
 .ficha__linhas { display: grid; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--linha); font-size: .9375rem; color: var(--suave); }
@@ -198,6 +206,10 @@ main { display: block; outline: none; }
 .resumo__pagamentos { text-align: center; }
 
 /* ——— a revenda ——— */
+.revenda__faixa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: clamp(28px, 4vw, 44px); }
+@media (min-width: 760px) { .revenda__faixa { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } }
+.revenda__faixa li { aspect-ratio: 1; overflow: hidden; border-radius: var(--raio); background: var(--fundo-2); }
+.revenda__faixa img { width: 100%; height: 100%; object-fit: cover; }
 .revenda__portas { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 860px) { .revenda__portas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .revenda__porta { display: grid; gap: 14px; align-content: start; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--linha); border-radius: var(--raio); background: var(--fundo); }
@@ -246,6 +258,16 @@ main { display: block; outline: none; }
 .lista-entregas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
 .lista-entregas span { grid-column: 1; color: var(--suave); font-size: .9375rem; }
 .lista-entregas b { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.portes { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+@media (min-width: 640px) { .portes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.portes__zona { display: grid; gap: 8px; align-content: start; padding: 16px 18px; background: var(--fundo-2); border-radius: var(--raio); }
+.portes__zona h3 { font-size: 1rem; font-weight: 700; }
+.portes__zona ul { display: grid; gap: 4px; }
+.portes__zona li { display: flex; justify-content: space-between; gap: 12px; font-size: .9375rem; }
+.portes__zona li span { color: var(--suave); }
+.portes__zona li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.portes__zona p { font-size: .875rem; font-weight: 600; }
+.portes__nota { font-size: .875rem; color: var(--suave); }
 .texto-legal { max-width: 760px; }
 .texto-legal h2 { font-size: 1.25rem; margin: 36px 0 12px; }
 .texto-legal p, .texto-legal li { color: var(--suave); }
@@ -325,6 +347,24 @@ main { display: block; outline: none; }
 .propostas { transition: transform .3s ease, opacity .3s; }
 .propostas--fora { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
 @media (max-width: 420px) { .propostas__rotulo { display: none; } .propostas a { padding: 0 10px; } }
+
+/* ——— a revenda no início: três fotografias da Zaba Zabi ——— */
+.revenda-inicio__fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.revenda-inicio__fotos li { aspect-ratio: 1; overflow: hidden; border-radius: var(--raio); background: var(--fundo-2); }
+.revenda-inicio__fotos img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ——— o botão do WhatsApp ——— */
+.whatsapp {
+  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 45;
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18); transition: transform .3s ease, opacity .3s;
+}
+.whatsapp .icone { width: 30px; height: 30px; }
+.whatsapp:hover { background: #1fbd5a; }
+.whatsapp:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.whatsapp--fora { transform: translateY(140%); opacity: 0; pointer-events: none; }
+/* na pré-visualização, no telemóvel, fica por cima da barrinha das propostas */
+@media (max-width: 480px) { body:has([data-propostas]) .whatsapp { bottom: max(62px, calc(env(safe-area-inset-bottom) + 48px)); } }
 
 /* ——— o aviso ——— */
 .aviso {

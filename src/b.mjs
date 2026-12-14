@@ -2,7 +2,11 @@
 // um a ecrã inteiro no telemóvel) com o logótipo branco por cima; o cabeçalho fica branco ao descer. No início: as
 // categorias numa fila de fotografias 4:5, as novidades numa fila com setas e «Visite-nos». Loja com pastilhas e
 // grelha de 3; ficha com as miniaturas ao lado. Cantos suaves, botões em cápsula cor de ferrugem. Letra: Red Hat Display.
-import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, esc, t, L, url, foto, video, icone, logotipo, asset, produtosDa } from './util.mjs';
+import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, esc, t, L, url, foto, fotoPreload, video, icone, logotipo, produtosDa } from './util.mjs';
+
+// A imagem parada da capa: a 1.ª fotografia da A (a Brenda, 14 dez 2026). O vídeo da loja entra por cima quando dá.
+const CAPA_FOTO = 'cena-made-in-portugal';
+const CAPA_SIZES = '(min-width: 900px) 34vw, 100vw';
 import {
   ligacaoLingua, botaoCesto, cartao, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
 } from './partes.mjs';
@@ -38,7 +42,10 @@ const cabecalho = (pg) => `<header class="topo${pg.caminho === '/' ? ' topo--sob
 
 const inicio = () => `<section class="capa">
   <div class="capa__videos">
-    ${video('loja', { classe: 'capa__video capa__video--1' })}
+    <div class="capa__slot">
+      ${foto(CAPA_FOTO, { alt: '', sizes: CAPA_SIZES, classe: 'capa__foto', eager: true, prioridade: true })}
+      ${video('loja', { classe: 'capa__video capa__video--1', poster: false })}
+    </div>
     ${video('sardinhas', { classe: 'capa__video capa__video--2' })}
     ${video('malas', { classe: 'capa__video capa__video--3' })}
   </div>
@@ -71,6 +78,16 @@ const inicio = () => `<section class="capa">
   </ul>
   <p class="bloco__mais"><a class="ligacao-seta" href="${url('/loja/')}">${t('Ver todas as peças', 'See all pieces')}${icone('seta')}</a></p>
 </section>
+<div class="banda">
+<section class="bloco revenda-inicio">
+  <div class="revenda-inicio__texto">
+    <h2>${t('Revenda Zaba Zabi', 'Zaba Zabi wholesale')}</h2>
+    <p>${esc(L(REVENDA.frase))}</p>
+    <a class="botao" href="${url('/revenda/')}">${t('Ver a revenda', 'See wholesale')}</a>
+  </div>
+  <ul class="revenda-inicio__fotos">${REVENDA.faixa.slice(0, 3).map((f) => `<li>${foto(f.foto, { alt: L(f.alt), sizes: '(min-width: 900px) 200px, 30vw' })}</li>`).join('')}</ul>
+</section>
+</div>
 <section class="bloco bloco--visite">
   <div class="bloco__cabeca">
     <h2>${t('Visite-nos', 'Visit us')}</h2>
@@ -134,7 +151,7 @@ const rodape = () => `<footer class="rodape">
   ${rodapeBase()}
 </footer>`;
 
-const precarregar = (pg) => (pg.caminho === '/' ? `<link rel="preload" as="image" href="${asset('video/loja.jpg')}" fetchpriority="high">` : '');
+const precarregar = (pg) => (pg.caminho === '/' ? fotoPreload(CAPA_FOTO, CAPA_SIZES) : '');
 
 export default {
   id: 'b', nome: 'Vitrine', fonte: 'red-hat-display.woff2', corTema: '#ffffff',

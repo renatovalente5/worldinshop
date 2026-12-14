@@ -1,10 +1,14 @@
 /* Proposta B «Vitrine» — a loja em movimento: o vídeo na capa, o cabeçalho por cima que fica branco ao descer, filas
-   de fotografias, cantos suaves e botões em cápsula cor de ferrugem (a do logótipo). Red Hat Display.
-   Cores medidas: tinta #1C1B17 no branco 17,4:1 · suave #5F5B53 6,8:1 · letra branca na ferrugem #823E30 7,8:1. */
+   de fotografias, cantos suaves e botões em cápsula verdes. Red Hat Display.
+   O verde é o verde-salva das andorinhas do ícone (#8FC799), escurecido para levar letra branca (a Brenda, 14 dez 2026:
+   «trabalhar um pouco com o tom verde, está um pouco preto e branco»); até aí os botões eram cor de ferrugem.
+   Cores medidas: tinta #1C1B17 no branco 17,4:1 · suave #5F5B53 6,8:1 · letra branca no verde #3B6D44 6,1:1 ·
+   verde #3B6D44 no verde-claro #EBF5ED 5,4:1 · suave no verde-claro 6,1:1. */
 :root {
   --letra: 'Red Hat Display', system-ui, sans-serif;
-  --fundo-2: #f5f1ec;
-  --acento: #823e30; --acento-tinta: #fff; --botao: #823e30; --botao-tinta: #fff;
+  --fundo-2: #eef5ef;
+  --verde-claro: #ebf5ed;
+  --acento: #3b6d44; --acento-tinta: #fff; --botao: #3b6d44; --botao-tinta: #fff;
   --raio: 14px; --raio-botao: 999px;
 }
 .campo input, .campo select, .opcao, .revenda__q input { border-radius: 12px; }
@@ -48,6 +52,11 @@
 .capa__videos { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .capa__video { width: 100%; height: 100%; object-fit: cover; }
 .capa__video--2, .capa__video--3 { display: none; }
+.capa__slot { position: relative; min-width: 0; overflow: hidden; }
+.capa__foto, .capa__slot .capa__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.capa__foto { object-position: 15% 50%; }
+.capa__slot .capa__video { opacity: 0; transition: opacity .8s ease; }
+.capa__slot .capa__video.a-tocar { opacity: 1; }
 @media (min-width: 900px) {
   .capa__videos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .capa__video--2, .capa__video--3 { display: block; }
@@ -122,6 +131,16 @@
 .galeria__mini { border-radius: 10px; }
 
 /* ——— rodapé ——— */
-.rodape { margin-top: clamp(64px, 9vw, 120px); border-top: 1px solid var(--linha); }
+.rodape { margin-top: clamp(64px, 9vw, 120px); background: var(--verde-claro); }
 .rodape__col h2 { font-size: 1rem; font-weight: 800; }
 @media (min-width: 900px) { .rodape__logo .logo { height: 52px; } }
+
+/* ——— a revenda no início: uma faixa verde-clara, o texto ao lado de três fotografias ——— */
+.banda { margin-top: clamp(40px, 6vw, 72px); padding: clamp(32px, 4.5vw, 56px) 0; background: var(--verde-claro); }
+.banda .bloco { padding-top: 0; }
+.revenda-inicio { display: grid; gap: 22px; align-items: center; }
+@media (min-width: 900px) { .revenda-inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; } }
+.revenda-inicio__texto { display: grid; gap: 12px; justify-items: start; }
+.revenda-inicio__texto h2 { font-size: clamp(1.625rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -.015em; }
+.revenda-inicio__texto p { max-width: 44ch; color: var(--suave); }
+.revenda-inicio__texto .botao { margin-top: 6px; }

@@ -4,7 +4,7 @@
 import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import {
   MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
-  produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo,
+  produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES,
 } from './util.mjs';
 import { emailHtml } from './legal.mjs';
 
@@ -67,9 +67,16 @@ export function galeria(p, { modo = 'baixo', sizes = '(min-width: 900px) 50vw, 1
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
   const cat = categoria(p.cat);
+  const tamanhos = p.tamanhos ? `<fieldset class="tamanhos">
+      <legend>${t('Tamanho', 'Size')}</legend>
+      <div class="tamanhos__lista">
+      ${p.tamanhos.map((x, i) => `<label class="tamanho"><input type="radio" name="tamanho" value="${x.id}" data-preco="${x.preco}"${i === 0 ? ' checked' : ''}><span>${esc(L(x.nome))}</span></label>`).join('\n      ')}
+      </div>
+    </fieldset>
+    ` : '';
   const form = temPreco(p)
     ? `<form class="${classe}__form" data-juntar data-id="${p.id}">
-    <div class="quantidade" data-quantidade>
+    ${tamanhos}<div class="quantidade" data-quantidade>
       <button type="button" data-menos aria-label="${t('Menos um', 'One less')}">${icone('menos')}</button>
       <input type="number" name="q" value="1" min="1" max="20" inputmode="numeric" aria-label="${t('Quantidade', 'Quantity')}">
       <button type="button" data-mais aria-label="${t('Mais um', 'One more')}">${icone('mais')}</button>
@@ -81,11 +88,12 @@ export function compra(p, { classe = 'ficha' } = {}) {
   <p class="${classe}__cat"><a href="${url(`/loja/${cat.id}/`)}">${esc(L(cat.nome))}</a></p>
   <h1 class="${classe}__nome">${esc(nomeDe(p))}</h1>
   ${p.marca ? `<p class="${classe}__marca">${esc(p.marca)}</p>` : ''}
-  <p class="${classe}__preco">${preco(p)}</p>
+  <p class="${classe}__preco" data-ficha-preco>${p.tamanhos ? euros(p.tamanhos[0].preco) : preco(p)}</p>
   <p class="${classe}__frase">${esc(L(p.frase))}</p>
   ${form}
   <ul class="${classe}__linhas">
     <li>${icone('carrinha')}<span>${t(`Portes grátis em Portugal a partir de ${eurosRedondo(MARCA.portesGratis)}`, `Free delivery in Portugal from ${eurosRedondo(MARCA.portesGratis)}`)}</span></li>
+    <li>${icone('globo')}<span>${t('Também enviamos para a União Europeia', 'We also deliver to the European Union')}</span></li>
     <li>${icone('loja')}<span>${t('Ou levante numa das lojas, em Albufeira', 'Or collect it from one of our shops in Albufeira')}</span></li>
   </ul>
 </div>`;
@@ -116,7 +124,7 @@ export function encomendaCorpo() {
   const entregas = MARCA.entregas.map((x, i) => `<label class="opcao">
         <input type="radio" name="entrega" value="${x.id}" data-morada="${x.morada ? 1 : 0}" data-preco="${x.preco ?? ''}" data-gratis="${x.gratisAcima ?? ''}"${i === 0 ? ' checked' : ''}>
         <span class="opcao__texto"><strong>${esc(L(x.nome))}</strong><small>${esc(L(x.frase))}</small></span>
-        <span class="opcao__preco" data-entrega-preco="${x.id}">${x.preco === 0 ? t('Grátis', 'Free') : x.gratisAcima ? `${porConfirmar(t('portes', 'cost'))}` : porConfirmar(t('portes', 'cost'))}</span>
+        <span class="opcao__preco" data-entrega-preco="${x.id}">${x.preco === 0 ? t('Grátis', 'Free') : `<small>${t('pelo peso', 'by weight')}</small>`}</span>
       </label>`).join('\n      ');
   const pagamentos = L(MARCA.pagamentos).map((p, i) => `<label class="opcao opcao--curta"><input type="radio" name="pagamento" value="${esc(p)}"${i === 0 ? ' checked' : ''}><span class="opcao__texto"><strong>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</strong></span></label>`).join('\n      ');
   return `<form class="encomenda" data-encomenda data-previa="${esc(t('Esta é a pré-visualização: o pagamento (MB WAY, Multibanco e cartão) liga-se quando o site for para o ar. Nenhuma encomenda foi enviada.', 'This is a preview: payment (MB WAY, Multibanco and card) is switched on when the site goes live. No order was sent.'))}" novalidate>
@@ -180,6 +188,9 @@ export function revendaCorpo() {
         <li>${icone('email')}${emailHtml()}</li>
       </ul>`;
   return `<div class="revenda" data-revenda data-previa="${esc(t('Esta é a pré-visualização: o pedido de revenda liga-se quando o site for para o ar. Nada foi enviado.', 'This is a preview: wholesale orders are switched on when the site goes live. Nothing was sent.'))}">
+  <ul class="revenda__faixa" aria-label="${t('Peças da Zaba Zabi', 'Zaba Zabi pieces')}">
+    ${REVENDA.faixa.map((f) => `<li>${foto(f.foto, { alt: L(f.alt), sizes: '(min-width: 1100px) 180px, (min-width: 760px) 16vw, 33vw' })}</li>`).join('\n    ')}
+  </ul>
   <div class="revenda__portas" data-revenda-portas>
     <section class="revenda__porta">
       <h2>${icone('cadeado')}${t('Já é revendedor?', 'Already a reseller?')}</h2>
@@ -246,9 +257,10 @@ export const AJUDA = () => ({
         'Choose your pieces, add them to the bag and, at the end, tell us how you want to receive them: at home by CTT, or from one of our shops in Albufeira.')}</p>` },
     {
       id: 'portes', t: t('Portes e entregas', 'Delivery'), html: `<ul class="lista-entregas">
-${MARCA.entregas.map((x) => `  <li><strong>${esc(L(x.nome))}</strong> <span>${esc(L(x.frase))}</span> <b>${x.preco === 0 ? t('Grátis', 'Free') : porConfirmar(t('portes', 'cost'))}</b></li>`).join('\n')}
+${MARCA.entregas.map((x) => `  <li><strong>${esc(L(x.nome))}</strong> <span>${esc(L(x.frase))}</span>${x.preco === 0 ? ` <b>${t('Grátis', 'Free')}</b>` : ''}</li>`).join('\n')}
 </ul>
-<p>${t(`Em Portugal, os portes são grátis a partir de ${eurosRedondo(MARCA.portesGratis)}.`, `In Portugal, delivery is free from ${eurosRedondo(MARCA.portesGratis)}.`)}</p>` },
+<p>${t(`Em Portugal, os portes são grátis a partir de ${eurosRedondo(MARCA.portesGratis)}.`, `In Portugal, delivery is free from ${eurosRedondo(MARCA.portesGratis)}.`)}</p>
+${tabelaPortes()}` },
     {
       id: 'pagamento', t: t('Pagamento', 'Payment'), html: `<p>${t(
         `${esc(pagamentosTexto())}, no fim da encomenda. Recebe a confirmação por email.`,
@@ -262,6 +274,16 @@ ${MARCA.entregas.map((x) => `  <li><strong>${esc(L(x.nome))}</strong> <span>${es
       id: 'revenda', t: t('Revenda', 'Wholesale'), html: `<p>${t('Tem uma loja? Veja a', 'Do you have a shop? See our')} <a href="${url('/revenda/')}">${t('página da revenda', 'wholesale page')}</a>.</p>` },
   ],
 });
+/** Os portes pelo peso, uma coluna por zona (content/portes.json). */
+const peso = (g) => (g < 1000 ? `${g} g` : `${String(g / 1000).replace('.', emIngles() ? '.' : ',')} kg`);
+export const tabelaPortes = () => `<div class="portes">
+${PORTES.zonas.map((z) => `  <section class="portes__zona">
+    <h3>${esc(L(z.nome))}</h3>
+    <ul>${z.escaloes.map((e) => `<li><span>${t('até', 'up to')} ${peso(e.ate)}</span><b>${euros(e.preco)}</b></li>`).join('')}</ul>
+    ${z.gratis ? `<p>${t(`Grátis a partir de ${eurosRedondo(MARCA.portesGratis)}`, `Free from ${eurosRedondo(MARCA.portesGratis)}`)}</p>` : ''}
+  </section>`).join('\n')}
+</div>
+<p class="portes__nota">${t('Para encomendas mais pesadas, dizemos os portes por email antes de enviar.', 'For heavier orders, we confirm the delivery cost by email before sending.')}</p>`;
 export const ajudaCorpo = () => `<div class="ajuda">
 ${AJUDA().seccoes.map((s) => `  <section class="ajuda__seccao" id="${s.id}">
     <h2>${s.t}</h2>
@@ -275,7 +297,7 @@ ${AJUDA().seccoes.map((s) => `  <section class="ajuda__seccao" id="${s.id}">
 export const rodapeMarca = () => `<div class="rodape__marca">
     <a class="rodape__logo" href="${url('/')}" aria-label="World In Shop, ${t('página inicial', 'home page')}">${logotipo({ eager: false })}</a>
     <p>${t('Recordações e artesanato português, em Albufeira.', 'Portuguese souvenirs and crafts, in Albufeira.')}</p>
-    <p class="rodape__redes"><a href="${instagramUrl()}" target="_blank" rel="noopener" aria-label="Instagram @${MARCA.instagram} ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('instagram')}</a></p>
+    <p class="rodape__redes"><a href="${instagramUrl()}" target="_blank" rel="noopener" aria-label="Instagram @${MARCA.instagram} ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('instagram')}</a><a href="${whatsappUrl()}" target="_blank" rel="noopener" aria-label="WhatsApp ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('whatsapp')}</a></p>
   </div>`;
 export const rodapeColunas = () => `<nav class="rodape__col rodape__col--loja" aria-label="${t('Loja', 'Shop')}">
     <h2>${t('Loja', 'Shop')}</h2>
@@ -289,7 +311,7 @@ export const rodapeColunas = () => `<nav class="rodape__col rodape__col--loja" a
     <h2>${t('Lojas e envios', 'Shops & delivery')}</h2>
     <ul class="rodape__envios">
       ${MARCA.lojas.map((l) => `<li>${icone('loja')}<a href="${url('/lojas/')}">${esc(L(l.curto))}</a></li>`).join('\n      ')}
-      <li>${icone('carrinha')}<span>${t('Envios por CTT para todo o país', 'CTT delivery across Portugal')}</span></li>
+      <li>${icone('carrinha')}<span>${t('Envios para Portugal e para a União Europeia', 'Delivery to Portugal and the European Union')}</span></li>
       <li>${icone('cadeado')}<span>${esc(pagamentosTexto())}</span></li>
     </ul>
   </div>`;

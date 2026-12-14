@@ -1,6 +1,6 @@
 // O documento HTML de uma página: o <head> (noindex na pré-visualização), o cabeçalho e o rodapé da proposta, a
 // barrinha para trocar de proposta e o aviso (o «role=status» que o site.js usa).
-import { CFG, MARCA, esc, t, L, url, urlNa, urlDaProposta, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles } from './util.mjs';
+import { CFG, MARCA, esc, t, L, url, urlNa, urlDaProposta, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles, icone, whatsappUrl } from './util.mjs';
 
 const NOMES = { a: 'Montra', b: 'Vitrine' };
 
@@ -72,6 +72,7 @@ ${v.cabecalho(pg)}
 ${pg.corpo}
 </main>
 ${v.rodape(pg)}
+${MARCA.whatsapp ? `<a class="whatsapp" href="${whatsappUrl()}" target="_blank" rel="noopener" aria-label="${t('Falar connosco pelo WhatsApp (abre numa nova janela)', 'Chat with us on WhatsApp (opens in a new window)')}" data-whatsapp>${icone('whatsapp')}</a>` : ''}
 ${propostas.length > 1 ? `<aside class="propostas" aria-label="${t('Propostas de desenho', 'Design proposals')}" data-propostas>
   <span class="propostas__rotulo">${t('Proposta', 'Proposal')}</span>
   ${propostas.map((p) => `<a href="${urlDaProposta(p, pg.caminho)}"${p === v.id ? ' aria-current="true"' : ''}><b>${p.toUpperCase()}</b> ${NOMES[p]}</a>`).join('\n  ')}

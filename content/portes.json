@@ -1,0 +1,11 @@
+{
+  "_nota": "Os portes pelo peso da encomenda são os da Limas'Crafts (a Brenda, 14 dez 2026: «trabalhamos com os mesmos preços»; a tabela de 8 dez 2026: envio registado, por CTT ou transportadora; na União Europeia só até 2 kg). Os portes grátis a partir de 50 € em Portugal (continental e ilhas) são os da World In Shop (marca.json, portesGratis). As peças ainda não têm peso: até terem, o pedido mostra os portes «a confirmar».",
+  "zonas": [
+    { "id": "pt", "nome": { "pt": "Portugal continental", "en": "Mainland Portugal" }, "gratis": true,
+      "escaloes": [{ "ate": 500, "preco": 5 }, { "ate": 2000, "preco": 7 }, { "ate": 5000, "preco": 9 }, { "ate": 10000, "preco": 13 }] },
+    { "id": "ilhas", "nome": { "pt": "Açores e Madeira", "en": "Azores and Madeira" }, "gratis": true,
+      "escaloes": [{ "ate": 500, "preco": 5 }, { "ate": 2000, "preco": 7 }, { "ate": 5000, "preco": 12 }, { "ate": 10000, "preco": 17 }] },
+    { "id": "ue", "nome": { "pt": "União Europeia", "en": "European Union" }, "gratis": false,
+      "escaloes": [{ "ate": 100, "preco": 7 }, { "ate": 250, "preco": 8 }, { "ate": 500, "preco": 11 }, { "ate": 1000, "preco": 15 }, { "ate": 2000, "preco": 23 }] }
+  ]
+}

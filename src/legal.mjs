@@ -23,8 +23,8 @@ export const identificacao = () => `<ul class="identificacao">
 </ul>`;
 
 const portesTexto = () => t(
-  `Envio por CTT para Portugal: ${porConfirmar('portes')}; grátis a partir de ${euros(MARCA.portesGratis)}. Levantar numa das lojas, em Albufeira: sem custos. Para fora de Portugal: ${porConfirmar('portes por país')}.`,
-  `Delivery by CTT within Portugal: ${porConfirmar('shipping cost')}; free from ${euros(MARCA.portesGratis)}. Collection from one of our shops in Albufeira: free. Outside Portugal: ${porConfirmar('shipping by country')}.`,
+  `Envio por CTT para Portugal (continental e ilhas): pelo peso da encomenda, como na <a href="${url('/ajuda/#portes')}">tabela dos portes</a>; grátis a partir de ${euros(MARCA.portesGratis)}. Para a União Europeia: pelo peso da encomenda, como na mesma tabela. Levantar numa das lojas, em Albufeira: sem custos.`,
+  `Delivery by CTT within Portugal (mainland and islands): by the weight of the order, as in the <a href="${url('/ajuda/#portes')}">delivery table</a>; free from ${euros(MARCA.portesGratis)}. To the European Union: by the weight of the order, as in the same table. Collection from one of our shops in Albufeira: free.`,
 );
 
 // ——— português ———

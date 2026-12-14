@@ -2,12 +2,13 @@
   "nome": "World In Shop",
   "lema": { "pt": "Recordações e artesanato português", "en": "Portuguese souvenirs and crafts" },
   "descricao": {
-    "pt": "Recordações e artesanato português: cerâmica, azulejos, joias, malas e sabores de Portugal. Duas lojas em Albufeira e envios para todo o país.",
-    "en": "Portuguese souvenirs and crafts: ceramics, tiles, jewellery, bags and flavours of Portugal. Two shops in Albufeira, with delivery across Portugal."
+    "pt": "Recordações e artesanato português: cerâmica, azulejos, joias, malas e sabores de Portugal. Duas lojas em Albufeira e envios para Portugal e para a União Europeia.",
+    "en": "Portuguese souvenirs and crafts: ceramics, tiles, jewellery, bags and flavours of Portugal. Two shops in Albufeira, with delivery across Portugal and the European Union."
   },
   "instagram": "worldinshop",
   "telefone": "928 371 887",
   "telefoneIntl": "+351928371887",
+  "whatsapp": "+351928371887",
   "email": null,
   "concelho": "Albufeira",
   "lojas": [
@@ -42,7 +43,7 @@
     {
       "id": "ctt",
       "nome": { "pt": "Envio por CTT", "en": "Delivery by CTT" },
-      "frase": { "pt": "Portugal continental e ilhas", "en": "Mainland Portugal and the islands" },
+      "frase": { "pt": "Portugal continental e ilhas, pelo peso da encomenda", "en": "Mainland Portugal and the islands, by the weight of the order" },
       "preco": null,
       "gratisAcima": 50,
       "morada": true
@@ -56,8 +57,8 @@
     },
     {
       "id": "fora",
-      "nome": { "pt": "Envio para fora de Portugal", "en": "Delivery outside Portugal" },
-      "frase": { "pt": "Os portes dependem do país", "en": "Shipping depends on the country" },
+      "nome": { "pt": "Envio para a União Europeia", "en": "Delivery to the European Union" },
+      "frase": { "pt": "Pelo peso da encomenda", "en": "By the weight of the order" },
       "preco": null,
       "morada": true
     }

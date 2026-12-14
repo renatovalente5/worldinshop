@@ -15,6 +15,24 @@ Shop II, Praia dos Pescadores). Clientes: sobretudo turistas. Dona: Brenda (fala
   primeiro. Proposta: o revendedor dá o email, recebe um código por email e entra (o email tem de estar autorizado no
   backoffice).
 
+## O que ela pediu ao ver as propostas (WhatsApp, 14 dez 2026)
+
+- **Capa da B:** via-a parada (o telemóvel em poupança de bateria não deixa o vídeo começar). A imagem parada passou a
+  ser a 1.ª fotografia da A («Made in Portugal»); o vídeo entra por cima quando começa a dar.
+- **Revenda:** uma faixa com fotografias das peças Zaba Zabi no cimo da página (`revenda.json`, «faixa»), e a revenda
+  também na página inicial (nas duas: na B numa faixa verde-clara, na A a preto e branco).
+- **Peças e preços** que ela mandou com fotografias (`scripts/fotos-cliente.py`: quadradas e sem a marca «Dola AI» da
+  aplicação dela). A travessa (mini e pequena) e a andorinha (pequena, média e grande) têm **tamanhos com preço**:
+  escolhe-se na ficha e cada tamanho é uma linha à parte no cesto (`id~tamanho`). Os preços de revenda da Zaba Zabi
+  são outros: ela manda-os.
+- **Botão do WhatsApp** em todas as páginas (o 928 371 887, confirmado por ela); sai quando chega o rodapé, que tem o
+  ícone ao lado do Instagram.
+- **Envios para a União Europeia**, com **os portes da Limas'Crafts** («trabalhamos com os mesmos preços»): a tabela
+  pelo peso em `content/portes.json` e na ajuda. Grátis a partir de 50 € em Portugal continua. As peças ainda não têm
+  peso: até terem, o pedido mostra os portes a confirmar.
+- **Mais verde na B** («está um pouco preto e branco»): o verde-salva das andorinhas do ícone, escuro nos botões
+  (`#3B6D44`) e muito claro nas caixas, na faixa da revenda e no rodapé. A A fica a preto e branco.
+
 ## As duas propostas (sites completos, não peles)
 
 Partilhado: conteúdo (`content/`), regras, cesto, encomenda, revenda, PT na raiz e EN em `/en/`, páginas legais.
@@ -31,7 +49,7 @@ Está na história do git (commit 4402716).
 | Início | Novidades (grelha 4) · As nossas lojas (2 colunas) | Categorias (fila de fotografias 4:5) · Novidades (fila com setas) · Visite-nos |
 | Loja | separadores em linha + grelha 4, quadrados, cantos retos | pastilhas + grelha 3 com cartões |
 | Ficha | fotografia grande, miniaturas em baixo | miniaturas ao lado |
-| Botões | retangulares, tinta `#1C1B17` | cápsula, ferrugem `#823E30` |
+| Botões | retangulares, tinta `#1C1B17` | cápsula, verde `#3B6D44` (até 14 dez, ferrugem `#823E30`) |
 | Rodapé | igual nas duas, cada uma com a sua letra: logótipo, frase e Instagram; colunas Loja, Ajuda e Lojas e envios; em baixo «© 2026 World In Shop» à esquerda e Termos · Privacidade · Livro de Reclamações à direita | |
 
 Cores medidas no logótipo/ícone: tinta `#1C1B17`; ferrugem `#823E30`; bordô `#4F161A`; pássaros: ocre `#EFA52D`,
@@ -45,13 +63,13 @@ vermelhão `#C9492F`, verde-salva `#8FC799`, areia `#E3B877`, laranja `#D98349`.
 - Preços: os que ela publicou no Instagram; os outros `[por confirmar]` (só na pré-visualização). Uma peça sem preço
   não entra no cesto.
 - Pagamento (MB WAY, Multibanco, cartão — Stripe) NÃO está ligado na pré-visualização: o botão avisa.
-- Entrega: CTT em Portugal (portes `[por confirmar]`, grátis a partir de 50 €), levantar numa das lojas (grátis),
-  estrangeiro (a combinar).
+- Entrega: CTT em Portugal, continental e ilhas (pelo peso, grátis a partir de 50 €), União Europeia (pelo peso),
+  levantar numa das lojas (grátis). A tabela é a da Limas'Crafts (`content/portes.json`).
 - Alojamento: a pré-visualização no GitHub Pages (noindex). **Quando for para o ar com pagamentos, vai para um Worker da
   Cloudflare** (regra do CLAUDE.md: lojas nunca no GitHub Pages).
 
 ## Por confirmar com a Brenda
 
-Lista de produtos e preços; portes nacionais abaixo de 50 € e para o estrangeiro; prazo de envio; preços de revenda
-e quem pode entrar; email da loja; firma, NIF e morada (termos e privacidade); horário de inverno; fotografias das
-peças em fundo liso, se as quiser (as de agora são do Instagram).
+O resto da lista de produtos e preços (ela manda 2 ou 3 fotografias por categoria); o peso de cada peça (para os
+portes); prazo de envio; preços de revenda da Zaba Zabi e quem pode entrar; email da loja; firma, NIF e morada (termos
+e privacidade); horário de inverno.

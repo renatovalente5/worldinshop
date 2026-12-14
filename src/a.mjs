@@ -2,7 +2,7 @@
 // em cima com a língua, a revenda e o cesto, o logótipo ao centro, as categorias em maiúsculas espaçadas (ficam presas
 // em cima ao descer), uma faixa de fotografias da loja, as novidades em grelha de 4 e o rodapé em colunas. Linhas
 // retas, cantos retos, botões cor de tinta. Letra: Spline Sans.
-import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, esc, t, L, url, foto, icone, logotipo, eurosRedondo, produtosDa } from './util.mjs';
+import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, esc, t, L, url, foto, icone, logotipo, eurosRedondo, produtosDa } from './util.mjs';
 import {
   NAV, ligacaoLingua, botaoCesto, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
 } from './partes.mjs';
@@ -69,6 +69,7 @@ const inicio = () => `<section class="faixa" aria-label="${t('Fotografias das lo
   <p>${t('Peças feitas em Portugal, escolhidas nas nossas duas lojas em Albufeira.', 'Pieces made in Portugal, chosen in our two shops in Albufeira.')}</p>
   <ul class="intro__factos">
     <li>${icone('carrinha')}${t(`Portes grátis a partir de ${eurosRedondo(MARCA.portesGratis)}`, `Free delivery from ${eurosRedondo(MARCA.portesGratis)}`)}</li>
+    <li>${icone('globo')}${t('Envios para a União Europeia', 'Delivery across the EU')}</li>
     <li>${icone('loja')}${t('Levantar em Albufeira', 'Collect in Albufeira')}</li>
   </ul>
 </section>
@@ -76,6 +77,12 @@ const inicio = () => `<section class="faixa" aria-label="${t('Fotografias das lo
   <h2 class="titulo-linhas"><span>${t('Novidades', 'New in')}</span></h2>
   ${grelha(NOVIDADES, { classe: 'grelha grelha--4', sizes: '(min-width: 1100px) 260px, 50vw' })}
   <p class="bloco__mais"><a class="botao botao--linha" href="${url('/loja/')}">${t('Ver todas as peças', 'See all pieces')}</a></p>
+</section>
+<section class="bloco revenda-inicio">
+  <h2 class="titulo-linhas"><span>${t('Revenda Zaba Zabi', 'Zaba Zabi wholesale')}</span></h2>
+  <ul class="revenda-inicio__fotos">${REVENDA.faixa.slice(0, 3).map((f) => `<li>${foto(f.foto, { alt: L(f.alt), sizes: '(min-width: 900px) 200px, 30vw' })}</li>`).join('')}</ul>
+  <p class="revenda-inicio__frase">${esc(L(REVENDA.frase))}</p>
+  <p class="bloco__mais"><a class="botao botao--linha" href="${url('/revenda/')}">${t('Ver a revenda', 'See wholesale')}</a></p>
 </section>
 <section class="bloco bloco--lojas">
   <h2 class="titulo-linhas"><span>${t('As nossas lojas', 'Our shops')}</span></h2>
