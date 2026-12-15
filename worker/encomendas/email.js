@@ -39,6 +39,7 @@ const T = {
     ver: 'Ver a encomenda',
     pecas: 'PEÇAS',
     portes: 'Portes',
+    naLoja: 'Levantar na loja',
     gratis: 'Grátis',
     total: 'Total',
     entrega: 'Entrega',
@@ -65,6 +66,7 @@ const T = {
     ver: 'View your order',
     pecas: 'ITEMS',
     portes: 'Shipping',
+    naLoja: 'Collect in shop',
     gratis: 'Free',
     total: 'Total',
     entrega: 'Delivery',
@@ -128,8 +130,12 @@ const metodoPT = (enc) => METODOS[(enc.stripe || {}).metodo] || METODOS[METODO_D
 
 /* ---------------------------------------------------------------- as peças comuns */
 
+/* Os portes: «Portes (CTT)», «Portes (União Europeia)» ou, a quem levanta, «Levantar na loja»; 0 € é «Grátis». */
 const totais = (enc, lingua) => ({
-  portes: { rotulo: enc.portes_cents ? nomeDosPortes(enc.zona, lingua) : T[lingua].portes, valor: enc.portes_cents ? eur(enc.portes_cents, lingua) : T[lingua].gratis },
+  portes: {
+    rotulo: enc.entrega === 'loja' ? T[lingua].naLoja : enc.zona ? nomeDosPortes(enc.zona, lingua) : T[lingua].portes,
+    valor: enc.portes_cents ? eur(enc.portes_cents, lingua) : T[lingua].gratis,
+  },
   total: eur(enc.total_cents, lingua),
   rotuloTotal: T[lingua].total,
 });

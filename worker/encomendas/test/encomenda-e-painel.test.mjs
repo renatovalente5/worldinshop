@@ -1,0 +1,250 @@
+// O GET /encomenda e o desistir (§3 e §4) e as rotas do painel (§6): a autenticação, a saúde, a lista, as transições
+// (levantar na loja e pelo correio), a nota e o reembolso.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../index.js';
+import {
+  envWorker, redeFalsa, pedir, registar, pedidoDoSite, pedidoParaLevantar, clienteValido, lerDoObjecto, webhook, eventoDaSessao,
+  eventoMultibanco, eventoReembolso, catalogoDeEnsaio, bearer, LOJA_EMAIL, ORIGEM, SEGREDO,
+} from './ajuda.mjs';
+
+async function comRede(fn, opcoes = {}) {
+  const rede = redeFalsa(opcoes);
+  try { return await fn(rede); } finally { rede.repor(); }
+}
+const site = { Origin: ORIGEM };
+const ver = (env, q) => pedir(worker, env, 'GET', `/encomenda?${q}`, { cabecalhos: site });
+const painel = (env, metodo, caminho, corpo, segredo = SEGREDO) => pedir(worker, env, metodo, `/painel${caminho}`, { corpo, cabecalhos: bearer(segredo) });
+const estado = (env, id, corpo) => painel(env, 'POST', `/encomendas/${id}/estado`, { por: 'loja@exemplo.pt', ...corpo });
+async function pagar(env, rede, reg, pi = `pi_${reg.sessao.slice(-4)}`) {
+  rede.stripe.completar(reg.sessao, { pi });
+  const r = await webhook(worker, env, eventoDaSessao('completed', reg.encomenda, reg.sessao, { paga: true, pi }));
+  assert.equal(r.status, 200, r.texto);
+}
+
+test('GET /encomenda: só o que a pessoa já sabe, na língua da encomenda', () => comRede(async () => {
+  const env = envWorker();
+  const pt = await registar(worker, env, pedidoDoSite({ cliente: clienteValido({ nif: '123456789' }) }));
+  const r = await ver(env, `e=${pt.encomenda}&c=${pt.chave}`);
+  assert.equal(r.status, 200, r.texto);
+  assert.deepEqual(r.json, {
+    encomenda: pt.encomenda, estado: 'pendente', lingua: 'pt', entrega: 'ctt', zona: 'pt', loja: null, pagamento: 'mbway',
+    linhas: [{ id: 'lata-de-ceramica+vermelho', nome: 'Lata de cerâmica (Vermelho)', qtd: 2, total_cents: 2980 }],
+    subtotal_cents: 2980, portes_cents: 500, total_cents: 3480, cliente: { nome: 'Ana' },
+  });
+  for (const x of ['cliente@exemplo.pt', '912345678', 'Rua das Flores', '123456789', pt.chave]) assert.ok(!r.texto.includes(x), x);
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), ORIGEM);
+
+  const en = await registar(worker, env, pedidoParaLevantar({ lingua: 'en', loja: 'ii' }));
+  const v = await ver(env, `e=${en.encomenda}&c=${en.chave}`);
+  assert.equal(v.json.lingua, 'en');
+  assert.equal(v.json.entrega, 'loja');
+  assert.equal(v.json.loja, 'ii');
+  assert.deepEqual(v.json.linhas.map((l) => l.nome), ['Ceramic sardine tin (Red)', 'Soap (Plum)']);
+  // a chave errada, um número estragado ou sem nada
+  assert.equal((await ver(env, `e=${pt.encomenda}&c=${'2'.repeat(20)}`)).status, 404);
+  assert.equal((await ver(env, `e=WS-1&c=${pt.chave}`)).status, 404);
+  assert.equal((await ver(env, '')).status, 400);
+}));
+
+test('GET /encomenda em inglês: uma variante que saiu do catálogo fica com o nome português', () => comRede(async () => {
+  const env = envWorker();
+  const en = await registar(worker, env, pedidoDoSite({ lingua: 'en' }));
+  const semLata = catalogoDeEnsaio();
+  delete semLata.produtos['lata-de-ceramica+vermelho'];
+  const outra = redeFalsa({ catalogo: semLata });
+  try {
+    const v = await ver(env, `e=${en.encomenda}&c=${en.chave}`);
+    assert.equal(v.json.linhas[0].nome, 'Lata de cerâmica (Vermelho)');
+  } finally { outra.repor(); }
+}));
+
+test('de volta da Stripe: pela sessão, «paga» antes do webhook, e a referência Multibanco do PaymentIntent', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env);
+  rede.stripe.completar(a.sessao, { pi: 'pi_a' });
+  const pela = await ver(env, `e=${a.encomenda}&c=${a.chave}&s=${a.sessao}`);
+  assert.equal(pela.json.estado, 'paga');
+  assert.equal((await lerDoObjecto(env, a.encomenda)).estado, 'pendente', 'mostrar não grava');
+  const so = await ver(env, `s=${a.sessao}`);
+  assert.equal(so.json.encomenda, a.encomenda);
+  assert.equal((await ver(env, 's=cs_test_que_nao_e_nossa_0001')).status, 404);
+
+  const b = await registar(worker, env, pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(b.sessao, { paga: false, pi: 'pi_b' });
+  rede.stripe.pis.set('pi_b', { id: 'pi_b', next_action: { multibanco_display_details: { entity: '11111', reference: '222333444', expires_at: 1800000000 } } });
+  const mb = await ver(env, `e=${b.encomenda}&c=${b.chave}&s=${b.sessao}`);
+  assert.deepEqual(mb.json.multibanco, { entidade: '11111', referencia: '222333444', validade: 1800000000 });
+}));
+
+test('desistir: a pendente fecha a página e fica «expirou» sem emails; uma feita diz `feita`; sem a chave, 404', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env);
+  const r = await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: a.encomenda, c: a.chave }, cabecalhos: site });
+  assert.deepEqual(r.json, { estado: 'expirou' });
+  assert.equal(rede.stripe.sessoes.get(a.sessao).status, 'expired');
+  assert.equal(env.EMAIL.enviados.length, 0);
+  assert.equal((await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: a.encomenda, c: '3'.repeat(20) }, cabecalhos: site })).status, 404);
+
+  const b = await registar(worker, env, pedidoParaLevantar());
+  await pagar(env, rede, b);
+  await estado(env, b.encomenda, { estado: 'pronta', avisar: false });
+  const feita = await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: b.encomenda, c: b.chave }, cabecalhos: site });
+  assert.deepEqual(feita.json, { estado: 'pronta', feita: true, s: b.sessao });
+
+  // a página já não fecha porque se completou (o Multibanco com a referência): a encomenda está feita
+  const c = await registar(worker, env, pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(c.sessao, { paga: false, pi: 'pi_c' });
+  const mb = await pedir(worker, env, 'POST', '/encomenda/desistir', { corpo: { e: c.encomenda, c: c.chave }, cabecalhos: site });
+  assert.deepEqual(mb.json, { estado: 'pendente', feita: true, s: c.sessao });
+  assert.equal((await lerDoObjecto(env, c.encomenda)).estado, 'pendente');
+}));
+
+test('o painel: sem o segredo no Worker 503, com o errado 401, sem CORS; a saúde diz o que está ligado', () => comRede(async () => {
+  assert.equal((await painel(envWorker({ PAINEL_SEGREDO: '' }), 'GET', '/saude')).status, 503);
+  const env = envWorker();
+  const errado = await painel(env, 'GET', '/saude', undefined, 'outro');
+  assert.equal(errado.status, 401);
+  assert.equal((await pedir(worker, env, 'GET', '/painel/saude')).status, 401);
+  const s = await painel(env, 'GET', '/saude');
+  assert.deepEqual(s.json, { ok: true, stripe: true, webhook: true, email: true, loja: true, catalogo: 'ok' });
+  assert.equal(s.headers.get('Access-Control-Allow-Origin'), null);
+  const sem = await painel(envWorker({ STRIPE_SECRET_KEY: '', STORE_EMAIL: '' }), 'GET', '/saude');
+  assert.equal(sem.json.stripe, false);
+  assert.equal(sem.json.loja, true, 'o empresa.email do catálogo serve');
+}).then(() => comRede(async () => {
+  const s = await painel(envWorker(), 'GET', '/saude');
+  assert.match(s.json.catalogo, /contrato 2/);
+}, { catalogo: { ...catalogoDeEnsaio(), contrato: 2 } })));
+
+test('a lista: o resumo com a língua, a entrega e a loja; filtros por estado, dia e procura sem acentos', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env, pedidoDoSite({ cliente: clienteValido({ nome: 'João Conceição', telefone: '+351 913 000 111' }) }));
+  const b = await registar(worker, env, pedidoParaLevantar({ lingua: 'en' }));
+  await pagar(env, rede, b);
+  const todas = await painel(env, 'GET', '/encomendas');
+  assert.equal(todas.json.total, 2);
+  const rb = todas.json.encomendas.find((x) => x.encomenda === b.encomenda);
+  assert.equal(rb.estado, 'paga');
+  assert.equal(rb.lingua, 'en');
+  assert.equal(rb.entrega, 'loja');
+  assert.equal(rb.loja, 'i');
+  assert.deepEqual(rb.linhas, [{ nome: 'Lata de cerâmica (Vermelho)', qtd: 1 }, { nome: 'Sabonete (Ameixa)', qtd: 1 }]);
+  assert.deepEqual((await painel(env, 'GET', '/encomendas?estado=paga')).json.encomendas.map((x) => x.encomenda), [b.encomenda]);
+  assert.deepEqual((await painel(env, 'GET', '/encomendas?q=joao conceicao')).json.encomendas.map((x) => x.encomenda), [a.encomenda]);
+  assert.deepEqual((await painel(env, 'GET', '/encomendas?q=000111')).json.encomendas.map((x) => x.encomenda), [a.encomenda]);
+  const dia = a.encomenda.slice(3, 11).replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+  assert.equal((await painel(env, 'GET', `/encomendas?desde=${dia}&ate=${dia}`)).json.total, 2);
+  assert.equal((await painel(env, 'GET', '/encomendas?desde=2099-01-01')).json.total, 0);
+  const ficha = await painel(env, 'GET', `/encomendas/${a.encomenda}`);
+  assert.equal(ficha.json.cliente.email, 'cliente@exemplo.pt');
+  assert.equal((await painel(env, 'GET', '/encomendas/WS-20261215-AAAAAA')).status, 404);
+}));
+
+test('pelo correio: paga → enviada (com o registo no email); «pronta» e «entregue» não servem', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env);
+  await pagar(env, rede, a);
+  const antes = env.EMAIL.enviados.length;
+  const pronta = await estado(env, a.encomenda, { estado: 'pronta' });
+  assert.equal(pronta.status, 409);
+  assert.match(pronta.json.erro, /vai pelo correio/);
+  assert.equal((await estado(env, a.encomenda, { estado: 'entregue' })).status, 409);
+  const enviada = await estado(env, a.encomenda, { estado: 'enviada', nota: 'Registo CTT: RR123456789PT' });
+  assert.equal(enviada.status, 200, enviada.texto);
+  assert.equal(enviada.json.estado, 'enviada');
+  const [m] = env.EMAIL.enviados.slice(antes);
+  assert.equal(m.subject, `A sua encomenda ${a.encomenda} foi enviada`);
+  assert.match(m.text, /Enviámos a sua encomenda para Rua das Flores 1, 2735-000 Cacém\./);
+  assert.match(m.text, /Registo CTT: RR123456789PT/);
+  assert.equal(enviada.json.avisos.enviada.cliente, 'enviado');
+  assert.match((await estado(env, a.encomenda, { estado: 'paga' })).json.erro, /só se passa a «anulada»/);
+}));
+
+test('levantar na loja: paga → pronta (email com a loja, a morada e o horário no Google) → entregue (sem email, final)', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env, pedidoParaLevantar({ lingua: 'en', loja: 'ii' }));
+  await pagar(env, rede, a);
+  assert.match((await estado(env, a.encomenda, { estado: 'enviada' })).json.erro, /levantar na loja/);
+  const antes = env.EMAIL.enviados.length;
+  const pronta = await estado(env, a.encomenda, { estado: 'pronta' });
+  assert.equal(pronta.status, 200, pronta.texto);
+  const [m] = env.EMAIL.enviados.slice(antes);
+  assert.equal(m.subject, `Your order ${a.encomenda} is ready to collect`);
+  assert.match(m.text, /ready to collect at World In Shop II, Rua Cais Herculano, 6, Albufeira\. Please check the opening hours on Google/);
+  const entregue = await estado(env, a.encomenda, { estado: 'entregue' });
+  assert.equal(entregue.status, 200);
+  assert.equal(env.EMAIL.enviados.length, antes + 1, '«entregue» não manda email');
+  assert.match((await estado(env, a.encomenda, { estado: 'anulada' })).json.erro, /não muda mais/);
+  // direto de paga a entregue também se pode (levantou logo)
+  const b = await registar(worker, env, pedidoParaLevantar());
+  await pagar(env, rede, b);
+  assert.equal((await estado(env, b.encomenda, { estado: 'entregue' })).status, 200);
+}));
+
+test('anular uma pendente fecha a página da Stripe (ou cancela a referência) e avisa o cliente; avisar: false não avisa', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env);
+  const r = await estado(env, a.encomenda, { estado: 'anulada', nota: 'Sem stock.' });
+  assert.equal(r.status, 200);
+  assert.equal(rede.stripe.sessoes.get(a.sessao).status, 'expired');
+  assert.equal(env.EMAIL.enviados.at(-1).subject, `A sua encomenda ${a.encomenda} foi anulada`);
+  assert.doesNotMatch(env.EMAIL.enviados.at(-1).text, /devolvemos/);
+
+  const b = await registar(worker, env, pedidoDoSite({ pagamento: 'multibanco' }));
+  rede.stripe.completar(b.sessao, { paga: false, pi: 'pi_mbx' });
+  await webhook(worker, env, eventoDaSessao('completed', b.encomenda, b.sessao, { pi: 'pi_mbx', metodo: 'multibanco' }));
+  await webhook(worker, env, eventoMultibanco(b.encomenda, { pi: 'pi_mbx' }));
+  const n = env.EMAIL.enviados.length;
+  assert.equal((await estado(env, b.encomenda, { estado: 'anulada', avisar: false })).status, 200);
+  assert.deepEqual(rede.stripe.canceladas, ['pi_mbx']);
+  assert.equal(env.EMAIL.enviados.length, n);
+
+  // anular uma paga pela Stripe promete a devolução
+  const c = await registar(worker, env);
+  await pagar(env, rede, c);
+  await estado(env, c.encomenda, { estado: 'anulada' });
+  assert.match(env.EMAIL.enviados.at(-1).text, /Como já estava paga, devolvemos-lhe o valor/);
+}));
+
+test('a encomenda mudou entre a leitura e a escrita: 409 com o estado de agora', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env);
+  let uma = true;
+  env.ENCOMENDA.antes = async (id, corpo) => {
+    if (!uma || corpo.op !== 'gravar' || id !== a.encomenda) return;
+    uma = false;
+    // o webhook do pagamento grava primeiro
+    rede.stripe.completar(a.sessao, { pi: 'pi_z' });
+    env.ENCOMENDA.antes = null;
+    await webhook(worker, env, eventoDaSessao('completed', a.encomenda, a.sessao, { paga: true, pi: 'pi_z' }));
+  };
+  const r = await estado(env, a.encomenda, { estado: 'anulada' });
+  assert.equal(r.status, 409);
+  assert.equal(r.json.erro, 'A encomenda mudou entretanto: está «paga».');
+  assert.equal((await lerDoObjecto(env, a.encomenda)).estado, 'paga');
+}));
+
+test('a nota e o reembolso', () => comRede(async (rede) => {
+  const env = envWorker();
+  const a = await registar(worker, env);
+  const vazia = await painel(env, 'POST', `/encomendas/${a.encomenda}/nota`, { texto: '  ', por: 'loja' });
+  assert.equal(vazia.status, 400);
+  const nota = await painel(env, 'POST', `/encomendas/${a.encomenda}/nota`, { texto: 'Embrulhar para oferta.\nCom fita.', por: 'loja' });
+  assert.deepEqual(nota.json.notas_painel.map((x) => x.texto), ['Embrulhar para oferta.\nCom fita.']);
+
+  assert.equal((await painel(env, 'POST', `/encomendas/${a.encomenda}/reembolso`, { por: 'loja' })).status, 409, 'por pagar');
+  await pagar(env, rede, a, 'pi_reemb');
+  const r = await painel(env, 'POST', `/encomendas/${a.encomenda}/reembolso`, { por: 'loja' });
+  assert.equal(r.status, 200, r.texto);
+  assert.equal(rede.stripe.reembolsos.length, 1);
+  assert.equal(rede.stripe.reembolsos[0].idem, `reembolso-${a.encomenda}-0`);
+  assert.equal(rede.stripe.reembolsos[0].params.get('payment_intent'), 'pi_reemb');
+  assert.equal(r.json.estado, 'paga', 'o estado muda no webhook');
+  await webhook(worker, env, eventoReembolso(a.encomenda, { pi: 'pi_reemb', devolvido: 3480, total: 3480 }));
+  assert.equal((await lerDoObjecto(env, a.encomenda)).estado, 'reembolsada');
+  const outra = await painel(env, 'POST', `/encomendas/${a.encomenda}/reembolso`, { por: 'loja' });
+  assert.equal(outra.status, 409);
+  assert.match(outra.json.erro, /já foi reembolsada/);
+  assert.ok(env.EMAIL.enviados.some((m) => m.to === LOJA_EMAIL && /^Reembolso feito/.test(m.subject)));
+}));
