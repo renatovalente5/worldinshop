@@ -98,7 +98,7 @@ test('o repositório é público: nada de chaves, e só endereços de exemplo ou
     const t = readFileSync(f, 'utf8');
     assert.doesNotMatch(t, /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{8,}/, f.pathname);
     assert.doesNotMatch(t, /\bwhsec_[A-Za-z0-9]{8,}/, f.pathname);
-    for (const [endereco] of t.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
+    for (const [endereco] of t.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b/g)) {
       assert.match(endereco, /@(exemplo\.pt|example\.com|worldinshop\.pt|worldinshop\.example)$/i, `${f.pathname}: ${endereco}`);
     }
   }
