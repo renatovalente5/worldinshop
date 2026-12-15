@@ -21,9 +21,18 @@ compatibility_date = "2026-09-01"
 enabled = true
 
 # As encomendas e a revenda (encomenda.js e revenda.js dizem as chaves: order:, session:, pi:, evt:, revenda:…).
+# O KV chama-se worldinshop-encomendas-ORDERS.
 [[kv_namespaces]]
 binding = "ORDERS"
-id = "69e887999e284eb1aabb7287160543bf"  # worldinshop-encomendas-ORDERS
+id = "69e887999e284eb1aabb7287160543bf"
+
+# O site (o Worker worldinshop-site), para ler o catálogo (catalogo.js). Um Worker não consegue ir por fetch a outro
+# Worker do mesmo workers.dev (a Cloudflare responde 404: o erro 1042), nem a um site da mesma zona servido por outro
+# Worker numa rota. Pela ligação, o pedido vai direto ao worldinshop-site, que serve o ficheiro pelo caminho: o
+# CATALOGO_URL (quando há) tem de ser de um ficheiro desse mesmo site.
+[[services]]
+binding = "SITE"
+service = "worldinshop-site"
 
 # Os objetos duráveis (objecto.js), na jurisdição da UE (o código pede-a: ns.jurisdiction('eu')):
 #   ENCOMENDA  um por encomenda: a verdade dela, com escritas que conferem a versão (o KV fica com a cópia);
@@ -87,18 +96,24 @@ STRIPE_API_VERSION = "2026-08-26.dahlia"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # O ENSAIO: o mesmo Worker noutro nome, com outro KV e as chaves de TESTE da Stripe, para provar o pagamento de ponta a
-# ponta com o site de ensaio a correr no Mac (127.0.0.1:8987; build com --api= deste Worker). O catálogo é o do site de
-# ensaio: a Cloudflare não lê o 127.0.0.1, por isso vem de um CATALOGO_URL que é um SEGREDO (não fica aqui). Os emails à
+# ponta com o site de ensaio a correr no Mac (127.0.0.1:8987; build com --api= deste Worker). O catálogo é o da
+# pré-visualização: a Cloudflare não lê o 127.0.0.1, por isso vem de um CATALOGO_URL que é um SEGREDO (não fica aqui). Os emails à
 # loja vão para a caixa de ensaio, nunca para a da loja. Publica-se com `--env ensaio`, e os segredos do ensaio também se
 # põem com `--env ensaio`. As ligações (KV, objetos, travões, email) não passam de cima para os ambientes: repetem-se
-# todas aqui.
+# todas aqui (a SITE incluída).
 # ---------------------------------------------------------------------------------------------------------------------
 [env.ensaio]
 name = "worldinshop-encomendas-ensaio"
 
+# O KV chama-se worldinshop-encomendas-ensaio-ORDERS.
 [[env.ensaio.kv_namespaces]]
 binding = "ORDERS"
-id = "d484d8d211c34e0a8b1b9dff3fee086c"  # worldinshop-encomendas-ensaio-ORDERS
+id = "d484d8d211c34e0a8b1b9dff3fee086c"
+
+# O catálogo do ensaio é o da pré-visualização (o CATALOGO_URL), que o worldinshop-site serve: a mesma ligação.
+[[env.ensaio.services]]
+binding = "SITE"
+service = "worldinshop-site"
 
 [[env.ensaio.durable_objects.bindings]]
 name = "ENCOMENDA"

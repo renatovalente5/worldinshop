@@ -32,7 +32,10 @@ Os preços andam sempre em cêntimos inteiros no Worker. O preço nunca vem do b
 ## 1. O catálogo que o Worker lê (`SITE_URL/assets/dados/catalogo.json`; `CATALOGO_URL` se vier de outro sítio)
 
 Faz-se no `src/build.mjs`. O Worker só lê o `contrato: 1`; com outro, responde 503 nas encomendas e a
-`/painel/saude` diz porquê. Lê-o com a cache da Cloudflare a 60 s (`cacheTtl: 60, cacheEverything: true`).
+`/painel/saude` diz porquê. Lê-o pela ligação `SITE` ao Worker do site (`worldinshop-site`): um Worker não lê outro
+do mesmo workers.dev por fetch (a Cloudflare responde 404), nem um site da mesma zona servido por outro Worker numa
+rota. Sem a ligação (ou se ela não responder, como no `wrangler dev`), pela morada, com a cache da Cloudflare a 60 s
+(`cacheTtl: 60, cacheEverything: true`).
 
 ```json
 {
@@ -268,15 +271,15 @@ a lista de emails vivem só no KV do Worker** (`revenda:precos` = `{ "<id>": cen
 
 ## 9. Vars e segredos
 
-**Vars** (`worker/encomendas/wrangler.toml`): `SITE_URL` (`https://worldinshop.pt`), `ALLOWED_ORIGINS`, `LOGO_URL`
-(`https://worldinshop.pt/assets/marca/logo-email.png`), `FROM_EMAIL` (`encomendas@worldinshop.pt`),
+**Vars** (`worker/encomendas/wrangler.toml`): `SITE_URL` (`https://worldinshop.pt`; até o domínio mudar, o workers.dev
+do `worldinshop-site`), `ALLOWED_ORIGINS` (os dois), `LOGO_URL` (`SITE_URL/assets/marca/logo-email.png`), `FROM_EMAIL` (`encomendas@worldinshop.pt`),
 `STRIPE_API_VERSION` (`2026-08-26.dahlia`, a das outras lojas).
 
 **Segredos** (nunca no repositório; pelo stdin a partir de `_cliente/segredos/`): `STRIPE_SECRET_KEY` (chave restrita),
 `STRIPE_WEBHOOK_SECRET`, `PAINEL_SEGREDO`, `STORE_EMAIL`, `REVENDA_SEGREDO`. No ensaio há também `CATALOGO_URL` e os
 seus próprios `PAINEL_SEGREDO` e `STORE_EMAIL` (a caixa de ensaio, nunca a da loja); `ENSAIO = "1"`.
 
-**Ligações:** KV `ORDERS`; objetos duráveis `Encomenda` e `Contador` (SQLite, jurisdição UE); rate limits
+**Ligações:** KV `ORDERS`; o serviço `SITE` (o Worker `worldinshop-site`, para o catálogo); objetos duráveis `Encomenda` e `Contador` (SQLite, jurisdição UE); rate limits
 `TRAVAO_CHECKOUT` e `TRAVAO_REVENDA`; `send_email` `EMAIL` só com o `FROM_EMAIL`.
 
 **Eventos do webhook:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`,

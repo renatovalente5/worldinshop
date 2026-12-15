@@ -44,16 +44,24 @@ test('as ligações que o código usa existem nos dois ambientes (não passam de
     const [email] = de(`${p}send_email`);
     assert.equal(email.name, 'EMAIL', qual);
     assert.deepEqual(email.allowed_sender_addresses, [de(`${p}vars`)[0].FROM_EMAIL], qual);
+    // o catálogo pela ligação ao Worker do site (um Worker não lê outro do mesmo workers.dev por fetch: 404)
+    assert.deepEqual(de(`${p}services`).map((x) => [x.binding, x.service]), [['SITE', 'worldinshop-site']], qual);
   }
   assert.equal(typeof worker.Encomenda, 'function');
   assert.equal(typeof worker.Contador, 'function');
 });
 
+// Até o domínio mudar, o site a sério está na pré-visualização (o workers.dev do worldinshop-site); no lançamento,
+// SITE_URL e LOGO_URL passam para worldinshop.pt. As duas origens ficam sempre autorizadas.
+const PRE_VISUALIZACAO = 'https://worldinshop-site.renato-lima-valente-dcb.workers.dev';
+
 test('as vars do §9; o ensaio com ENSAIO = "1", o site de ensaio e sem os segredos', () => {
   const [v] = de('vars');
-  assert.equal(v.SITE_URL, 'https://worldinshop.pt');
-  assert.deepEqual(v.ALLOWED_ORIGINS.split(',').map((x) => x.trim()), ['https://worldinshop.pt']);
-  assert.equal(v.LOGO_URL, 'https://worldinshop.pt/assets/marca/logo-email.png');
+  assert.ok(['https://worldinshop.pt', PRE_VISUALIZACAO].includes(v.SITE_URL), v.SITE_URL);
+  const origens = v.ALLOWED_ORIGINS.split(',').map((x) => x.trim());
+  assert.ok(origens.includes(v.SITE_URL) && origens.includes('https://worldinshop.pt'), v.ALLOWED_ORIGINS);
+  assert.ok(origens.every((o) => ['https://worldinshop.pt', PRE_VISUALIZACAO].includes(o)), v.ALLOWED_ORIGINS);
+  assert.equal(v.LOGO_URL, `${v.SITE_URL}/assets/marca/logo-email.png`);
   assert.equal(v.FROM_EMAIL, 'encomendas@worldinshop.pt');
   assert.equal(v.STRIPE_API_VERSION, VERSAO_DA_API);
   assert.equal(v.ENSAIO, undefined);

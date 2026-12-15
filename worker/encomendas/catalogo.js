@@ -2,9 +2,9 @@
  * preço em cêntimos e o peso em gramas), a entrega (zonas, escalões, países), a revenda (sem preços) e a `loja` (o nome,
  * o prazo, os meios de pagamento, quem vende e as duas lojas).
  *
- * Lê-se de CATALOGO_URL (por omissão SITE_URL/assets/dados/catalogo.json) com a cache da Cloudflare a 60 s no máximo: um
- * preço mudado vale no Worker um minuto depois de o site se publicar, e um pico de pedidos não martela o site. Um .json
- * não entra na cache por omissão, daí o cacheEverything.
+ * Lê-se de CATALOGO_URL (por omissão SITE_URL/assets/dados/catalogo.json) pela ligação SITE ao Worker do site (um preço
+ * mudado vale logo que o site se publica). Sem a ligação, pela morada, com a cache da Cloudflare a 60 s no máximo: um
+ * pico de pedidos não martela o site. Um .json não entra na cache por omissão, daí o cacheEverything.
  *
  * Só se lê o `contrato: 1`. Outro contrato (outra forma) pára as encomendas com um 503, e a /painel/saude diz porquê:
  * antes isso do que contas feitas sobre uma forma que o Worker não conhece. */
@@ -20,6 +20,22 @@ export const urlDoCatalogo = (env) => String(env.CATALOGO_URL || `${siteUrl(env)
 export const eObjecto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const temProprio = (o, k) => eObjecto(o) && Object.prototype.hasOwnProperty.call(o, k);
 
+/* O pedido do catálogo. Com a ligação SITE (o Worker worldinshop-site, wrangler.toml), vai por ela: um Worker não
+   consegue ir por fetch a outro Worker do mesmo workers.dev (a Cloudflare responde 404: o erro 1042), nem a um site da
+   mesma zona servido por outro Worker numa rota. O worldinshop-site serve o ficheiro pelo caminho do URL. Pela ligação
+   não há a cache da Cloudflare, mas é um ficheiro estático do mesmo Worker. Se a ligação falhar (no `wrangler dev` não
+   responde), vai pela morada, com a cache de 60 s; um 404 pela ligação é a resposta (15 dez 2026). */
+async function pedirCatalogo(env, url) {
+  if (env.SITE && typeof env.SITE.fetch === 'function') {
+    try {
+      return await env.SITE.fetch(new Request(url));
+    } catch {
+      // a ligação não respondeu: vai pela morada
+    }
+  }
+  return fetch(url, CACHE);
+}
+
 /* O catálogo, conferido no que as contas precisam: o contrato, o mapa dos produtos e a entrega. → { ok: true, catalogo }
    ou { ok: false, razao } (a razão é a que a /painel/saude mostra; nunca lança). Uma variante estragada só se recusa
    quando alguém a encomenda (as regras). */
@@ -27,7 +43,7 @@ export async function lerCatalogo(env) {
   const url = urlDoCatalogo(env);
   let catalogo;
   try {
-    const r = await fetch(url, CACHE);
+    const r = await pedirCatalogo(env, url);
     if (!r.ok) return { ok: false, razao: `catálogo ${url}: HTTP ${r.status}` };
     try { catalogo = await r.json(); } catch { return { ok: false, razao: `catálogo ${url}: não é JSON` }; }
   } catch (e) {
