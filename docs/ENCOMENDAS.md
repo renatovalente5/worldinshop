@@ -271,8 +271,8 @@ a lista de emails vivem só no KV do Worker** (`revenda:precos` = `{ "<id>": cen
 
 ## 9. Vars e segredos
 
-**Vars** (`worker/encomendas/wrangler.toml`): `SITE_URL` (`https://worldinshop.pt`; até o domínio mudar, o workers.dev
-do `worldinshop-site`), `ALLOWED_ORIGINS` (os dois), `LOGO_URL` (`SITE_URL/assets/marca/logo-email.png`), `FROM_EMAIL` (`encomendas@worldinshop.pt`),
+**Vars** (`worker/encomendas/wrangler.toml`): `SITE_URL` (`https://worldinshop.pt`, desde 15 dez 2026;
+antes, o workers.dev do `worldinshop-site`), `ALLOWED_ORIGINS` (os dois: a pré-visualização continua a poder pagar), `LOGO_URL` (`SITE_URL/assets/marca/logo-email.png`), `FROM_EMAIL` (`encomendas@worldinshop.pt`),
 `STRIPE_API_VERSION` (`2026-08-26.dahlia`, a das outras lojas).
 
 **Segredos** (nunca no repositório; pelo stdin a partir de `_cliente/segredos/`): `STRIPE_SECRET_KEY` (chave restrita),

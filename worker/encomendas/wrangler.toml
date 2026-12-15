@@ -69,13 +69,13 @@ allowed_sender_addresses = ["encomendas@worldinshop.pt"]
 
 [vars]
 # O site. O catálogo vem de SITE_URL/assets/dados/catalogo.json (CATALOGO_URL só se vier de outro sítio).
-# ATÉ O DOMÍNIO MUDAR, o site está na pré-visualização: no dia em que worldinshop.pt passar para o Worker do site,
-# SITE_URL e LOGO_URL passam para https://worldinshop.pt (e volta-se a publicar este Worker).
-SITE_URL = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev"
+# Desde 15 dez 2026 o site está em https://worldinshop.pt (o Worker do site na rota do domínio). A pré-visualização
+# (workers.dev) continua a responder e a poder pagar: fica nas ALLOWED_ORIGINS.
+SITE_URL = "https://worldinshop.pt"
 # As origens que podem chamar /checkout, /encomenda, /encomenda/desistir e /revenda/… (separadas por vírgulas).
 ALLOWED_ORIGINS = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev,https://worldinshop.pt"
 # O logótipo no topo dos emails: um PNG (o Outlook não mostra WebP nem SVG), com 360 px de largura.
-LOGO_URL = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev/assets/marca/logo-email.png"
+LOGO_URL = "https://worldinshop.pt/assets/marca/logo-email.png"
 # O remetente (o binding EMAIL só deixa este endereço); o nome que aparece é «World In Shop».
 FROM_EMAIL = "encomendas@worldinshop.pt"
 # A versão da API da Stripe, fixada (a do webhook). Não subir sem ler o changelog: o ui_mode «hosted_page» é dela.
