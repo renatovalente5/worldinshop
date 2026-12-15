@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Porta-moedas",
+    "en": "Coin purse"
+  },
+  "categoria": "malas",
+  "frase": {
+    "pt": "Com fecho, 11 × 8 cm.",
+    "en": "Zipped, 11 × 8 cm."
+  },
+  "preco": 14.9,
+  "peso": null,
+  "fotos": [
+    "porta-moedas"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 200,
+  "publicado": true
+}

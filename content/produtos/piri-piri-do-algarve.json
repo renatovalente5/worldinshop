@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Piri-piri do Algarve",
+    "en": "Algarve piri-piri"
+  },
+  "categoria": "sabores",
+  "frase": {
+    "pt": "Em garrafa de 5 cl.",
+    "en": "In a 5 cl bottle."
+  },
+  "preco": 4.9,
+  "peso": null,
+  "fotos": [
+    "piri-piri"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 240,
+  "publicado": true
+}

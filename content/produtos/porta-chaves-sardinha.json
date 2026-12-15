@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Porta-chaves sardinha",
+    "en": "Sardine keyring"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Sardinha de tecido estampado, com argola para as chaves.",
+    "en": "A sardine in printed fabric, with a key ring."
+  },
+  "preco": 5,
+  "peso": null,
+  "fotos": [
+    "porta-chaves-tecido-1"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 330,
+  "publicado": true
+}

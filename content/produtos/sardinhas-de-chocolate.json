@@ -1,0 +1,43 @@
+{
+  "nome": {
+    "pt": "Sardinhas de chocolate",
+    "en": "Chocolate sardines"
+  },
+  "categoria": "sabores",
+  "frase": {
+    "pt": "Uma caixa de 40 g, de chocolate de leite ou negro.",
+    "en": "A 40 g box, in milk or dark chocolate."
+  },
+  "preco": 6,
+  "peso": null,
+  "fotos": [
+    "sardinhas-chocolate"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Chocolate",
+      "en": "Chocolate"
+    },
+    "valores": [
+      {
+        "id": "leite",
+        "nome": {
+          "pt": "De leite",
+          "en": "Milk"
+        }
+      },
+      {
+        "id": "negro",
+        "nome": {
+          "pt": "Negro",
+          "en": "Dark"
+        }
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 250,
+  "publicado": true
+}

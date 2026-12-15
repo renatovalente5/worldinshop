@@ -1,12 +1,31 @@
-// Proposta B «Vitrine» — a loja em movimento: a capa é o vídeo da loja (dois vídeos ao alto lado a lado no computador,
-// um a ecrã inteiro no telemóvel) com o logótipo branco por cima; o cabeçalho fica branco ao descer. No início: as
+// O site (a proposta B «Vitrine», que a Brenda escolheu a 15 dez 2026) — a loja em movimento: a capa é UM vídeo da loja
+// (content/capa.json: o vídeo e o enquadramento no computador e no telemóvel, que o painel edita) com o logótipo branco
+// por cima; o cabeçalho fica branco ao descer. No início: as
 // categorias numa fila de fotografias 4:5, as novidades numa fila com setas e «Visite-nos». Loja com pastilhas e
 // grelha de 3; ficha com as miniaturas ao lado. Cantos suaves, botões em cápsula cor de ferrugem. Letra: Red Hat Display.
-import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, esc, t, L, url, foto, fotoPreload, video, icone, logotipo, produtosDa } from './util.mjs';
+import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, CAPA, VIDEO, esc, t, L, url, asset, foto, icone, logotipo, produtosDa } from './util.mjs';
 
-// A imagem parada da capa: a 1.ª fotografia da A (a Brenda, 14 dez 2026). O vídeo da loja entra por cima quando dá.
-const CAPA_FOTO = 'cena-made-in-portugal';
-const CAPA_SIZES = '(min-width: 900px) 50vw, 100vw';
+// A capa: por baixo, o 1.º fotograma do vídeo (a imagem parada: é o que se vê no telemóvel em poupança de bateria); por
+// cima, o vídeo, que entra quando começa a tocar (site.js). As duas com o mesmo enquadramento: object-position no foco e
+// scale(zoom) à volta dele (o ponto X% Y% fica no X% Y% da caixa), com os valores do computador a partir de 900 px.
+if (!VIDEO) throw new Error('Falta o vídeo da capa (correr python3 scripts/videos.py)');
+const enquadramento = (o, nome) => {
+  const ok = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
+  if (!o || !ok(o.x, 0, 100) || !ok(o.y, 0, 100) || !ok(o.zoom, 1, 3)) throw new Error(`Conteúdo: o enquadramento da capa (${nome}) está estragado`);
+  return o;
+};
+const PC = enquadramento(CAPA.pc, 'pc');
+const TL = enquadramento(CAPA.telemovel, 'telemovel');
+const VERSOES = [...VIDEO.versoes].sort((a, b) => a.lado - b.lado);
+const POSTERS = VERSOES.map((v) => `${asset(`video/${v.poster}`)} ${v.w}w`).join(', ');
+const capaMedia = () => {
+  const tl = VERSOES[0];
+  const pc = VERSOES.at(-1);
+  const fontes = `${pc !== tl ? `<source media="(min-width: 900px)" src="${asset(`video/${pc.mp4}`)}" type="video/mp4">` : ''}<source src="${asset(`video/${tl.mp4}`)}" type="video/mp4">`;
+  return `<img class="capa__foto" src="${asset(`video/${tl.poster}`)}" srcset="${POSTERS}" sizes="100vw" width="${tl.w}" height="${tl.h}" alt="" decoding="async" fetchpriority="high">
+    <video class="capa__video" data-video muted loop playsinline preload="none" aria-hidden="true">${fontes}</video>`;
+};
+const capaEstilo = () => `--pc-x: ${PC.x}%; --pc-y: ${PC.y}%; --pc-z: ${PC.zoom}; --tl-x: ${TL.x}%; --tl-y: ${TL.y}%; --tl-z: ${TL.zoom}`;
 import {
   ligacaoLingua, botaoCesto, cartao, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
 } from './partes.mjs';
@@ -42,13 +61,9 @@ const cabecalho = (pg) => `<header class="topo${pg.caminho === '/' ? ' topo--sob
   </div>
 </div>`;
 
-const inicio = () => `<section class="capa">
-  <div class="capa__videos">
-    <div class="capa__slot">
-      ${foto(CAPA_FOTO, { alt: '', sizes: CAPA_SIZES, classe: 'capa__foto', eager: true, prioridade: true })}
-      ${video('loja', { classe: 'capa__video capa__video--1', poster: false })}
-    </div>
-    ${video('sardinhas', { classe: 'capa__video capa__video--2' })}
+const inicio = () => `<section class="capa" style="${capaEstilo()}">
+  <div class="capa__media">
+    ${capaMedia()}
   </div>
   <div class="capa__texto">
     <p class="capa__sobre">Albufeira · Algarve</p>
@@ -116,7 +131,7 @@ ${separadores(cat?.id, { classe: 'separadores pastilhas' })}
 };
 
 const produto = (p) => {
-  const cat = CATEGORIAS.find((c) => c.id === p.cat);
+  const cat = CATEGORIAS.find((c) => c.id === p.categoria);
   const outros = relacionados(p, 6);
   return `<div class="pagina pagina--ficha">
 <nav class="migalhas" aria-label="${t('Está em', 'You are in')}"><a href="${url('/loja/')}">${t('Loja', 'Shop')}</a>${icone('divisa')}<a href="${url(`/loja/${cat.id}/`)}">${esc(L(cat.nome))}</a></nav>
@@ -152,7 +167,7 @@ const rodape = () => `<footer class="rodape">
   ${rodapeBase()}
 </footer>`;
 
-const precarregar = (pg) => (pg.caminho === '/' ? fotoPreload(CAPA_FOTO, CAPA_SIZES) : '');
+const precarregar = (pg) => (pg.caminho === '/' ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${POSTERS}" imagesizes="100vw" fetchpriority="high">` : '');
 
 export default {
   id: 'b', nome: 'Vitrine', fonte: 'red-hat-display.woff2', corTema: '#8fc799',

@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Andorinha de parede",
+    "en": "Wall swallow"
+  },
+  "categoria": "casa",
+  "frase": {
+    "pt": "A andorinha de Portugal, em cerâmica, para pôr na parede. Há em três tamanhos.",
+    "en": "The Portuguese swallow in ceramic, to hang on the wall. Comes in three sizes."
+  },
+  "peso": null,
+  "fotos": [
+    "andorinhas-cores-1"
+  ],
+  "tamanhos": [
+    {
+      "id": "pequena",
+      "nome": {
+        "pt": "Pequena",
+        "en": "Small"
+      },
+      "preco": 5.5
+    },
+    {
+      "id": "media",
+      "nome": {
+        "pt": "Média",
+        "en": "Medium"
+      },
+      "preco": 7
+    },
+    {
+      "id": "grande",
+      "nome": {
+        "pt": "Grande",
+        "en": "Large"
+      },
+      "preco": 8.5
+    }
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 100,
+  "publicado": true
+}

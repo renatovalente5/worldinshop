@@ -1,0 +1,74 @@
+{
+  "nome": {
+    "pt": "Íman de sardinha",
+    "en": "Sardine magnet"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Sardinha colorida para o frigorífico. Pequena 7,5 cm; grande 11 cm.",
+    "en": "A colourful sardine for the fridge. Small 7.5 cm; large 11 cm."
+  },
+  "peso": null,
+  "fotos": [
+    "iman-sardinhas"
+  ],
+  "tamanhos": [
+    {
+      "id": "pequeno",
+      "nome": {
+        "pt": "Pequeno",
+        "en": "Small"
+      },
+      "preco": 5
+    },
+    {
+      "id": "grande",
+      "nome": {
+        "pt": "Grande",
+        "en": "Large"
+      },
+      "preco": 5
+    }
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "rosa",
+        "nome": {
+          "pt": "Rosa",
+          "en": "Pink"
+        }
+      },
+      {
+        "id": "verde",
+        "nome": {
+          "pt": "Verde",
+          "en": "Green"
+        }
+      },
+      {
+        "id": "azul",
+        "nome": {
+          "pt": "Azul",
+          "en": "Blue"
+        }
+      },
+      {
+        "id": "vermelho",
+        "nome": {
+          "pt": "Vermelho",
+          "en": "Red"
+        }
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 280,
+  "publicado": true
+}

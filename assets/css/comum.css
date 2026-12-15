@@ -164,7 +164,22 @@ main { display: block; outline: none; }
 }
 .campo input:focus, .campo select:focus, .campo textarea:focus { outline: 2px solid var(--tinta); outline-offset: 0; border-color: var(--tinta); }
 .campo textarea { min-height: 96px; resize: vertical; }
-.campo--erro input { border-color: #b3261e; outline: 2px solid #b3261e; }
+.campo--erro input, .campo--erro select { border-color: #b3261e; outline: 2px solid #b3261e; }
+/* a encomenda: o aviso de cima (o pagamento que não se concluiu, uma recusa do Worker) e o do resumo (portes que não se
+   calculam: o WhatsApp) */
+.encomenda__aviso, .resumo__aviso { padding: 12px 14px; border-radius: var(--raio-botao); background: #fff3c4; color: #3d2e00; font-size: .9375rem; line-height: 1.45; }
+.encomenda__aviso a, .resumo__aviso a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.encomenda [data-encomendar]:disabled { opacity: .55; cursor: not-allowed; }
+/* o obrigado */
+.obrigado { display: grid; gap: 24px; max-width: 640px; }
+.obrigado__corpo { display: grid; gap: 14px; font-size: 1.0625rem; line-height: 1.55; }
+.obrigado__numero { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.obrigado__nota { font-size: .9375rem; color: var(--suave); }
+.obrigado__multibanco { display: grid; gap: 8px; padding: 18px 20px; border-radius: var(--raio); background: var(--fundo-2); }
+.obrigado__multibanco div { display: flex; justify-content: space-between; gap: 16px; }
+.obrigado__multibanco dt { color: var(--suave); }
+.obrigado__multibanco dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.obrigado__resumo { display: grid; gap: 10px; padding: 20px; border-radius: var(--raio); background: var(--fundo-2); }
 .campos-2 { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 520px) { .campos-2 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
 @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }

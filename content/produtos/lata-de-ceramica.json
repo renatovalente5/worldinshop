@@ -1,0 +1,64 @@
+{
+  "nome": {
+    "pt": "Lata de cerâmica",
+    "en": "Ceramic sardine tin"
+  },
+  "categoria": "ceramica",
+  "frase": {
+    "pt": "Uma lata de sardinhas em cerâmica, com 11 × 7 × 3 cm.",
+    "en": "A sardine tin made of ceramic, 11 × 7 × 3 cm."
+  },
+  "preco": 14.9,
+  "peso": null,
+  "fotos": [
+    "lata-ceramica-amarela",
+    "lata-ceramica-vermelha",
+    "lata-ceramica-azul-escura",
+    "lata-ceramica-azul-esverdeada"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "amarelo",
+        "nome": {
+          "pt": "Amarelo",
+          "en": "Yellow"
+        },
+        "foto": "lata-ceramica-amarela"
+      },
+      {
+        "id": "vermelho",
+        "nome": {
+          "pt": "Vermelho",
+          "en": "Red"
+        },
+        "foto": "lata-ceramica-vermelha"
+      },
+      {
+        "id": "azul-escuro",
+        "nome": {
+          "pt": "Azul-escuro",
+          "en": "Dark blue"
+        },
+        "foto": "lata-ceramica-azul-escura"
+      },
+      {
+        "id": "azul-esverdeado",
+        "nome": {
+          "pt": "Azul-esverdeado",
+          "en": "Teal"
+        },
+        "foto": "lata-ceramica-azul-esverdeada"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "ordem": 40,
+  "publicado": true
+}

@@ -1,8 +1,6 @@
-// O documento HTML de uma página: o <head> (noindex na pré-visualização), o cabeçalho e o rodapé da proposta, a
-// barrinha para trocar de proposta e o aviso (o «role=status» que o site.js usa).
-import { CFG, MARCA, esc, t, L, url, urlNa, urlDaProposta, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles, icone, whatsappUrl } from './util.mjs';
-
-const NOMES = { a: 'Montra', b: 'Vitrine' };
+// O documento HTML de uma página: o <head> (noindex na pré-visualização), o cabeçalho, o rodapé e o aviso (o
+// «role=status» que o site.js usa).
+import { CFG, MARCA, esc, t, L, url, urlNa, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles, icone, whatsappUrl } from './util.mjs';
 
 /** Os textos curtos que o site.js mostra (na língua da página). */
 const textosJs = () => JSON.stringify({
@@ -19,7 +17,36 @@ const textosJs = () => JSON.stringify({
   vazio: t('O cesto está vazio.', 'Your bag is empty.'),
   falta: t('Falta preencher', 'Please fill in'),
   ola: t('Olá, {e}. Estes são os preços de revenda.', 'Hello, {e}. These are the wholesale prices.'),
-  codigoEnviado: t('Na versão final, o código chega a {e}.', 'In the final version, the code is sent to {e}.'),
+  codigoEnviado: CFG.api ? t('Se o email {e} estiver autorizado, o código chega lá daqui a pouco.', 'If {e} is authorised, the code will arrive there shortly.') : t('Na versão final, o código chega a {e}.', 'In the final version, the code is sent to {e}.'),
+  pedidoEnviado: t('Pedido {p} enviado. Respondemos por email.', 'Order {p} sent. We will reply by email.'),
+  semRede: t('Não foi possível ligar (sem internet?). Tente outra vez daqui a pouco.', 'Could not connect (no internet?). Please try again shortly.'),
+  abrir: t('A abrir o pagamento…', 'Opening the payment page…'),
+  portesCodigo: t('com o código postal', 'with your postcode'),
+  portesPais: t('escolha o país', 'choose the country'),
+  naoConcluido: t('O pagamento não se concluiu e não se cobrou nada. Os seus dados estão aqui: pode tentar outra vez.', 'The payment was not completed and nothing was charged. Your details are still here: you can try again.'),
+  whatsapp: t('Falar pelo WhatsApp', 'Chat on WhatsApp'),
+  ob: {
+    titulo: t('Obrigado!', 'Thank you!'),
+    falta: t('Falta pagar', 'Payment pending'),
+    sua: t('A sua encomenda', 'Your order'),
+    recebemos: t('{n}recebemos a sua encomenda {e}.', '{n}we have received your order {e}.'),
+    paga: t('O pagamento entrou. Enviámos-lhe um email com o resumo.', 'Your payment went through. We have sent you an email with the summary.'),
+    mb: t('Falta pagar: use a referência Multibanco abaixo, num multibanco ou na app do seu banco. Quando o pagamento entrar, recebe a confirmação por email.', 'Payment pending: use the Multibanco reference below, at an ATM or in your banking app. When the payment arrives, you will get a confirmation by email.'),
+    espera: t('Assim que o pagamento entrar, recebe a confirmação por email.', 'As soon as the payment arrives, you will get a confirmation by email.'),
+    loja: t('Avisamos por email quando estiver pronta para levantar na {l}.', 'We will email you when it is ready to collect at {l}.'),
+    spam: t('Se não vir o email, espreite no Spam.', "If you can't see the email, check your spam folder."),
+    entidade: t('Entidade', 'Entity'), referencia: t('Referência', 'Reference'), valor: t('Valor', 'Amount'), ate: t('Pagar até', 'Pay by'),
+    subtotal: 'Subtotal', portes: t('Portes', 'Delivery'), total: 'Total', gratis: t('Grátis', 'Free'),
+    un: t('un.', 'pcs'),
+    anulada: t('Esta encomenda foi anulada. Se tiver alguma dúvida, fale connosco.', 'This order was cancelled. If you have any questions, get in touch.'),
+    expirou: t('O pagamento não se concluiu e a encomenda ficou sem efeito. Não se cobrou nada.', 'The payment was not completed and the order was not placed. Nothing was charged.'),
+    falhou: t('O pagamento falhou e não se cobrou nada. Pode tentar outra vez.', 'The payment failed and nothing was charged. You can try again.'),
+    reembolsada: t('O pagamento desta encomenda foi devolvido.', 'The payment for this order was refunded.'),
+    naoExiste: t('Não encontrámos esta encomenda. Se acabou de encomendar, tem o resumo no seu email.', "We couldn't find this order. If you have just ordered, the summary is in your email."),
+    semEncomenda: t('Aqui aparece a sua encomenda logo depois de a fazer.', 'Your order appears here right after you place it.'),
+    simples: t('Recebemos a sua encomenda {e}. Enviámos-lhe um email com o resumo.', 'We have received your order {e}. We have sent you an email with the summary.'),
+    voltar: t('Voltar à encomenda', 'Back to checkout'),
+  },
   codigoErrado: t('O código não está certo.', 'That code is not right.'),
   emailErrado: t('Escreva um email válido.', 'Please enter a valid email.'),
   nadaPedido: t('Escolha a quantidade de pelo menos uma peça.', 'Choose a quantity for at least one piece.'),
@@ -32,7 +59,7 @@ const textosJs = () => JSON.stringify({
 });
 
 /**
- * @param {object} v a proposta (src/a.mjs, b.mjs)
+ * @param {object} v o desenho do site (src/b.mjs)
  * @param {{ caminho: string, titulo?: string, descricao?: string, corpo: string, classe?: string, imagem?: string,
  *   tipo?: string, legal?: boolean }} pg
  */
@@ -41,7 +68,6 @@ export function documento(v, pg) {
   const descricao = pg.descricao || L(MARCA.descricao);
   const imagem = absoluto(pg.imagem || asset('marca/partilha.jpg'));
   const aqui = absoluto(url(pg.caminho));
-  const propostas = Object.keys(CFG.propostas);
   return `<!DOCTYPE html>
 <html lang="${HTML_LANG[CFG.lingua]}" class="v-${v.id}">
 <head>
@@ -49,7 +75,7 @@ export function documento(v, pg) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
-${CFG.previa ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta name="color-scheme" content="light dark">
+${CFG.previa ? '<meta name="robots" content="noindex, nofollow">\n' : pg.semIndice ? '<meta name="robots" content="noindex">\n' : ''}<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="${v.corTema}">
 <link rel="canonical" href="${esc(aqui)}">
 <link rel="alternate" hreflang="pt-PT" href="${esc(absoluto(urlNa(pg.caminho, 'pt')))}">
@@ -70,7 +96,7 @@ ${v.precarregar ? v.precarregar(pg) : ''}
 <link rel="stylesheet" href="${asset(`css/${v.id}.css`)}?v=${CFG.versao}">
 <script src="${asset('js/site.js')}?v=${CFG.versao}" defer></script>
 </head>
-<body class="pg-${pg.classe || 'pagina'}" data-catalogo="${CFG.base}${emIngles() ? '/en' : ''}/catalogo.json" data-cesto-url="${url('/cesto/')}">
+<body class="pg-${pg.classe || 'pagina'}" data-catalogo="${CFG.base}${emIngles() ? '/en' : ''}/catalogo.json?v=${CFG.versao}" data-cesto-url="${url('/cesto/')}" data-encomenda-url="${url('/encomenda/')}" data-obrigado-url="${url('/encomenda/obrigado/')}" data-api="${esc(CFG.api)}" data-regras="${asset('js/regras.mjs')}?v=${CFG.versao}" data-dados="${asset('dados/catalogo.json')}?v=${CFG.versao}" data-whatsapp-url="${esc(whatsappUrl())}">
 <a class="saltar" href="#conteudo">${t('Saltar para o conteúdo', 'Skip to content')}</a>
 ${v.cabecalho(pg)}
 <main id="conteudo" tabindex="-1">
@@ -78,10 +104,6 @@ ${pg.corpo}
 </main>
 ${v.rodape(pg)}
 ${MARCA.whatsapp ? `<a class="whatsapp" href="${whatsappUrl()}" target="_blank" rel="noopener" aria-label="${t('Falar connosco pelo WhatsApp (abre numa nova janela)', 'Chat with us on WhatsApp (opens in a new window)')}" data-whatsapp>${icone('whatsapp')}</a>` : ''}
-${propostas.length > 1 ? `<aside class="propostas" aria-label="${t('Propostas de desenho', 'Design proposals')}" data-propostas>
-  <span class="propostas__rotulo">${t('Proposta', 'Proposal')}</span>
-  ${propostas.map((p) => `<a href="${urlDaProposta(p, pg.caminho)}"${p === v.id ? ' aria-current="true"' : ''}><b>${p.toUpperCase()}</b> ${NOMES[p]}</a>`).join('\n  ')}
-</aside>` : ''}
 <div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
 <script type="application/json" id="textos">${textosJs().replace(/</g, '\\u003c')}</script>
 </body>

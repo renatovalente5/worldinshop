@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Copo de cerâmica com flores",
+    "en": "Ceramic cup with flowers"
+  },
+  "categoria": "sob-consulta",
+  "frase": {
+    "pt": "Copos de cerâmica com flores estampadas.",
+    "en": "Ceramic cups with printed flowers."
+  },
+  "preco": 14.9,
+  "peso": null,
+  "fotos": [
+    "copos-flores"
+  ],
+  "sobConsulta": true,
+  "desde": true,
+  "novo": false,
+  "ordem": 420,
+  "publicado": true
+}

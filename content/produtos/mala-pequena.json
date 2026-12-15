@@ -1,0 +1,22 @@
+{
+  "nome": {
+    "pt": "Mala pequena",
+    "en": "Small bag"
+  },
+  "categoria": "malas",
+  "frase": {
+    "pt": "Mala de aba, com bolsos por dentro. 18 × 20 cm.",
+    "en": "Flap bag with pockets inside. 18 × 20 cm."
+  },
+  "preco": 45,
+  "peso": null,
+  "fotos": [
+    "mala-pequena-1",
+    "mala-pequena-2"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 160,
+  "publicado": true
+}

@@ -1,0 +1,24 @@
+{
+  "nome": {
+    "pt": "Chávena de café com frase",
+    "en": "Espresso cup with a phrase"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Pintada à mão, com asa e 5 cm de altura. Se quiser outra frase, fale connosco.",
+    "en": "Hand-painted, with a handle, 5 cm high. For another phrase, get in touch."
+  },
+  "preco": 6,
+  "peso": null,
+  "fotos": [
+    "chavena-cafe-3",
+    "chavena-cafe-1",
+    "chavena-cafe-2"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "marca": "Zaba Zabi",
+  "ordem": 380,
+  "publicado": true
+}

@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Travessa torteira com sardinhas",
+    "en": "Long sardine dish"
+  },
+  "categoria": "ceramica",
+  "frase": {
+    "pt": "Travessa de cerâmica com sardinhas, 33 × 15 cm. Vem numa caixa.",
+    "en": "Ceramic dish with sardines, 33 × 15 cm. Comes in a box."
+  },
+  "preco": 29.9,
+  "peso": null,
+  "fotos": [
+    "travessa-torteira-colorida",
+    "travessa-torteira-azul"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "colorida",
+        "nome": {
+          "pt": "Várias cores",
+          "en": "Multicoloured"
+        },
+        "foto": "travessa-torteira-colorida"
+      },
+      {
+        "id": "azul",
+        "nome": {
+          "pt": "Azul",
+          "en": "Blue"
+        },
+        "foto": "travessa-torteira-azul"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 30,
+  "publicado": true
+}

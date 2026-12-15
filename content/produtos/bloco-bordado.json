@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Bloco bordado",
+    "en": "Embroidered notebook"
+  },
+  "categoria": "sob-consulta",
+  "frase": {
+    "pt": "Bloco artesanal bordado, com 14 × 20 cm.",
+    "en": "Handmade embroidered notebook, 14 × 20 cm."
+  },
+  "preco": 12.5,
+  "peso": null,
+  "fotos": [
+    "bloco-bordado"
+  ],
+  "sobConsulta": true,
+  "desde": true,
+  "novo": false,
+  "ordem": 430,
+  "publicado": true
+}

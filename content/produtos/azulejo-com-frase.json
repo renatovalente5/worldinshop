@@ -1,0 +1,136 @@
+{
+  "nome": {
+    "pt": "Azulejo com frase",
+    "en": "Tile with a phrase"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Pintado à mão, com 10,5 × 10,5 cm. Se quiser uma frase sua, fale connosco.",
+    "en": "Hand-painted, 10.5 × 10.5 cm. For a phrase of your own, get in touch."
+  },
+  "preco": 5,
+  "peso": null,
+  "fotos": [
+    "azulejo-frase-plano",
+    "azulejo-frase-inspirar",
+    "azulejo-frase-gato-feliz",
+    "azulejo-frase-casa-gato",
+    "azulejo-frase-fluir",
+    "azulejo-frase-terapeuta",
+    "azulejo-frase-notificacao",
+    "azulejo-frase-energia",
+    "azulejo-frase-arte",
+    "azulejo-zaba-1",
+    "azulejo-zaba-2"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Frase",
+      "en": "Phrase"
+    },
+    "valores": [
+      {
+        "id": "plano",
+        "nome": {
+          "pt": "Follow your plan",
+          "en": "Follow your plan"
+        },
+        "foto": "azulejo-frase-plano"
+      },
+      {
+        "id": "inspirar",
+        "nome": {
+          "pt": "Inhale love",
+          "en": "Inhale love"
+        },
+        "foto": "azulejo-frase-inspirar"
+      },
+      {
+        "id": "gato-feliz",
+        "nome": {
+          "pt": "Happy cat",
+          "en": "Happy cat"
+        },
+        "foto": "azulejo-frase-gato-feliz"
+      },
+      {
+        "id": "casa-gato",
+        "nome": {
+          "pt": "Home is where my cat is",
+          "en": "Home is where my cat is"
+        },
+        "foto": "azulejo-frase-casa-gato"
+      },
+      {
+        "id": "fluir",
+        "nome": {
+          "pt": "Go with the flow",
+          "en": "Go with the flow"
+        },
+        "foto": "azulejo-frase-fluir"
+      },
+      {
+        "id": "terapeuta",
+        "nome": {
+          "pt": "Someone's therapist",
+          "en": "Someone's therapist"
+        },
+        "foto": "azulejo-frase-terapeuta"
+      },
+      {
+        "id": "notificacao",
+        "nome": {
+          "pt": "Favourite notification",
+          "en": "Favourite notification"
+        },
+        "foto": "azulejo-frase-notificacao"
+      },
+      {
+        "id": "energia",
+        "nome": {
+          "pt": "Energy, inspiration…",
+          "en": "Energy, inspiration…"
+        },
+        "foto": "azulejo-frase-energia"
+      },
+      {
+        "id": "arte",
+        "nome": {
+          "pt": "Make some art",
+          "en": "Make some art"
+        },
+        "foto": "azulejo-frase-arte"
+      },
+      {
+        "id": "brighter",
+        "nome": {
+          "pt": "People like you",
+          "en": "People like you"
+        },
+        "foto": "azulejo-zaba-1"
+      },
+      {
+        "id": "pausas",
+        "nome": {
+          "pt": "A vida pede pausas",
+          "en": "A vida pede pausas"
+        },
+        "foto": "azulejo-zaba-2"
+      },
+      {
+        "id": "loved",
+        "nome": {
+          "pt": "How loved you are",
+          "en": "How loved you are"
+        },
+        "foto": "azulejo-zaba-2"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "marca": "Zaba Zabi",
+  "ordem": 360,
+  "publicado": true
+}

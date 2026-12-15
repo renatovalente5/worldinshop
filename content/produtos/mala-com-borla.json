@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Mala com aba de leopardo",
+    "en": "Bag with a leopard-print flap"
+  },
+  "categoria": "malas",
+  "frase": {
+    "pt": "Verde, com a aba em padrão de leopardo e uma borla.",
+    "en": "Green, with a leopard-print flap and a tassel."
+  },
+  "preco": 38,
+  "peso": null,
+  "fotos": [
+    "mala-borla-1"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 180,
+  "publicado": true
+}

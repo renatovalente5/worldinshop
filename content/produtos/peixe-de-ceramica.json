@@ -1,0 +1,25 @@
+{
+  "nome": {
+    "pt": "Peixe de cerâmica",
+    "en": "Ceramic fish"
+  },
+  "categoria": "sob-consulta",
+  "frase": {
+    "pt": "Peixes de cerâmica pintados; cada um é diferente.",
+    "en": "Painted ceramic fish; each one is different."
+  },
+  "preco": 26.5,
+  "peso": null,
+  "fotos": [
+    "peixe-ceramica-1",
+    "peixe-ceramica-2",
+    "peixe-ceramica-3",
+    "peixe-ceramica-4",
+    "peixe-ceramica-5"
+  ],
+  "sobConsulta": true,
+  "desde": true,
+  "novo": false,
+  "ordem": 410,
+  "publicado": true
+}

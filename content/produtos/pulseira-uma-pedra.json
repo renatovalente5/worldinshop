@@ -1,0 +1,55 @@
+{
+  "nome": {
+    "pt": "Pulseira com uma pedra",
+    "en": "Single-stone bangle"
+  },
+  "categoria": "joias",
+  "frase": {
+    "pt": "Pulseira fina e dourada, com uma pedra.",
+    "en": "Fine gold-tone bangle with one stone."
+  },
+  "preco": 12,
+  "peso": null,
+  "fotos": [
+    "pulseira-pedra-verde-escura",
+    "pulseira-pedra-branca",
+    "pulseira-pedra-verde-clara"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "verde-escura",
+        "nome": {
+          "pt": "Verde-escura",
+          "en": "Dark green"
+        },
+        "foto": "pulseira-pedra-verde-escura"
+      },
+      {
+        "id": "branca",
+        "nome": {
+          "pt": "Branca",
+          "en": "White"
+        },
+        "foto": "pulseira-pedra-branca"
+      },
+      {
+        "id": "verde-clara",
+        "nome": {
+          "pt": "Verde-clara",
+          "en": "Light green"
+        },
+        "foto": "pulseira-pedra-verde-clara"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 120,
+  "publicado": true
+}

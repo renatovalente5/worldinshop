@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Polvo de crochet",
+    "en": "Crochet octopus"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Feito em crochet, em várias cores, com chapéu.",
+    "en": "Crocheted in many colours, with a little hat."
+  },
+  "preco": 16,
+  "peso": null,
+  "fotos": [
+    "polvo-crochet-1"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 310,
+  "publicado": true
+}

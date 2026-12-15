@@ -1,0 +1,55 @@
+{
+  "nome": {
+    "pt": "Postal pequeno",
+    "en": "Small postcard"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Postal ilustrado, com 21 × 9,5 cm.",
+    "en": "Illustrated postcard, 21 × 9.5 cm."
+  },
+  "preco": 4.5,
+  "peso": null,
+  "fotos": [
+    "postal-pequeno-gato-preto",
+    "postal-pequeno-rapariga",
+    "postal-pequeno-abraco"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Ilustração",
+      "en": "Illustration"
+    },
+    "valores": [
+      {
+        "id": "gato-preto",
+        "nome": {
+          "pt": "Gato preto",
+          "en": "Black cat"
+        },
+        "foto": "postal-pequeno-gato-preto"
+      },
+      {
+        "id": "rapariga",
+        "nome": {
+          "pt": "Rapariga e gato",
+          "en": "Girl and cat"
+        },
+        "foto": "postal-pequeno-rapariga"
+      },
+      {
+        "id": "abraco",
+        "nome": {
+          "pt": "Abraço ao gato",
+          "en": "Cat hug"
+        },
+        "foto": "postal-pequeno-abraco"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 270,
+  "publicado": true
+}

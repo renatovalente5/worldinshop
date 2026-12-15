@@ -1,0 +1,64 @@
+{
+  "nome": {
+    "pt": "Travessa mini com sardinhas",
+    "en": "Mini sardine dish"
+  },
+  "categoria": "ceramica",
+  "frase": {
+    "pt": "Travessa de cerâmica com sardinhas, 13 × 16 cm. Vem numa caixa.",
+    "en": "Ceramic dish with sardines, 13 × 16 cm. Comes in a box."
+  },
+  "preco": 16.5,
+  "peso": null,
+  "fotos": [
+    "travessa-mini-azul",
+    "travessa-mini-preta",
+    "travessa-mini-colorida",
+    "travessa-mini-amarela"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "azul",
+        "nome": {
+          "pt": "Azul",
+          "en": "Blue"
+        },
+        "foto": "travessa-mini-azul"
+      },
+      {
+        "id": "preta",
+        "nome": {
+          "pt": "Preto e branco",
+          "en": "Black and white"
+        },
+        "foto": "travessa-mini-preta"
+      },
+      {
+        "id": "colorida",
+        "nome": {
+          "pt": "Várias cores",
+          "en": "Multicoloured"
+        },
+        "foto": "travessa-mini-colorida"
+      },
+      {
+        "id": "amarela",
+        "nome": {
+          "pt": "Amarelo e azul",
+          "en": "Yellow and blue"
+        },
+        "foto": "travessa-mini-amarela"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "ordem": 10,
+  "publicado": true
+}

@@ -4,7 +4,7 @@
 import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import {
   MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
-  produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES,
+  produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES, PAISES_UE, PAGAMENTOS,
 } from './util.mjs';
 import { emailHtml } from './legal.mjs';
 
@@ -26,7 +26,7 @@ export const nomeDe = (p) => L(p.nome);
 export const urlDe = (p) => url(`/produto/${p.id}/`);
 /** O cartão de uma peça: o cartão inteiro é a ligação para a ficha. */
 export function cartao(p, { sizes = '(min-width: 1100px) 25vw, 50vw', classe = 'cartao', eager = false } = {}) {
-  const cat = categoria(p.cat);
+  const cat = categoria(p.categoria);
   return `<a class="${classe}" href="${urlDe(p)}" style="--cor:${cat.cor}">
   <span class="${classe}__foto">${foto(p.fotos[0], { alt: '', sizes, eager })}</span>
   <span class="${classe}__texto">
@@ -66,7 +66,7 @@ export function galeria(p, { modo = 'baixo', sizes = '(min-width: 900px) 50vw, 1
 
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
-  const cat = categoria(p.cat);
+  const cat = categoria(p.categoria);
   // uma escolha da ficha (o tamanho, com o seu preço; ou a opção: a cor, o modelo, o sabor), em pastilhas
   const escolha = (nome, rotulo, valores, comPreco) => `<fieldset class="tamanhos">
       <legend>${esc(L(rotulo))}</legend>
@@ -80,7 +80,7 @@ export function compra(p, { classe = 'ficha' } = {}) {
   // a peça sob consulta não vai para o cesto: pergunta-se pelo WhatsApp, com o nome da peça já escrito
   const consulta = () => `<p class="${classe}__consulta">${t('Peça sob consulta: pergunte-nos o que há e o preço de cada uma.', 'On request: ask us what we have and the price of each piece.')}</p>
   <a class="botao ${classe}__perguntar" href="${esc(whatsappUrl(t(`Olá! Queria saber o que têm de «${nomeDe(p)}».`, `Hello! I would like to know what you have in “${nomeDe(p)}”.`)))}" target="_blank" rel="noopener">${icone('whatsapp')}<span>${t('Perguntar pelo WhatsApp', 'Ask on WhatsApp')}</span></a>`;
-  const form = p.consulta ? consulta() : temPreco(p)
+  const form = p.sobConsulta ? consulta() : temPreco(p)
     ? `<form class="${classe}__form" data-juntar data-id="${p.id}">
     ${tamanhos}<div class="quantidade" data-quantidade>
       <button type="button" data-menos aria-label="${t('Menos um', 'One less')}">${icone('menos')}</button>
@@ -104,7 +104,7 @@ export function compra(p, { classe = 'ficha' } = {}) {
   </ul>
 </div>`;
 }
-export const relacionados = (p, n = 4) => PRODUTOS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, n);
+export const relacionados = (p, n = 4) => PRODUTOS.filter((x) => x.categoria === p.categoria && x.id !== p.id).slice(0, n);
 
 // ——— o cesto ———
 export const cestoCorpo = () => `<div class="cesto" data-cesto>
@@ -125,36 +125,41 @@ export const cestoCorpo = () => `<div class="cesto" data-cesto>
 </div>`;
 
 // ——— a encomenda ———
+// As contas (os portes pelo peso e pela zona, o total) faz o site.js com as regras do Worker (assets/js/regras.mjs) e o
+// catálogo da loja (assets/dados/catalogo.json): o que aqui se mostra é o que se paga.
 const campo = (nome, rotulo, { tipo = 'text', auto = '', obrigatorio = true, extra = '' } = {}) =>
-  `<label class="campo"><span>${rotulo}${obrigatorio ? '' : ` <small>(${t('opcional', 'optional')})</small>`}</span><input type="${tipo}" name="${nome}"${auto ? ` autocomplete="${auto}"` : ''}${obrigatorio ? ' required' : ''}${extra}></label>`;
+  `<label class="campo" data-campo="${nome}"><span>${rotulo}${obrigatorio ? '' : ` <small>(${t('opcional', 'optional')})</small>`}</span><input type="${tipo}" name="${nome}"${auto ? ` autocomplete="${auto}"` : ''}${obrigatorio ? ' required' : ''}${extra}></label>`;
 export function encomendaCorpo() {
   const entregas = MARCA.entregas.map((x, i) => `<label class="opcao">
-        <input type="radio" name="entrega" value="${x.id}" data-morada="${x.morada ? 1 : 0}" data-preco="${x.preco ?? ''}" data-gratis="${x.gratisAcima ?? ''}"${i === 0 ? ' checked' : ''}>
+        <input type="radio" name="entrega" value="${x.id}"${i === 0 ? ' checked' : ''}>
         <span class="opcao__texto"><strong>${esc(L(x.nome))}</strong><small>${esc(L(x.frase))}</small></span>
         <span class="opcao__preco" data-entrega-preco="${x.id}">${x.preco === 0 ? t('Grátis', 'Free') : `<small>${t('pelo peso', 'by weight')}</small>`}</span>
       </label>`).join('\n      ');
-  const pagamentos = L(MARCA.pagamentos).map((p, i) => `<label class="opcao opcao--curta"><input type="radio" name="pagamento" value="${esc(p)}"${i === 0 ? ' checked' : ''}><span class="opcao__texto"><strong>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</strong>${/^(cartão|card)$/.test(p) && MARCA.carteiras ? `<small>${esc(MARCA.carteiras.join(t(' e ', ' and ')))}</small>` : ''}</span></label>`).join('\n      ');
+  const pagamentos = PAGAMENTOS.map((p, i) => `<label class="opcao opcao--curta"><input type="radio" name="pagamento" value="${p.id}"${i === 0 ? ' checked' : ''}><span class="opcao__texto"><strong>${esc(L(p.nome))}</strong>${p.carteiras && MARCA.carteiras ? `<small>${esc(MARCA.carteiras.join(t(' e ', ' and ')))}</small>` : ''}</span></label>`).join('\n      ');
+  const paises = Object.entries(PAISES_UE).sort((a, b) => L(a[1]).localeCompare(L(b[1]), emIngles() ? 'en' : 'pt'))
+    .map(([id, n]) => `<option value="${id}">${esc(L(n))}</option>`).join('');
   return `<form class="encomenda" data-encomenda data-previa="${esc(t('Esta é a pré-visualização: o pagamento liga-se quando o site for para o ar. Nenhuma encomenda foi enviada.', 'This is a preview: payment is switched on when the site goes live. No order was sent.'))}" novalidate>
   <div class="encomenda__passos">
+    <p class="encomenda__aviso" data-encomenda-aviso role="status" hidden></p>
     <fieldset class="passo">
       <legend>${t('Os seus dados', 'Your details')}</legend>
-      ${campo('nome', t('Nome', 'Name'), { auto: 'name' })}
-      ${campo('email', 'Email', { tipo: 'email', auto: 'email' })}
-      ${campo('telemovel', t('Telemóvel', 'Mobile'), { tipo: 'tel', auto: 'tel' })}
+      ${campo('nome', t('Nome', 'Name'), { auto: 'name', extra: ' maxlength="120"' })}
+      ${campo('email', 'Email', { tipo: 'email', auto: 'email', extra: ' maxlength="160"' })}
+      ${campo('telefone', t('Telemóvel', 'Mobile'), { tipo: 'tel', auto: 'tel', extra: ' maxlength="20"' })}
     </fieldset>
     <fieldset class="passo">
       <legend>${t('Entrega', 'Delivery')}</legend>
       ${entregas}
       <div class="encomenda__loja" data-so-loja hidden>
-        <label class="campo"><span>${t('Em que loja?', 'Which shop?')}</span><select name="loja">${MARCA.lojas.map((l) => `<option value="${l.id}">${esc(l.nome)} — ${esc(L(l.zona))}</option>`).join('')}</select></label>
+        <label class="campo" data-campo="loja"><span>${t('Em que loja?', 'Which shop?')}</span><select name="loja">${MARCA.lojas.map((l) => `<option value="${l.id}">${esc(l.nome)}, ${esc(L(l.zona))}</option>`).join('')}</select></label>
       </div>
       <div class="encomenda__morada" data-so-morada>
-        ${campo('morada', t('Morada', 'Address'), { auto: 'street-address' })}
+        <div data-so-ue hidden><label class="campo" data-campo="pais"><span>${t('País', 'Country')}</span><select name="pais" autocomplete="country"><option value="">${t('Escolha o país', 'Choose the country')}</option>${paises}</select></label></div>
+        ${campo('morada', t('Morada', 'Address'), { auto: 'street-address', extra: ' maxlength="200"' })}
         <div class="campos-2">
-          ${campo('cp', t('Código postal', 'Postcode'), { auto: 'postal-code' })}
-          ${campo('localidade', t('Localidade', 'Town'), { auto: 'address-level2' })}
+          ${campo('codigoPostal', t('Código postal', 'Postcode'), { auto: 'postal-code', extra: ' maxlength="12"' })}
+          ${campo('localidade', t('Localidade', 'Town'), { auto: 'address-level2', extra: ' maxlength="80"' })}
         </div>
-        <div data-so-fora hidden>${campo('pais', t('País', 'Country'), { auto: 'country-name' })}</div>
       </div>
     </fieldset>
     <fieldset class="passo">
@@ -162,7 +167,7 @@ export function encomendaCorpo() {
       <div class="opcoes-linha">
       ${pagamentos}
       </div>
-      ${campo('nif', t('NIF para a fatura', 'Tax number (NIF) for the invoice'), { obrigatorio: false, extra: ' inputmode="numeric"' })}
+      ${campo('nif', t('NIF para a fatura', 'Tax number (NIF) for the invoice'), { obrigatorio: false, extra: ' inputmode="numeric" maxlength="11"' })}
     </fieldset>
   </div>
   <aside class="encomenda__resumo">
@@ -171,12 +176,19 @@ export function encomendaCorpo() {
     <p class="resumo__linha"><span>${t('Subtotal', 'Subtotal')}</span><b data-resumo-subtotal></b></p>
     <p class="resumo__linha"><span>${t('Portes', 'Delivery')}</span><b data-resumo-portes></b></p>
     <p class="resumo__linha resumo__total"><span>Total</span><b data-resumo-total></b></p>
+    <p class="resumo__aviso" data-resumo-aviso hidden></p>
     <p class="resumo__nota">${t('Ao encomendar, aceita os', 'By ordering, you accept the')} <a href="${url('/termos/')}">${t('termos e condições', 'terms and conditions')}</a>.</p>
-    <button class="botao botao--largo" type="submit">${icone('cadeado')}<span>${textoBotaoEncomenda()}</span></button>
+    <button class="botao botao--largo" type="submit" data-encomendar>${icone('cadeado')}<span>${textoBotaoEncomenda()}</span></button>
     <p class="resumo__pagamentos">${esc(pagamentosTexto())}</p>
   </aside>
 </form>`;
 }
+
+// ——— o obrigado (depois da Stripe): o site.js pergunta ao Worker como está a encomenda ———
+export const obrigadoCorpo = () => `<div class="obrigado" data-obrigado>
+  <div class="obrigado__corpo" data-obrigado-corpo aria-live="polite"><p>${t('A ver a sua encomenda…', 'Checking your order…')}</p></div>
+  <p class="obrigado__voltar"><a class="botao" href="${url('/loja/')}">${t('Voltar à loja', 'Back to the shop')}</a></p>
+</div>`;
 
 // ——— a revenda ———
 export function revendaCorpo() {
@@ -186,7 +198,7 @@ export function revendaCorpo() {
           <strong>${esc(L(r.nome))}</strong>
           <small>${esc(L(r.frase))}</small>
           <span class="revenda__minimo">${t('Mínimo', 'Minimum')}: ${r.minimo} ${t('unidades', 'units')}, ${esc(L(r.sortido))}</span>
-          <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: <span class="por-confirmar">[${t('aparece quando o site for para o ar', 'shown when the site goes live')}]</span></span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
+          <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: <b data-revenda-preco="${r.id}">${CFG.api ? '…' : `<span class="por-confirmar">[${t('aparece quando o site for para o ar', 'shown when the site goes live')}]</span>`}</b></span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
         </span>
         <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}" data-minimo="${r.minimo}" data-nome="${esc(L(r.nome))}"></label>
       </li>`).join('\n      ');
@@ -210,7 +222,7 @@ export function revendaCorpo() {
       <form class="revenda__form" data-revenda-codigo hidden novalidate>
         <label class="campo"><span>${t('Código de 6 algarismos', '6-digit code')}</span><input type="text" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
         <button class="botao" type="submit">${t('Entrar', 'Sign in')}</button>
-        <p class="revenda__demo">${t('Na pré-visualização não se envia nenhum email: escreva 123456.', 'In this preview no email is sent: type 123456.')}</p>
+        ${CFG.api ? `<p class="revenda__demo">${t('O código chega por email daqui a pouco (espreite também no Spam).', 'The code arrives by email in a moment (check your spam folder too).')}</p>` : `<p class="revenda__demo">${t('Na pré-visualização não se envia nenhum email: escreva 123456.', 'In this preview no email is sent: type 123456.')}</p>`}
       </form>
     </section>
     <section class="revenda__porta">

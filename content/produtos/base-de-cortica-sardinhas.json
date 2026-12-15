@@ -1,0 +1,41 @@
+{
+  "nome": {
+    "pt": "Base de cortiça para panelas",
+    "en": "Cork pot stand"
+  },
+  "categoria": "casa",
+  "frase": {
+    "pt": "Sardinhas de cortiça presas com corda, para pousar as panelas quentes. Pequena 15 × 16 cm; grande 23 × 33 cm.",
+    "en": "Cork sardines tied with rope, to rest hot pans on. Small 15 × 16 cm; large 23 × 33 cm."
+  },
+  "peso": null,
+  "fotos": [
+    "base-panelas-pequena",
+    "base-panelas-grande"
+  ],
+  "tamanhos": [
+    {
+      "id": "pequena",
+      "nome": {
+        "pt": "Pequena",
+        "en": "Small"
+      },
+      "preco": 10,
+      "foto": "base-panelas-pequena"
+    },
+    {
+      "id": "grande",
+      "nome": {
+        "pt": "Grande",
+        "en": "Large"
+      },
+      "preco": 15,
+      "foto": "base-panelas-grande"
+    }
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 80,
+  "publicado": true
+}

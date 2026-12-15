@@ -1,0 +1,21 @@
+{
+  "nome": {
+    "pt": "Porta-chaves sardinha colorida",
+    "en": "Colourful sardine keyring"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Sardinha de tecido em padrões coloridos, com olhos grandes e argola para as chaves.",
+    "en": "A fabric sardine in colourful patterns, with big eyes and a key ring."
+  },
+  "preco": 6,
+  "peso": null,
+  "fotos": [
+    "porta-chaves-olhos-1"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 320,
+  "publicado": true
+}

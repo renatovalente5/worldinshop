@@ -1,40 +1,62 @@
-// Peças pequenas que as duas propostas usam: a configuração da construção, o conteúdo, as línguas (PT na raiz, EN em
+// Peças pequenas do site: a configuração da construção, o conteúdo, as línguas (PT na raiz, EN em
 // /en/ com os endereços traduzidos), escapar texto, imagens, preços, ícones e o «[por confirmar]».
 //
 // Os modelos escrevem SEMPRE os caminhos em português (url('/loja/ceramica/')); o url() traduz para a língua da
 // construção. Os textos: t('português', 'english'); no conteúdo, os campos { pt, en } com L(campo).
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const raiz = new URL('..', import.meta.url);
 const ler = (f) => JSON.parse(readFileSync(new URL(f, raiz), 'utf8'));
+const lerSeHouver = (f) => (existsSync(new URL(f, raiz)) ? ler(f) : null);
 
 export const MARCA = ler('content/marca.json');
 export const CATEGORIAS = ler('content/categorias.json');
-export const PRODUTOS = ler('content/produtos.json');
-// Uma peça com tamanhos (cada um com o seu preço, escolhido na ficha): o preço da peça é o mais baixo, com «desde».
-for (const p of PRODUTOS) {
-  if (!p.tamanhos) continue;
-  const precos = p.tamanhos.map((x) => x.preco).filter((v) => typeof v === 'number');
-  p.preco = precos.length ? Math.min(...precos) : null;
-  p.desde = new Set(precos).size > 1;
-}
-// As escolhas da ficha (os tamanhos e as opções) só podem apontar para fotografias da própria peça.
-for (const p of PRODUTOS) {
+/** A capa: o vídeo e o enquadramento no computador e no telemóvel (o painel edita-a). */
+export const CAPA = ler('content/capa.json');
+// As versões web das fotografias (python3 scripts/imagens.py) e do vídeo da capa (python3 scripts/videos.py), em .cache/:
+// o build.mjs corre os dois scripts antes de importar este ficheiro, se faltarem os manifestos.
+export const IMAGENS = lerSeHouver('.cache/imagens/manifesto.json')?.fotos || {};
+export const VIDEO = lerSeHouver('.cache/videos/manifesto.json')?.capa || null;
+
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const erroConteudo = (texto) => { throw new Error(`Conteúdo: ${texto}`); };
+/** Todas as peças (content/produtos/<id>.json, uma por ficheiro, pela «ordem»), também as que estão fora do site. */
+export const TODOS = readdirSync(new URL('content/produtos/', raiz)).filter((f) => f.endsWith('.json'))
+  .map((f) => ({ id: f.slice(0, -5), ...ler(`content/produtos/${f}`) }))
+  .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || a.id.localeCompare(b.id));
+for (const p of TODOS) {
+  if (!ID.test(p.id)) erroConteudo(`o ficheiro da peça «${p.id}» tem um nome que o site não aceita`);
+  if (!CATEGORIAS.some((c) => c.id === p.categoria)) erroConteudo(`a peça «${p.id}» tem uma categoria que não existe (${p.categoria})`);
+  if (!p.nome?.pt) erroConteudo(`a peça «${p.id}» não tem nome`);
+  if (p.peso != null && !(Number.isInteger(p.peso) && p.peso > 0)) erroConteudo(`a peça «${p.id}» tem um peso estragado (${p.peso})`);
+  const ids = new Set();
   for (const x of [...(p.tamanhos || []), ...((p.opcoes && p.opcoes.valores) || [])]) {
-    if (x.foto && !p.fotos.includes(x.foto)) throw new Error(`${p.id}: a escolha «${x.id}» aponta para a foto «${x.foto}», que não é da peça`);
+    if (!ID.test(x.id || '') || ids.has(x.id)) erroConteudo(`a peça «${p.id}» tem uma escolha com um id repetido ou estragado («${x.id}»)`);
+    ids.add(x.id);
+    // as escolhas da ficha (os tamanhos e as opções) só podem apontar para fotografias da própria peça
+    if (x.foto && !p.fotos.includes(x.foto)) erroConteudo(`${p.id}: a escolha «${x.id}» aponta para a foto «${x.foto}», que não é da peça`);
+    if (x.peso != null && !(Number.isInteger(x.peso) && x.peso > 0)) erroConteudo(`a peça «${p.id}» tem um peso estragado na escolha «${x.id}»`);
+  }
+  for (const x of p.tamanhos || []) if (typeof x.preco !== 'number' || !(x.preco > 0)) erroConteudo(`a peça «${p.id}» tem um tamanho sem preço («${x.id}»)`);
+  // Uma peça com tamanhos (cada um com o seu preço, escolhido na ficha): o preço da peça é o mais baixo, com «desde».
+  if (p.tamanhos?.length) {
+    const precos = p.tamanhos.map((x) => x.preco);
+    p.preco = Math.min(...precos);
+    p.desde = new Set(precos).size > 1;
+  } else {
+    p.desde = !!(p.sobConsulta && p.desde);
   }
 }
+/** As peças do site: «No site» e com fotografia (sem fotografia, o painel diz «Não aparece no site»). */
+export const PRODUTOS = TODOS.filter((p) => p.publicado !== false && p.fotos?.length && p.fotos.every((f) => IMAGENS[f]));
 /** Os portes pelo peso da encomenda, por zona (content/portes.json: os da Limas'Crafts, como a Brenda pediu). */
 export const PORTES = ler('content/portes.json');
 export const REVENDA = ler('content/revenda.json');
-export const IMAGENS = ler('content/imagens.json');
 export const ANO = 2026;
 
 /** A configuração da construção (o build.mjs preenche-a a partir da linha de comandos). */
 export const CFG = {
-  variante: 'a', lingua: 'pt', base: '', baseImg: '', site: 'http://127.0.0.1:8987', previa: true,
-  propostas: { a: '' }, versao: '1',
+  lingua: 'pt', base: '', site: 'http://127.0.0.1:8987', previa: true, api: '', versao: '1',
 };
 
 export const LINGUAS = ['pt', 'en'];
@@ -59,6 +81,7 @@ export function caminhoEm(caminho, lingua = CFG.lingua) {
   const partes = semHash.split('/').filter(Boolean);
   if (partes[0] && TOPO_EN[partes[0]]) {
     if (partes[0] === 'loja' && partes[1]) partes[1] = CAT_EN[partes[1]] || partes[1];
+    if (partes[0] === 'encomenda' && partes[1] === 'obrigado') partes[1] = 'thank-you';
     partes[0] = TOPO_EN[partes[0]];
   }
   return '/en/' + partes.map((p) => p + '/').join('') + (hash ? '#' + hash : '');
@@ -67,22 +90,13 @@ export function caminhoEm(caminho, lingua = CFG.lingua) {
 export const url = (caminho) => CFG.base + caminhoEm(caminho);
 /** O endereço da mesma página noutra língua. */
 export const urlNa = (caminho, lingua) => CFG.base + caminhoEm(caminho, lingua);
-/** O endereço da mesma página noutra proposta. */
-export const urlDaProposta = (v, caminho) => (CFG.propostas[v] ?? '') + caminhoEm(caminho);
-/** Um ficheiro de assets/ (partilhado: fica na A). */
-export const asset = (f) => `${CFG.baseImg}/assets/${f}`;
-// Uma fotografia com a sua versão (8 letras do md5 do ficheiro): quando a fotografia muda (uma mala rodada, uma foto
-// trocada), o endereço muda e nenhuma cache a mostra antiga; as que não mudam continuam em cache.
-const versoes = new Map();
-export const assetV = (f) => {
-  if (!versoes.has(f)) versoes.set(f, createHash('md5').update(readFileSync(new URL(`assets/${f}`, raiz))).digest('hex').slice(0, 8));
-  return `${asset(f)}?v=${versoes.get(f)}`;
-};
+/** Um ficheiro de assets/. */
+export const asset = (f) => `${CFG.base}/assets/${f}`;
 export const absoluto = (u) => (u.startsWith('http') ? u : CFG.site + u);
 
 // ——— o catálogo ———
 export const categoria = (id) => CATEGORIAS.find((c) => c.id === id);
-export const produtosDa = (cat) => PRODUTOS.filter((p) => p.cat === cat);
+export const produtosDa = (cat) => PRODUTOS.filter((p) => p.categoria === cat);
 export const NOVIDADES = PRODUTOS.filter((p) => p.novo);
 
 // ——— preços ———
@@ -100,6 +114,25 @@ export function preco(p) {
   if (!temPreco(p)) return porConfirmar(t('preço', 'price'));
   return `${p.desde ? `<small>${t('desde', 'from')}</small> ` : ''}${euros(p.preco)}`;
 }
+/** Os países da União Europeia para onde se envia (sem Portugal, que vai pelos CTT), por ordem do nome em português. */
+export const PAISES_UE = {
+  DE: { pt: 'Alemanha', en: 'Germany' }, AT: { pt: 'Áustria', en: 'Austria' }, BE: { pt: 'Bélgica', en: 'Belgium' },
+  BG: { pt: 'Bulgária', en: 'Bulgaria' }, CY: { pt: 'Chipre', en: 'Cyprus' }, CZ: { pt: 'Chéquia', en: 'Czechia' },
+  HR: { pt: 'Croácia', en: 'Croatia' }, DK: { pt: 'Dinamarca', en: 'Denmark' }, SK: { pt: 'Eslováquia', en: 'Slovakia' },
+  SI: { pt: 'Eslovénia', en: 'Slovenia' }, ES: { pt: 'Espanha', en: 'Spain' }, EE: { pt: 'Estónia', en: 'Estonia' },
+  FI: { pt: 'Finlândia', en: 'Finland' }, FR: { pt: 'França', en: 'France' }, GR: { pt: 'Grécia', en: 'Greece' },
+  HU: { pt: 'Hungria', en: 'Hungary' }, IE: { pt: 'Irlanda', en: 'Ireland' }, IT: { pt: 'Itália', en: 'Italy' },
+  LV: { pt: 'Letónia', en: 'Latvia' }, LT: { pt: 'Lituânia', en: 'Lithuania' }, LU: { pt: 'Luxemburgo', en: 'Luxembourg' },
+  MT: { pt: 'Malta', en: 'Malta' }, NL: { pt: 'Países Baixos', en: 'Netherlands' }, PL: { pt: 'Polónia', en: 'Poland' },
+  RO: { pt: 'Roménia', en: 'Romania' }, SE: { pt: 'Suécia', en: 'Sweden' },
+};
+/** As formas de pagamento do formulário (os ids são os do Worker das encomendas). */
+export const PAGAMENTOS = [
+  { id: 'cartao', nome: { pt: 'Cartão', en: 'Card' }, carteiras: true },
+  { id: 'mbway', nome: { pt: 'MB WAY', en: 'MB WAY' } },
+  { id: 'multibanco', nome: { pt: 'Multibanco', en: 'Multibanco' } },
+  { id: 'paypal', nome: { pt: 'PayPal', en: 'PayPal' } },
+];
 /** Todas as formas de pagamento: as do formulário e as carteiras (na Stripe, o Apple Pay e o Google Pay vêm com o cartão). */
 export const todosPagamentos = () => [...L(MARCA.pagamentos), ...(MARCA.carteiras || [])];
 export const pagamentosTexto = () => {
@@ -109,30 +142,28 @@ export const pagamentosTexto = () => {
 
 // ——— imagens ———
 /**
- * Uma fotografia de media/fotos/ em versões web (content/imagens.json).
+ * Uma fotografia de media/fotos/ em versões web (.cache/imagens/manifesto.json).
  * @param {string} nome
  * @param {{ alt?: string, sizes?: string, classe?: string, eager?: boolean, prioridade?: boolean }} o
  */
 export function foto(nome, { alt = '', sizes = '100vw', classe = '', eager = false, prioridade = false } = {}) {
   const im = IMAGENS[nome];
-  if (!im) throw new Error(`Fotografia que não existe: ${nome} (correr scripts/fotos.py e scripts/imagens.py)`);
-  const srcset = im.larguras.map((w) => `${assetV(`img/${nome}-${w}.webp`)} ${w}w`).join(', ');
+  if (!im) throw new Error(`Fotografia que não existe: ${nome} (correr python3 scripts/imagens.py)`);
   const meio = im.larguras.find((w) => w >= 720) || im.larguras.at(-1);
-  return `<img src="${assetV(`img/${nome}-${meio}.webp`)}" srcset="${srcset}" sizes="${esc(sizes)}" width="${im.w}" height="${im.h}" alt="${esc(alt)}"${classe ? ` class="${classe}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async"${prioridade ? ' fetchpriority="high"' : ''}>`;
+  return `<img src="${imgUrl(nome, meio)}" srcset="${srcset(nome)}" sizes="${esc(sizes)}" width="${im.w}" height="${im.h}" alt="${esc(alt)}"${classe ? ` class="${classe}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async"${prioridade ? ' fetchpriority="high"' : ''}>`;
 }
+/** O endereço de uma versão de uma fotografia (o nome leva o resumo do original: uma foto trocada muda de endereço). */
+export const imgUrl = (nome, w, ext = 'webp') => asset(`img/${nome}-${IMAGENS[nome].resumo}-${w}.${ext}`);
+const srcset = (nome) => IMAGENS[nome].larguras.map((w) => `${imgUrl(nome, w)} ${w}w`).join(', ');
 /** O <link rel="preload"> de uma fotografia (o mesmo srcset/sizes da <img>, para o browser a reaproveitar). */
 export function fotoPreload(nome, sizes = '100vw') {
-  const im = IMAGENS[nome];
-  if (!im) throw new Error(`Fotografia que não existe: ${nome}`);
-  const srcset = im.larguras.map((w) => `${assetV(`img/${nome}-${w}.webp`)} ${w}w`).join(', ');
-  return `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset}" imagesizes="${esc(sizes)}" fetchpriority="high">`;
+  if (!IMAGENS[nome]) throw new Error(`Fotografia que não existe: ${nome}`);
+  return `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset(nome)}" imagesizes="${esc(sizes)}" fetchpriority="high">`;
 }
-
-export const fotoJpg = (nome) => assetV(`img/${nome}-${IMAGENS[nome].jpg}.jpg`);
-
-/** Um vídeo da capa (assets/video/<nome>.mp4), mudo, em ciclo; arranca depois do «load» (site.js). */
-export const video = (nome, { classe = '', rotulo = '', poster = true } = {}) =>
-  `<video class="${classe}" data-video muted loop playsinline preload="none"${poster ? ` poster="${asset(`video/${nome}.jpg`)}"` : ''}${rotulo ? ` aria-label="${esc(rotulo)}"` : ' aria-hidden="true"'}><source src="${asset(`video/${nome}.mp4`)}" type="video/mp4"></video>`;
+/** A versão JPEG (a maior), para as partilhas. */
+export const fotoJpg = (nome) => imgUrl(nome, IMAGENS[nome].jpg, 'jpg');
+/** A miniatura de uma fotografia (a versão mais pequena), para o cesto e o catálogo. */
+export const fotoMini = (nome) => imgUrl(nome, IMAGENS[nome].larguras[0]);
 
 /** O logótipo dela (assets/marca), na cor pedida: 'tinta' ou 'branco'. */
 export const logotipo = ({ cor = 'tinta', classe = 'logo', eager = true } = {}) =>

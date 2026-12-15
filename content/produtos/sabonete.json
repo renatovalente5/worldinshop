@@ -1,0 +1,50 @@
+{
+  "nome": {
+    "pt": "Sabonete",
+    "en": "Soap"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Sabonete de 150 g, com 9 × 5 cm, em papel com azulejos.",
+    "en": "A 150 g soap, 9 × 5 cm, wrapped in tile-pattern paper."
+  },
+  "preco": 5.5,
+  "peso": null,
+  "fotos": [
+    "sabonetes"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Aroma",
+      "en": "Scent"
+    },
+    "valores": [
+      {
+        "id": "ameixa",
+        "nome": {
+          "pt": "Ameixa",
+          "en": "Plum"
+        }
+      },
+      {
+        "id": "minerais",
+        "nome": {
+          "pt": "Minerais do mar",
+          "en": "Sea minerals"
+        }
+      },
+      {
+        "id": "peonia",
+        "nome": {
+          "pt": "Peónia",
+          "en": "Peony"
+        }
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 300,
+  "publicado": true
+}

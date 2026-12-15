@@ -1,0 +1,45 @@
+{
+  "nome": {
+    "pt": "Vela em taça pintada",
+    "en": "Candle in a painted bowl"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Cera de soja com fragrância e flores secas, numa taça pintada à mão com 9 cm de diâmetro. Se quiser outra palavra ou frase, fale connosco.",
+    "en": "Scented soy wax with dried flowers, in a hand-painted bowl 9 cm across. For another word or phrase, get in touch."
+  },
+  "preco": 9.9,
+  "peso": null,
+  "fotos": [
+    "vela-taca-1"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Frase",
+      "en": "Phrase"
+    },
+    "valores": [
+      {
+        "id": "be-happy",
+        "nome": {
+          "pt": "Be happy",
+          "en": "Be happy"
+        },
+        "foto": "vela-taca-1"
+      },
+      {
+        "id": "follow-your-dreams",
+        "nome": {
+          "pt": "Follow your dreams",
+          "en": "Follow your dreams"
+        }
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "marca": "Zaba Zabi",
+  "ordem": 390,
+  "publicado": true
+}

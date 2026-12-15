@@ -1,0 +1,73 @@
+{
+  "nome": {
+    "pt": "Brincos de azulejo",
+    "en": "Tile earrings"
+  },
+  "categoria": "joias",
+  "frase": {
+    "pt": "Brincos com padrões de azulejo, num cartão da World In Shop.",
+    "en": "Earrings with tile patterns, on a World In Shop card."
+  },
+  "preco": 5,
+  "peso": null,
+  "fotos": [
+    "brincos-azulejo-redondos-pequenos",
+    "brincos-azulejo-redondos-amarelos",
+    "brincos-azulejo-ovais",
+    "brincos-azulejo-redondos-azuis",
+    "brincos-azulejo-losangos"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "redondos-pequenos",
+        "nome": {
+          "pt": "Redondos pequenos",
+          "en": "Small round"
+        },
+        "foto": "brincos-azulejo-redondos-pequenos"
+      },
+      {
+        "id": "redondos-amarelos",
+        "nome": {
+          "pt": "Redondos amarelos",
+          "en": "Round yellow"
+        },
+        "foto": "brincos-azulejo-redondos-amarelos"
+      },
+      {
+        "id": "ovais",
+        "nome": {
+          "pt": "Ovais",
+          "en": "Oval"
+        },
+        "foto": "brincos-azulejo-ovais"
+      },
+      {
+        "id": "redondos-azuis",
+        "nome": {
+          "pt": "Redondos azuis",
+          "en": "Round blue"
+        },
+        "foto": "brincos-azulejo-redondos-azuis"
+      },
+      {
+        "id": "losangos",
+        "nome": {
+          "pt": "Losangos",
+          "en": "Diamond"
+        },
+        "foto": "brincos-azulejo-losangos"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 150,
+  "publicado": true
+}

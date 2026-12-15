@@ -18,21 +18,30 @@ rm -f .nojekyll
 
 {
   echo "# Gerado por scripts/preparar-cloudflare.sh no CI — não editar à mão."
+  # as regras que o build pede (as moradas antigas da pré-visualização) vêm primeiro
+  if [ -f _redirects.antes ]; then cat _redirects.antes; fi
   echo "/ /index.html 200"
   find . -mindepth 2 -name index.html | sed 's|^\./||; s|/index\.html$||' | LC_ALL=C sort | while read -r pasta; do
     echo "/$pasta/ /$pasta/index.html 200"
     echo "/$pasta /$pasta/ 301"
   done
 } > _redirects
+rm -f _redirects.antes
 
 # O Worker aceita no máximo 2000 regras no _redirects.
 N="$(grep -c '^/' _redirects)"
 test "$N" -le 2000 || { echo "::error title=Publicação::O _redirects tem ${N} regras (máximo 2000)."; exit 1; }
 
+# as fotografias e o vídeo da capa levam no nome um resumo do original (outra fotografia = outro nome): podem ficar em
+# cache para sempre
 cat > _headers <<'H'
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+/assets/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/video/*
+  Cache-Control: public, max-age=31536000, immutable
 H
 
 echo "_redirects: ${N} regras; _headers: $(grep -c '^/' _headers) regras"

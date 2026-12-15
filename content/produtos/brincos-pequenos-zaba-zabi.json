@@ -1,0 +1,128 @@
+{
+  "nome": {
+    "pt": "Brincos pequenos",
+    "en": "Small earrings"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Pequenos, num cartão da Zaba Zabi. Feitos em Portugal e antialérgicos.",
+    "en": "Small, on a Zaba Zabi card. Made in Portugal and hypoallergenic."
+  },
+  "preco": 6,
+  "peso": null,
+  "fotos": [
+    "brincos-pequenos-1",
+    "brincos-pequenos-2",
+    "brincos-pequenos-3",
+    "brincos-pequenos-4",
+    "brincos-pequenos-5",
+    "brincos-pequenos-6",
+    "brincos-pequenos-7",
+    "brincos-pequenos-8",
+    "brincos-pequenos-9",
+    "brincos-pequenos-10",
+    "brincos-pequenos-11"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "lua-e-estrela",
+        "nome": {
+          "pt": "Lua e estrela",
+          "en": "Moon and star"
+        },
+        "foto": "brincos-pequenos-1"
+      },
+      {
+        "id": "peixes-verdes",
+        "nome": {
+          "pt": "Peixes verdes",
+          "en": "Green fish"
+        },
+        "foto": "brincos-pequenos-2"
+      },
+      {
+        "id": "notas-rosa",
+        "nome": {
+          "pt": "Notas cor-de-rosa",
+          "en": "Pink notes"
+        },
+        "foto": "brincos-pequenos-3"
+      },
+      {
+        "id": "peixinhos",
+        "nome": {
+          "pt": "Peixinhos",
+          "en": "Little fish"
+        },
+        "foto": "brincos-pequenos-4"
+      },
+      {
+        "id": "coracoes",
+        "nome": {
+          "pt": "Corações",
+          "en": "Hearts"
+        },
+        "foto": "brincos-pequenos-5"
+      },
+      {
+        "id": "trevos",
+        "nome": {
+          "pt": "Trevos",
+          "en": "Clovers"
+        },
+        "foto": "brincos-pequenos-6"
+      },
+      {
+        "id": "notas-verdes",
+        "nome": {
+          "pt": "Notas verdes",
+          "en": "Green notes"
+        },
+        "foto": "brincos-pequenos-7"
+      },
+      {
+        "id": "andorinhas",
+        "nome": {
+          "pt": "Andorinhas",
+          "en": "Swallows"
+        },
+        "foto": "brincos-pequenos-8"
+      },
+      {
+        "id": "pranchas",
+        "nome": {
+          "pt": "Pranchas de surf",
+          "en": "Surfboards"
+        },
+        "foto": "brincos-pequenos-9"
+      },
+      {
+        "id": "golfinhos",
+        "nome": {
+          "pt": "Golfinhos",
+          "en": "Dolphins"
+        },
+        "foto": "brincos-pequenos-10"
+      },
+      {
+        "id": "andorinhas-pendentes",
+        "nome": {
+          "pt": "Andorinhas pendentes",
+          "en": "Hanging swallows"
+        },
+        "foto": "brincos-pequenos-11"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "marca": "Zaba Zabi",
+  "ordem": 350,
+  "publicado": true
+}

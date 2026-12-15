@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Carteira porta-cartões",
+    "en": "Card wallet"
+  },
+  "categoria": "malas",
+  "frase": {
+    "pt": "Cartões dos dois lados e, no meio, uma bolsa com fecho para o dinheiro. 17 × 8 cm.",
+    "en": "Cards on both sides and, in the middle, a zipped pocket for cash. 17 × 8 cm."
+  },
+  "preco": 17.5,
+  "peso": null,
+  "fotos": [
+    "carteira-cartoes-verde",
+    "carteira-cartoes-amarela"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "verde",
+        "nome": {
+          "pt": "Verde",
+          "en": "Green"
+        },
+        "foto": "carteira-cartoes-verde"
+      },
+      {
+        "id": "amarela",
+        "nome": {
+          "pt": "Amarela",
+          "en": "Yellow"
+        },
+        "foto": "carteira-cartoes-amarela"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 190,
+  "publicado": true
+}

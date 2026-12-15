@@ -1,0 +1,48 @@
+{
+  "nome": {
+    "pt": "Pulseira com duas pedras",
+    "en": "Two-stone bangle"
+  },
+  "categoria": "joias",
+  "frase": {
+    "pt": "Pulseira aberta, dourada, ajustável.",
+    "en": "Open gold-tone bangle, adjustable."
+  },
+  "preco": 16,
+  "peso": null,
+  "fotos": [
+    "pulseira-duas-pedras-branca",
+    "pulseira-duas-pedras-branca-pulso",
+    "pulseira-duas-pedras-laranja",
+    "pulseira-duas-pedras-laranja-pulso"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "branca-e-preta",
+        "nome": {
+          "pt": "Branca e preta",
+          "en": "White and black"
+        },
+        "foto": "pulseira-duas-pedras-branca"
+      },
+      {
+        "id": "laranja",
+        "nome": {
+          "pt": "Cor de laranja",
+          "en": "Orange"
+        },
+        "foto": "pulseira-duas-pedras-laranja"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "ordem": 110,
+  "publicado": true
+}

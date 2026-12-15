@@ -1,0 +1,38 @@
+{
+  "nome": {
+    "pt": "Mel do Algarve",
+    "en": "Algarve honey"
+  },
+  "categoria": "sabores",
+  "frase": {
+    "pt": "Mel do Algarve, em frasco de 100 g ou de 250 g.",
+    "en": "Honey from the Algarve, in a 100 g or 250 g jar."
+  },
+  "peso": null,
+  "fotos": [
+    "mel-algarve"
+  ],
+  "tamanhos": [
+    {
+      "id": "100g",
+      "nome": {
+        "pt": "100 g",
+        "en": "100 g"
+      },
+      "preco": 5
+    },
+    {
+      "id": "250g",
+      "nome": {
+        "pt": "250 g",
+        "en": "250 g"
+      },
+      "preco": 6
+    }
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 230,
+  "publicado": true
+}

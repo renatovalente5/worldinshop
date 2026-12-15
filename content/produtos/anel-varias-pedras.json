@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Anel com duas ou mais pedras",
+    "en": "Ring with two or more stones"
+  },
+  "categoria": "joias",
+  "frase": {
+    "pt": "Anel dourado com duas ou três pedras.",
+    "en": "Gold-tone ring with two or three stones."
+  },
+  "preco": 14,
+  "peso": null,
+  "fotos": [
+    "anel-pedras-verdes",
+    "anel-pedras-vermelhas"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "verdes",
+        "nome": {
+          "pt": "Três pedras verdes",
+          "en": "Three green stones"
+        },
+        "foto": "anel-pedras-verdes"
+      },
+      {
+        "id": "vermelhas",
+        "nome": {
+          "pt": "Duas pedras vermelhas",
+          "en": "Two red stones"
+        },
+        "foto": "anel-pedras-vermelhas"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 140,
+  "publicado": true
+}

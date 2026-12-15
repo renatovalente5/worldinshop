@@ -1,0 +1,22 @@
+{
+  "nome": {
+    "pt": "Sardinha pequena de cerâmica",
+    "en": "Small ceramic sardine"
+  },
+  "categoria": "ceramica",
+  "frase": {
+    "pt": "Sardinhas de cerâmica pintadas, em várias cores e padrões.",
+    "en": "Painted ceramic sardines, in many colours and patterns."
+  },
+  "preco": 5,
+  "peso": null,
+  "fotos": [
+    "sardinha-ceramica-1",
+    "sardinha-ceramica-2"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 60,
+  "publicado": true
+}

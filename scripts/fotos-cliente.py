@@ -2,7 +2,7 @@
 """As fotografias de produto que a Brenda mandou pelo WhatsApp, em quadrado (correr à mão quando a lista mudar).
 
 Lê   _cliente/whatsapp/<dia>/<n.º da mensagem>.jpg (as fotografias dela, fora do repositório)
-Escreve media/fotos-cliente/<nome>.jpg — depois correr scripts/imagens.py
+Escreve media/fotos/<nome>.jpg — depois correr scripts/imagens.py
 
 As fotografias vêm de uma aplicação que escreve «Dola AI» no canto de baixo, à direita: quando o fundo à volta é liso,
 o canto é pintado com o fundo (de cima para baixo); senão, a faixa de baixo sai.
@@ -18,7 +18,7 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ORIGEM = os.path.join(RAIZ, '_cliente', 'whatsapp')
-SAIDA = os.path.join(RAIZ, 'media', 'fotos-cliente')
+SAIDA = os.path.join(RAIZ, 'media', 'fotos')
 FOLGA = 1.16         # o quadrado tem a peça e mais 16 %
 MAIOR = 1200
 
@@ -238,4 +238,4 @@ if __name__ == '__main__':
             r = r.resize((MAIOR, MAIOR), Image.LANCZOS)
         r.save(os.path.join(SAIDA, nome + '.jpg'), 'JPEG', quality=88, optimize=True, progressive=True)
         print(f'{nome:24} {im.size} peça {bw}×{bh} → {lado} ({modo}; marca {"pintada" if pintada else "cortada"})')
-    print(len(FOTOS), 'fotografias em media/fotos-cliente/')
+    print(len(FOTOS), 'fotografias em media/fotos/')

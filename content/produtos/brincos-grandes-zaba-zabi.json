@@ -1,0 +1,83 @@
+{
+  "nome": {
+    "pt": "Brincos grandes",
+    "en": "Large earrings"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Grandes e coloridos, num cartão da Zaba Zabi. Feitos em Portugal e antialérgicos.",
+    "en": "Big and colourful, on a Zaba Zabi card. Made in Portugal and hypoallergenic."
+  },
+  "preco": 8.5,
+  "peso": null,
+  "fotos": [
+    "brincos-grandes-1",
+    "brincos-grandes-2",
+    "brincos-grandes-3",
+    "brincos-grandes-4",
+    "brincos-grandes-5",
+    "brincos-grandes-6"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "sol-verde",
+        "nome": {
+          "pt": "Sol verde",
+          "en": "Green sun"
+        },
+        "foto": "brincos-grandes-1"
+      },
+      {
+        "id": "sol-laranja",
+        "nome": {
+          "pt": "Sol cor de laranja",
+          "en": "Orange sun"
+        },
+        "foto": "brincos-grandes-2"
+      },
+      {
+        "id": "crocodilo",
+        "nome": {
+          "pt": "Crocodilo",
+          "en": "Crocodile"
+        },
+        "foto": "brincos-grandes-3"
+      },
+      {
+        "id": "coracao-e-peixe",
+        "nome": {
+          "pt": "Coração e peixe",
+          "en": "Heart and fish"
+        },
+        "foto": "brincos-grandes-4"
+      },
+      {
+        "id": "peixes-azuis",
+        "nome": {
+          "pt": "Peixes azuis",
+          "en": "Blue fish"
+        },
+        "foto": "brincos-grandes-5"
+      },
+      {
+        "id": "andorinha",
+        "nome": {
+          "pt": "Andorinha",
+          "en": "Swallow"
+        },
+        "foto": "brincos-grandes-6"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "marca": "Zaba Zabi",
+  "ordem": 340,
+  "publicado": true
+}

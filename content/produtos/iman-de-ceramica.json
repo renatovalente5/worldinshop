@@ -1,0 +1,51 @@
+{
+  "nome": {
+    "pt": "Íman de cerâmica",
+    "en": "Ceramic magnet"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Com «Albufeira» em relevo, de 8 a 9 cm.",
+    "en": "With «Albufeira» in relief, 8 to 9 cm."
+  },
+  "preco": 5.5,
+  "peso": null,
+  "fotos": [
+    "iman-ceramica",
+    "iman-ceramica-varios"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "cavalo-marinho",
+        "nome": {
+          "pt": "Cavalo-marinho",
+          "en": "Seahorse"
+        }
+      },
+      {
+        "id": "golfinho",
+        "nome": {
+          "pt": "Golfinho",
+          "en": "Dolphin"
+        }
+      },
+      {
+        "id": "sardinha",
+        "nome": {
+          "pt": "Sardinha",
+          "en": "Sardine"
+        }
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 290,
+  "publicado": true
+}

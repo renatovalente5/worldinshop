@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Anel com uma pedra",
+    "en": "Single-stone ring"
+  },
+  "categoria": "joias",
+  "frase": {
+    "pt": "Anel dourado com uma pedra.",
+    "en": "Gold-tone ring with one stone."
+  },
+  "preco": 10,
+  "peso": null,
+  "fotos": [
+    "anel-pedra-roxa",
+    "anel-olho-azul"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Modelo",
+      "en": "Design"
+    },
+    "valores": [
+      {
+        "id": "roxa",
+        "nome": {
+          "pt": "Pedra roxa",
+          "en": "Purple stone"
+        },
+        "foto": "anel-pedra-roxa"
+      },
+      {
+        "id": "olho",
+        "nome": {
+          "pt": "Olho azul",
+          "en": "Blue eye"
+        },
+        "foto": "anel-olho-azul"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 130,
+  "publicado": true
+}

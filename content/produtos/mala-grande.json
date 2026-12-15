@@ -1,0 +1,22 @@
+{
+  "nome": {
+    "pt": "Mala grande",
+    "en": "Large bag"
+  },
+  "categoria": "malas",
+  "frase": {
+    "pt": "Mala de aba, com divisórias por dentro. 24 × 20 cm.",
+    "en": "Flap bag with compartments inside. 24 × 20 cm."
+  },
+  "preco": 48,
+  "peso": null,
+  "fotos": [
+    "mala-grande-1",
+    "mala-grande-2"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "ordem": 170,
+  "publicado": true
+}

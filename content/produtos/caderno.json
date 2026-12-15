@@ -1,0 +1,92 @@
+{
+  "nome": {
+    "pt": "Caderno",
+    "en": "Notebook"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Caderno de 10 × 15 cm, com folhas brancas.",
+    "en": "A 10 × 15 cm notebook with plain pages."
+  },
+  "preco": 4.5,
+  "peso": null,
+  "fotos": [
+    "caderno-people",
+    "caderno-algarve",
+    "caderno-weird",
+    "caderno-inhale",
+    "caderno-portugal",
+    "caderno-gato",
+    "caderno-limited"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Capa",
+      "en": "Cover"
+    },
+    "valores": [
+      {
+        "id": "people",
+        "nome": {
+          "pt": "People like you",
+          "en": "People like you"
+        },
+        "foto": "caderno-people"
+      },
+      {
+        "id": "algarve",
+        "nome": {
+          "pt": "Algarve",
+          "en": "Algarve"
+        },
+        "foto": "caderno-algarve"
+      },
+      {
+        "id": "weird",
+        "nome": {
+          "pt": "You are so weird",
+          "en": "You are so weird"
+        },
+        "foto": "caderno-weird"
+      },
+      {
+        "id": "inhale",
+        "nome": {
+          "pt": "Inhale, exhale",
+          "en": "Inhale, exhale"
+        },
+        "foto": "caderno-inhale"
+      },
+      {
+        "id": "portugal",
+        "nome": {
+          "pt": "Portugal",
+          "en": "Portugal"
+        },
+        "foto": "caderno-portugal"
+      },
+      {
+        "id": "gato",
+        "nome": {
+          "pt": "Limited edition, com gato",
+          "en": "Limited edition, with a cat"
+        },
+        "foto": "caderno-gato"
+      },
+      {
+        "id": "limited",
+        "nome": {
+          "pt": "Limited edition",
+          "en": "Limited edition"
+        },
+        "foto": "caderno-limited"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "marca": "Zaba Zabi",
+  "ordem": 400,
+  "publicado": true
+}

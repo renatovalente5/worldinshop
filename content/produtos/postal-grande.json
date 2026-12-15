@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Postal grande",
+    "en": "Large postcard"
+  },
+  "categoria": "recordacoes",
+  "frase": {
+    "pt": "Postal ilustrado, com 21 × 15 cm.",
+    "en": "Illustrated postcard, 21 × 15 cm."
+  },
+  "preco": 7.5,
+  "peso": null,
+  "fotos": [
+    "postal-grande-abraco",
+    "postal-grande-gatos"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Ilustração",
+      "en": "Illustration"
+    },
+    "valores": [
+      {
+        "id": "abraco",
+        "nome": {
+          "pt": "Abraço",
+          "en": "Hug"
+        },
+        "foto": "postal-grande-abraco"
+      },
+      {
+        "id": "gatos",
+        "nome": {
+          "pt": "Gatos",
+          "en": "Cats"
+        },
+        "foto": "postal-grande-gatos"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 260,
+  "publicado": true
+}

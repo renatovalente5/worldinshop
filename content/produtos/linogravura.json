@@ -1,0 +1,65 @@
+{
+  "nome": {
+    "pt": "Linogravura",
+    "en": "Linocut print"
+  },
+  "categoria": "casa",
+  "frase": {
+    "pt": "Linogravura em papel, com 14,5 × 20,5 cm.",
+    "en": "Linocut print on paper, 14.5 × 20.5 cm."
+  },
+  "preco": 12.9,
+  "peso": null,
+  "fotos": [
+    "linogravura-pontos-e-linhas",
+    "linogravura-lagos",
+    "linogravura-conchas",
+    "linogravura-sardinhas",
+    "linogravuras"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Gravura",
+      "en": "Print"
+    },
+    "valores": [
+      {
+        "id": "pontos-e-linhas",
+        "nome": {
+          "pt": "Pontos e linhas",
+          "en": "Dots and lines"
+        },
+        "foto": "linogravura-pontos-e-linhas"
+      },
+      {
+        "id": "lagos",
+        "nome": {
+          "pt": "Lagos",
+          "en": "Lagos"
+        },
+        "foto": "linogravura-lagos"
+      },
+      {
+        "id": "conchas",
+        "nome": {
+          "pt": "Conchas na areia",
+          "en": "Shells in the sand"
+        },
+        "foto": "linogravura-conchas"
+      },
+      {
+        "id": "sardinhas",
+        "nome": {
+          "pt": "Sardinhas",
+          "en": "Sardines"
+        },
+        "foto": "linogravura-sardinhas"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "ordem": 70,
+  "publicado": true
+}

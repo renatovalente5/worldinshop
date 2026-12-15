@@ -1,0 +1,24 @@
+{
+  "nome": {
+    "pt": "Copo com frase",
+    "en": "Cup with a phrase"
+  },
+  "categoria": "zaba-zabi",
+  "frase": {
+    "pt": "Pintado à mão, sem asa, com 6 cm de diâmetro e 7,5 cm de altura. Se quiser outra frase, fale connosco.",
+    "en": "Hand-painted, without a handle, 6 cm across and 7.5 cm high. For another phrase, get in touch."
+  },
+  "preco": 7,
+  "peso": null,
+  "fotos": [
+    "copo-frase-1",
+    "copo-frase-2",
+    "copo-frase-3"
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "marca": "Zaba Zabi",
+  "ordem": 370,
+  "publicado": true
+}

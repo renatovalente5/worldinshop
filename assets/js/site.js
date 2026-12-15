@@ -1,6 +1,6 @@
-// O comportamento das duas propostas (o HTML de cada uma usa os mesmos data-*): o cesto (guardado só no browser), o
-// contador, o menu do telemóvel, as filas com setas, a galeria da ficha, os separadores da loja que mudam no sítio,
-// a encomenda e a revenda (na pré-visualização não se envia nada: aparece o aviso) e os vídeos da capa.
+// O comportamento do site: o cesto (guardado só no browser), o contador, o menu do telemóvel, as filas com setas, a
+// galeria da ficha, os separadores da loja que mudam no sítio, a encomenda (com o Worker das encomendas e a Stripe), o
+// obrigado, a revenda (sem data-api, na pré-visualização, não se envia nada: aparece o aviso) e o vídeo da capa.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -45,7 +45,7 @@
     $$('[data-cesto-n]').forEach((e) => { e.textContent = n; e.hidden = n === 0; });
   };
   contador();
-  addEventListener('storage', (e) => { if (e.key === CHAVE) { contador(); desenharCesto(); desenharResumo(); } });
+  addEventListener('storage', (e) => { if (e.key === CHAVE) { contador(); desenharCesto(); if (typeof desenharResumo === 'function') desenharResumo(); } });
 
   let catalogoPromessa;
   const catalogo = () => (catalogoPromessa ||= fetch(document.body.dataset.catalogo).then((r) => r.json()).catch(() => ({})));
@@ -169,86 +169,322 @@
     }
   });
 
+  // ——— o Worker das encomendas (data-api; vazio na pré-visualização: aí nada sai do browser) ———
+  const API = document.body.dataset.api || '';
+  const LINGUA = raiz.lang.toLowerCase().startsWith('en') ? 'en' : 'pt';
+  const eurosC = (c) => euros(c / 100);
+  const enc = encodeURIComponent;
+  const pedir = (caminho, { corpo, token } = {}) => fetch(API + caminho, {
+    method: corpo === undefined ? 'GET' : 'POST',
+    headers: { ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  }).then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }));
+  // as contas da encomenda: as regras do Worker (o mesmo ficheiro) e o catálogo da loja, feito com o site
+  let lojaPromessa;
+  const carregarLoja = (fresco = false) => {
+    if (fresco) lojaPromessa = null;
+    return (lojaPromessa ||= Promise.all([
+      import(document.body.dataset.regras),
+      fetch(document.body.dataset.dados, fresco ? { cache: 'reload' } : {}).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+    ]).then(([regras, catalogo]) => ({ regras, catalogo })).catch((e) => { lojaPromessa = null; throw e; }));
+  };
+  const separador = {
+    ler: (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { return null; } },
+    gravar: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
+    largar: (k) => { try { sessionStorage.removeItem(k); } catch { /* sem armazenamento */ } },
+  };
+  const PAGAMENTO = 'wis-pagamento'; // { e, c }: a encomenda que foi para a Stripe (para o «voltar» do browser)
+  const DADOS = 'wis-dados'; // o que a pessoa escreveu (para voltar da Stripe com tudo preenchido)
+  const PAGAS = ['paga', 'pronta', 'enviada', 'entregue'];
+
   // ——— a encomenda ———
   const E = $('[data-encomenda]');
   function desenharResumo() {
-    if (!E) return;
-    catalogo().then((cat) => {
-      const c = lerCesto().filter((x) => cat[x.id] && cat[x.id].p != null);
-      if (!c.length) { location.replace(document.body.dataset.cestoUrl); return; }
-      $('[data-resumo-lista]', E).innerHTML = c.map((x) => `<li><span>${x.q} × ${escHtml(cat[x.id].n)}</span><b>${euros(cat[x.id].p * x.q)}</b></li>`).join('');
-      const sub = c.reduce((s, x) => s + cat[x.id].p * x.q, 0);
-      const r = $('input[name="entrega"]:checked', E);
-      let portes = r.dataset.preco === '' ? null : Number(r.dataset.preco);
-      if (r.dataset.gratis && sub >= Number(r.dataset.gratis)) portes = 0;
-      $('[data-resumo-subtotal]', E).textContent = euros(sub);
-      $('[data-resumo-portes]', E).innerHTML = portes === 0 ? T.gratis : portes == null ? `<span class="por-confirmar">${T.portesConfirmar}</span>` : euros(portes);
-      $('[data-resumo-total]', E).textContent = portes == null ? `${euros(sub)} ${T.aConfirmar}` : euros(sub + portes);
-      const ctt = $('[data-entrega-preco="ctt"]', E);
-      if (ctt && sub >= 50) ctt.textContent = T.gratis;
-      const morada = r.dataset.morada === '1';
-      $('[data-so-morada]', E).hidden = !morada;
-      $$('[data-so-morada] input', E).forEach((i) => { i.required = morada && i.name !== 'pais' ? true : (i.name === 'pais' && r.value === 'fora'); });
-      $('[data-so-loja]', E).hidden = r.value !== 'loja';
-      $('[data-so-fora]', E).hidden = r.value !== 'fora';
-    });
+    if (E) E.desenhar();
   }
   if (E) {
-    E.addEventListener('change', (e) => { if (e.target.name === 'entrega') desenharResumo(); });
+    const aviso = $('[data-encomenda-aviso]', E);
+    const resumoAviso = $('[data-resumo-aviso]', E);
+    const botao = $('[data-encomendar]', E);
+    const textoBotao = botao.innerHTML;
+    const CAMPOS = ['nome', 'email', 'telefone', 'nif', 'morada', 'codigoPostal', 'localidade', 'pais', 'loja'];
+    const valor = (n) => (E.elements[n] ? String(E.elements[n].value || '').trim() : '');
+    const escolha = (n) => ($(`input[name="${n}"]:checked`, E) || {}).value || '';
+    let contas = null; // as últimas contas: { linhas, c }
+    const mostrarAviso = (html) => {
+      aviso.innerHTML = html;
+      aviso.hidden = !html;
+      if (html) aviso.scrollIntoView({ block: 'nearest', behavior: reduzir.matches ? 'auto' : 'smooth' });
+    };
+    const pronto = () => { botao.removeAttribute('aria-busy'); botao.innerHTML = textoBotao; E.desenhar(); };
+    const marcar = (n) => {
+      const c = $(`[data-campo="${n}"]`, E);
+      if (!c) return;
+      c.classList.add('campo--erro');
+      const i = $('input, select', c);
+      if (i) i.focus();
+    };
+    E.desenhar = () => carregarLoja().then(({ regras, catalogo }) => {
+      const linhas = lerCesto().filter((x) => catalogo.produtos[x.id]).map((x) => ({ id: x.id, qtd: Math.min(regras.LIMITES.qtd, x.q) }));
+      if (!linhas.length) { location.replace(document.body.dataset.cestoUrl); return; }
+      const entrega = escolha('entrega');
+      const c = regras.contas(catalogo, { linhas, entrega, pais: entrega === 'ue' ? valor('pais') : 'PT', codigoPostal: valor('codigoPostal'), lingua: LINGUA });
+      contas = { linhas, c };
+      if (c.erro) { mostrarAviso(escHtml(regras.erro(c.erro.chave, LINGUA))); return; }
+      $('[data-resumo-lista]', E).innerHTML = c.linhas.map((l) => `<li><span>${l.qtd} × ${escHtml(l.nome)}</span><b>${eurosC(l.total_cents)}</b></li>`).join('');
+      $('[data-resumo-subtotal]', E).textContent = eurosC(c.subtotal_cents);
+      const p = c.portes || {};
+      const gratisAcima = c.subtotal_cents >= catalogo.entrega.gratis_cents;
+      let portes = '';
+      let parar = '';
+      if (p.estado === 'loja' || p.estado === 'gratis') portes = T.gratis;
+      else if (p.estado === 'ok') portes = eurosC(p.cents);
+      else if (p.estado === 'sem-zona' && entrega === 'ctt' && !regras.codigoPostalPt(valor('codigoPostal'))) portes = gratisAcima ? T.gratis : `<small>${T.portesCodigo}</small>`;
+      else if (p.estado === 'sem-zona' && entrega === 'ue' && !valor('pais')) portes = `<small>${T.portesPais}</small>`;
+      else { portes = '—'; parar = regras.erro(p.estado || 'sem-zona', LINGUA); }
+      $('[data-resumo-portes]', E).innerHTML = portes;
+      $('[data-resumo-total]', E).textContent = c.total_cents != null ? eurosC(c.total_cents)
+        : portes === T.gratis ? eurosC(c.subtotal_cents) : parar ? '—' : `${eurosC(c.subtotal_cents)} ${T.aConfirmar}`;
+      resumoAviso.innerHTML = parar ? `${escHtml(parar)} <a href="${escHtml(document.body.dataset.whatsappUrl)}" target="_blank" rel="noopener">${T.whatsapp}</a>` : '';
+      resumoAviso.hidden = !parar;
+      botao.disabled = Boolean(parar) || botao.hasAttribute('aria-busy');
+      const ctt = $('[data-entrega-preco="ctt"]', E);
+      if (ctt) {
+        ctt.dataset.original ||= ctt.innerHTML;
+        ctt.innerHTML = gratisAcima ? T.gratis : ctt.dataset.original;
+      }
+      const morada = entrega === 'ctt' || entrega === 'ue';
+      $('[data-so-morada]', E).hidden = !morada;
+      $('[data-so-ue]', E).hidden = entrega !== 'ue';
+      $('[data-so-loja]', E).hidden = entrega !== 'loja';
+      ['morada', 'codigoPostal', 'localidade'].forEach((n) => { E.elements[n].required = morada; });
+      E.elements.pais.required = entrega === 'ue';
+    }).catch(() => mostrarAviso(escHtml(T.semRede)));
+
+    E.addEventListener('change', (e) => { if (['entrega', 'pais', 'codigoPostal'].includes(e.target.name)) E.desenhar(); });
+    E.addEventListener('input', (e) => {
+      e.target.closest('.campo')?.classList.remove('campo--erro');
+      if (e.target.name === 'codigoPostal') E.desenhar();
+    });
     E.addEventListener('submit', (e) => {
       e.preventDefault();
-      const falta = $$('input[required]', E).filter((i) => !i.closest('[hidden]') && !i.checkValidity());
       $$('.campo--erro', E).forEach((x) => x.classList.remove('campo--erro'));
+      mostrarAviso('');
+      const falta = $$('input[required], select[required]', E).filter((i) => !i.closest('[hidden]') && !i.checkValidity());
       if (falta.length) {
         falta.forEach((i) => i.closest('.campo')?.classList.add('campo--erro'));
         falta[0].focus();
         avisar(`${T.falta}: ${falta.map((i) => escHtml(i.closest('.campo')?.querySelector('span')?.textContent || i.name)).join(', ')}.`);
         return;
       }
-      avisar(escHtml(E.dataset.previa), 8);
+      if (!API) { avisar(escHtml(E.dataset.previa), 8); return; }
+      if (!contas || contas.c.erro || contas.c.total_cents == null) { E.desenhar(); return; }
+      const entrega = escolha('entrega');
+      const morada = entrega !== 'loja';
+      const corpo = {
+        lingua: LINGUA,
+        linhas: contas.linhas,
+        entrega,
+        loja: entrega === 'loja' ? valor('loja') : null,
+        pagamento: escolha('pagamento'),
+        cliente: {
+          nome: valor('nome'), email: valor('email'), telefone: valor('telefone'), nif: valor('nif'),
+          morada: morada ? valor('morada') : '', codigoPostal: morada ? valor('codigoPostal') : '', localidade: morada ? valor('localidade') : '',
+          pais: entrega === 'ue' ? valor('pais') : 'PT',
+        },
+        total_cents: contas.c.total_cents,
+      };
+      separador.gravar(DADOS, { ...Object.fromEntries(CAMPOS.map((k) => [k, valor(k)])), entrega, pagamento: corpo.pagamento });
+      botao.disabled = true;
+      botao.setAttribute('aria-busy', 'true');
+      botao.innerHTML = `<span>${escHtml(T.abrir)}</span>`;
+      pedir('/checkout', { corpo }).then(({ ok, status, j }) => {
+        if (ok && j.url) {
+          separador.gravar(PAGAMENTO, { e: j.encomenda, c: j.chave });
+          location.href = j.url;
+          return;
+        }
+        // os preços ou os portes mudaram entretanto: refazer as contas com o catálogo novo
+        if (status === 409) carregarLoja(true).catch(() => {});
+        pronto();
+        if (j.campo) marcar(j.campo);
+        mostrarAviso(escHtml(j.erro || T.semRede));
+      }).catch(() => { pronto(); mostrarAviso(escHtml(T.semRede)); });
     });
-    desenharResumo();
+
+    /* De volta da Stripe sem pagar: o «Voltar» da página dela traz o número e a chave (?cancelado=&c=); o «voltar» do
+       browser não traz nada, mas a encomenda ficou guardada neste separador. A página da Stripe fecha-se e a encomenda
+       fica sem efeito (POST /encomenda/desistir, sem emails); se afinal ficou feita, segue para o obrigado. */
+    const deVolta = () => {
+      const q = new URLSearchParams(location.search);
+      const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
+      const pendente = pelaMorada || separador.ler(PAGAMENTO);
+      if (q.has('cancelado')) history.replaceState(null, '', location.pathname); // a chave não fica na barra
+      separador.largar(PAGAMENTO);
+      const d = separador.ler(DADOS);
+      if (d && typeof d === 'object') {
+        CAMPOS.forEach((k) => { if (typeof d[k] === 'string' && d[k] && E.elements[k]) E.elements[k].value = d[k]; });
+        ['entrega', 'pagamento'].forEach((k) => {
+          const r = typeof d[k] === 'string' && $$(`input[name="${k}"]`, E).find((x) => x.value === d[k]);
+          if (r) r.checked = true;
+        });
+      }
+      if (!pendente) return;
+      const naoConcluido = () => mostrarAviso(escHtml(T.naoConcluido));
+      if (!API || !pendente.e || !pendente.c) { naoConcluido(); return; }
+      pedir('/encomenda/desistir', { corpo: { e: pendente.e, c: pendente.c } }).then(({ j }) => {
+        if (j && (j.feita === true || PAGAS.includes(j.estado))) {
+          location.replace(`${document.body.dataset.obrigadoUrl}?e=${enc(pendente.e)}&c=${enc(pendente.c)}${typeof j.s === 'string' ? `&s=${enc(j.s)}` : ''}`);
+        } else naoConcluido();
+      }).catch(naoConcluido);
+    };
+    deVolta();
+    E.desenhar();
+    // ao voltar atrás para esta página (bfcache), ela volta como estava: com o botão em «A abrir o pagamento…»
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      pronto();
+      deVolta();
+    });
   }
 
-  // ——— a revenda (na pré-visualização: o código é 123456 e nada sai do browser) ———
+  // ——— o obrigado: como está a encomenda (o Worker só dá o que a pessoa já sabe: sem email, telefone nem morada) ———
+  const O = $('[data-obrigado]');
+  if (O) {
+    const ob = T.ob;
+    const q = new URLSearchParams(location.search);
+    const corpo = $('[data-obrigado-corpo]', O);
+    const titulo = $('h1');
+    const id = q.get('e');
+    const chave = q.get('c');
+    const sessao = q.get('s');
+    const consulta = id && chave ? `e=${enc(id)}&c=${enc(chave)}${sessao ? `&s=${enc(sessao)}` : ''}` : sessao ? `s=${enc(sessao)}` : '';
+    // a encomenda está feita: o cesto e o que se guardou para o «voltar» já não servem
+    const feita = () => { gravarCesto([]); separador.largar(PAGAMENTO); separador.largar(DADOS); };
+    const numero = (n) => `<strong class="obrigado__numero">${escHtml(n)}</strong>`;
+    const mostrar = (t, html) => { if (titulo && t) titulo.textContent = t; corpo.innerHTML = html; };
+    const desenhar = (e) => {
+      if (['anulada', 'expirou', 'falhou', 'reembolsada'].includes(e.estado)) {
+        const voltar = e.estado === 'expirou' || e.estado === 'falhou' ? `<p><a class="botao" href="${document.body.dataset.encomendaUrl}">${escHtml(ob.voltar)}</a></p>` : '';
+        mostrar(ob.sua, `<p>${numero(e.encomenda)}: ${escHtml(ob[e.estado])}</p>${voltar}`);
+        return;
+      }
+      feita();
+      const pago = PAGAS.includes(e.estado);
+      const mb = e.estado === 'pendente' && e.multibanco;
+      const nome = e.cliente && e.cliente.nome ? `${escHtml(e.cliente.nome)}, ` : '';
+      let ola = ob.recebemos.replace('{n}', nome).replace('{e}', numero(e.encomenda));
+      if (!nome) ola = ola.charAt(0).toUpperCase() + ola.slice(1);
+      const proximo = pago ? ob.paga : mb ? ob.mb : ob.espera;
+      const loja = e.entrega === 'loja' && e.loja && T.lojas[e.loja] ? `<p>${escHtml(ob.loja.replace('{l}', T.lojas[e.loja]))}</p>` : '';
+      const validade = mb && mb.validade ? new Date(mb.validade * 1000).toLocaleDateString(LINGUA === 'en' ? 'en-GB' : 'pt-PT', { timeZone: 'Europe/Lisbon', day: 'numeric', month: 'long' }) : '';
+      const referencia = mb ? String(mb.referencia).replace(/\s/g, '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3') : '';
+      const caixaMB = mb ? `<dl class="obrigado__multibanco"><div><dt>${ob.entidade}</dt><dd>${escHtml(mb.entidade)}</dd></div><div><dt>${ob.referencia}</dt><dd>${escHtml(referencia)}</dd></div><div><dt>${ob.valor}</dt><dd>${eurosC(e.total_cents)}</dd></div>${validade ? `<div><dt>${ob.ate}</dt><dd>${escHtml(validade)}</dd></div>` : ''}</dl>` : '';
+      const linhas = (e.linhas || []).map((l) => `<li><span>${l.qtd} × ${escHtml(l.nome)}</span><b>${eurosC(l.total_cents)}</b></li>`).join('');
+      mostrar(mb ? ob.falta : ob.titulo, `<p>${ola}</p><p>${escHtml(proximo)}</p>${caixaMB}${pago ? loja : ''}<p class="obrigado__nota">${escHtml(ob.spam)}</p>
+        <div class="obrigado__resumo"><ul class="resumo__lista">${linhas}</ul>
+        <p class="resumo__linha"><span>${ob.subtotal}</span><b>${eurosC(e.subtotal_cents)}</b></p>
+        <p class="resumo__linha"><span>${ob.portes}</span><b>${e.portes_cents ? eurosC(e.portes_cents) : ob.gratis}</b></p>
+        <p class="resumo__linha resumo__total"><span>${ob.total}</span><b>${eurosC(e.total_cents)}</b></p></div>`);
+    };
+    let ultimo = '';
+    const ver = (tentativa) => {
+      pedir(`/encomenda?${consulta}`).then(({ ok, status, j }) => {
+        if (!ok) return Promise.reject(status);
+        const marca = j.estado + (j.multibanco ? ':mb' : '');
+        if (marca !== ultimo) { ultimo = marca; desenhar(j); }
+        // o aviso da Stripe chega em segundos: enquanto não chega, pergunta-se outra vez, umas poucas vezes
+        if (j.estado === 'pendente' && !j.multibanco && tentativa < 8) setTimeout(() => ver(tentativa + 1), 2500 + tentativa * 1000);
+      }).catch((st) => {
+        if (ultimo) return;
+        if (st === 404) { mostrar(ob.sua, `<p>${escHtml(ob.naoExiste)}</p>`); return; }
+        // sem rede: vinda da Stripe, só se chega aqui depois de pagar
+        if (sessao) feita();
+        mostrar(ob.titulo, `<p>${ob.simples.replace('{e}', numero(id || ''))}</p>`);
+      });
+    };
+    if (!consulta) mostrar(ob.sua, `<p>${escHtml(ob.semEncomenda)}</p>`);
+    else if (!API) mostrar(ob.titulo, `<p>${ob.simples.replace('{e}', numero(id || ''))}</p>`);
+    else ver(0);
+  }
+
+  // ——— a revenda: entra-se com o email e um código que chega por email (na pré-visualização: o código é 123456 e nada
+  // sai do browser); os preços de revenda só vêm do Worker, depois de entrar ———
   const R = $('[data-revenda]');
   if (R) {
-    const SESSAO = 'wis-revenda';
+    const SESSAO = 'wis-revenda'; // { email, token, expira } (30 dias)
     const portas = $('[data-revenda-portas]', R);
     const fEmail = $('[data-revenda-email]', R);
     const fCodigo = $('[data-revenda-codigo]', R);
     const cat = $('[data-revenda-catalogo]', R);
-    const entrar = (email) => {
+    const lerSessao = () => {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSAO) || 'null');
+        return s && s.email && (!API || (s.token && Date.parse(s.expira) > Date.now())) ? s : null;
+      } catch { return null; }
+    };
+    const gravarSessao = (s) => { try { if (s) localStorage.setItem(SESSAO, JSON.stringify(s)); else localStorage.removeItem(SESSAO); } catch { /* sem armazenamento */ } };
+    const sair = (frase) => {
+      gravarSessao(null);
+      cat.hidden = true;
+      portas.hidden = false;
+      fCodigo.hidden = true;
+      fCodigo.reset();
+      if (frase) avisar(escHtml(frase), 6);
+    };
+    const entrar = (s) => {
       portas.hidden = true;
       cat.hidden = false;
-      $('[data-revenda-ola]', R).textContent = T.ola.replace('{e}', email);
+      $('[data-revenda-ola]', R).textContent = T.ola.replace('{e}', s.email);
+      if (!API) return;
+      pedir('/revenda/precos', { token: s.token }).then(({ ok, status, j }) => {
+        if (status === 401) { carregarLoja().then(({ regras }) => sair(regras.erro('revenda-sessao', LINGUA))).catch(() => sair()); return; }
+        if (!ok) return;
+        $$('[data-revenda-preco]', R).forEach((b) => {
+          const c = j.precos && j.precos[b.dataset.revendaPreco];
+          b.textContent = Number.isInteger(c) ? eurosC(c) : '—';
+        });
+      }).catch(() => avisar(escHtml(T.semRede)));
     };
     let email = '';
-    try { email = sessionStorage.getItem(SESSAO) || ''; } catch { /* sem sessão */ }
-    if (email) entrar(email);
+    const s0 = lerSessao();
+    if (s0) entrar(s0);
     fEmail.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!fEmail.email.checkValidity()) { fEmail.email.closest('.campo').classList.add('campo--erro'); fEmail.email.focus(); avisar(T.emailErrado); return; }
       fEmail.email.closest('.campo').classList.remove('campo--erro');
       email = fEmail.email.value.trim();
-      fCodigo.hidden = false;
-      fCodigo.codigo.focus();
-      avisar(escHtml(T.codigoEnviado.replace('{e}', email)));
+      const seguir = () => {
+        fCodigo.hidden = false;
+        fCodigo.codigo.focus();
+        avisar(escHtml(T.codigoEnviado.replace('{e}', email)), 8);
+      };
+      if (!API) { seguir(); return; }
+      pedir('/revenda/codigo', { corpo: { email, lingua: LINGUA } }).then(({ ok, j }) => {
+        if (ok) seguir(); else avisar(escHtml(j.erro || T.semRede), 8);
+      }).catch(() => avisar(escHtml(T.semRede)));
     });
     fCodigo.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (fCodigo.codigo.value.trim() !== '123456') { fCodigo.codigo.closest('.campo').classList.add('campo--erro'); avisar(T.codigoErrado); return; }
-      try { sessionStorage.setItem(SESSAO, email); } catch { /* sem sessão */ }
-      entrar(email);
-      cat.querySelector('input')?.focus();
+      const codigo = fCodigo.codigo.value.trim();
+      const errado = (frase) => { fCodigo.codigo.closest('.campo').classList.add('campo--erro'); avisar(escHtml(frase || T.codigoErrado), 6); };
+      if (!/^\d{6}$/.test(codigo)) { errado(); return; }
+      if (!API) {
+        if (codigo !== '123456') { errado(); return; }
+        gravarSessao({ email });
+        entrar({ email });
+        return;
+      }
+      pedir('/revenda/entrar', { corpo: { email, codigo } }).then(({ ok, j }) => {
+        if (!ok || !j.token) { errado(j.erro); return; }
+        const s = { email: j.email || email, token: j.token, expira: j.expira };
+        gravarSessao(s);
+        fCodigo.codigo.closest('.campo').classList.remove('campo--erro');
+        entrar(s);
+        cat.querySelector('input')?.focus();
+      }).catch(() => avisar(escHtml(T.semRede)));
     });
-    $('[data-revenda-sair]', R).addEventListener('click', () => {
-      try { sessionStorage.removeItem(SESSAO); } catch { /* sem sessão */ }
-      cat.hidden = true;
-      portas.hidden = false;
-      fCodigo.hidden = true;
-      fCodigo.reset();
-    });
+    $('[data-revenda-sair]', R).addEventListener('click', () => sair());
     cat.addEventListener('submit', (e) => {
       e.preventDefault();
       const qs = $$('input[type="number"]', cat);
@@ -261,8 +497,21 @@
         avisar(escHtml(T.minimo.replace('{p}', curto.dataset.nome).replace('{n}', curto.dataset.minimo)), 5);
         return;
       }
-      const algum = qs.some((i) => Number(i.value) > 0);
-      avisar(algum ? escHtml(R.dataset.previa) : T.nadaPedido, algum ? 8 : 4);
+      const linhas = qs.filter((i) => Number(i.value) > 0).map((i) => ({ id: i.name, qtd: Math.floor(Number(i.value)) }));
+      if (!linhas.length) { avisar(T.nadaPedido, 4); return; }
+      if (!API) { avisar(escHtml(R.dataset.previa), 8); return; }
+      const s = lerSessao();
+      if (!s) { sair(); return; }
+      const b = $('button[type="submit"]', cat);
+      b.disabled = true;
+      pedir('/revenda/pedido', { token: s.token, corpo: { linhas, notas: (cat.notas?.value || '').trim(), lingua: LINGUA } }).then(({ ok, status, j }) => {
+        b.disabled = false;
+        if (status === 401) { sair(j.erro); return; }
+        if (!ok) { avisar(escHtml(j.erro || T.semRede), 8); return; }
+        qs.forEach((i) => { i.value = 0; });
+        if (cat.notas) cat.notas.value = '';
+        avisar(escHtml(T.pedidoEnviado.replace('{p}', j.pedido || '')), 10);
+      }).catch(() => { b.disabled = false; avisar(escHtml(T.semRede)); });
     });
   }
 
@@ -370,11 +619,9 @@
       if (!novos.length) throw new Error('sem zonas');
       novos.forEach((n) => { const v = $(`[data-troca="${n.dataset.troca}"]`); if (v) v.replaceWith(document.importNode(n, true)); });
       $$('[data-separadores] a').forEach((a) => (a.href === new URL(href, location.href).href ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-      // a outra língua e a barrinha das propostas passam a apontar para a página nova
+      // a outra língua passa a apontar para a página nova
       const lingua = $('[data-lingua]', doc)?.getAttribute('href');
       if (lingua) $$('[data-lingua]').forEach((a) => a.setAttribute('href', lingua));
-      const barrinha = $('[data-propostas]', doc);
-      if (barrinha && $('[data-propostas]')) $$('[data-propostas] a').forEach((a, i) => a.setAttribute('href', $$('a', barrinha)[i]?.getAttribute('href') || a.href));
       document.title = doc.title;
       if (empurrar) history.pushState({ loja: true }, '', href);
     } catch { location.href = href; }
@@ -387,16 +634,11 @@
   }));
   addEventListener('popstate', () => { if ($('[data-troca]') && $('[data-separadores]')) trocar(location.href, false); });
 
-  // ——— a barrinha das propostas sai quando chega o rodapé (não tapa os legais) ———
-  // (e o botão do WhatsApp: no rodapé há o ícone ao lado do Instagram)
-  const barrinha = $('[data-propostas]');
+  // ——— o botão do WhatsApp sai quando chega o rodapé (no rodapé há o ícone ao lado do Instagram) ———
   const whatsapp = $('[data-whatsapp]');
   const base = $('.rodape__base');
-  if ((barrinha || whatsapp) && base && 'IntersectionObserver' in window) {
-    new IntersectionObserver((es) => {
-      if (barrinha) barrinha.classList.toggle('propostas--fora', es[0].isIntersecting);
-      if (whatsapp) whatsapp.classList.toggle('whatsapp--fora', es[0].isIntersecting);
-    }).observe(base);
+  if (whatsapp && base && 'IntersectionObserver' in window) {
+    new IntersectionObserver((es) => whatsapp.classList.toggle('whatsapp--fora', es[0].isIntersecting)).observe(base);
   }
 
   // ——— os vídeos da capa: só depois do «load», só os que se veem, e nunca com «reduzir movimento» ———

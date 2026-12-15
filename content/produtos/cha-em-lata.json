@@ -1,0 +1,60 @@
+{
+  "nome": {
+    "pt": "Chá em lata",
+    "en": "Tea in a tin"
+  },
+  "categoria": "sabores",
+  "frase": {
+    "pt": "Com sabor a pastel de nata ou a amêndoa do Algarve, em lata de 30 g ou de 100 g.",
+    "en": "Custard tart or Algarve almond flavour, in a 30 g or 100 g tin."
+  },
+  "peso": null,
+  "fotos": [
+    "cha-lata"
+  ],
+  "tamanhos": [
+    {
+      "id": "30g",
+      "nome": {
+        "pt": "30 g",
+        "en": "30 g"
+      },
+      "preco": 6.5
+    },
+    {
+      "id": "100g",
+      "nome": {
+        "pt": "100 g",
+        "en": "100 g"
+      },
+      "preco": 14.9
+    }
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Sabor",
+      "en": "Flavour"
+    },
+    "valores": [
+      {
+        "id": "pastel-de-nata",
+        "nome": {
+          "pt": "Pastel de nata",
+          "en": "Custard tart"
+        }
+      },
+      {
+        "id": "amendoa",
+        "nome": {
+          "pt": "Amêndoa do Algarve",
+          "en": "Algarve almond"
+        }
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": true,
+  "ordem": 220,
+  "publicado": true
+}

@@ -1,0 +1,46 @@
+{
+  "nome": {
+    "pt": "Rapa-alho",
+    "en": "Garlic grater plate"
+  },
+  "categoria": "ceramica",
+  "frase": {
+    "pt": "Prato de cerâmica para ralar alho, com sardinhas na borda. 12 cm de diâmetro e 3 cm de altura.",
+    "en": "Ceramic plate for grating garlic, with sardines around the rim. 12 cm across and 3 cm high."
+  },
+  "preco": 15,
+  "peso": null,
+  "fotos": [
+    "rapa-alho-vermelho",
+    "rapa-alho-azul-esverdeado"
+  ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "vermelho",
+        "nome": {
+          "pt": "Vermelho",
+          "en": "Red"
+        },
+        "foto": "rapa-alho-vermelho"
+      },
+      {
+        "id": "azul-esverdeado",
+        "nome": {
+          "pt": "Azul-esverdeado",
+          "en": "Teal"
+        },
+        "foto": "rapa-alho-azul-esverdeado"
+      }
+    ]
+  },
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 50,
+  "publicado": true
+}

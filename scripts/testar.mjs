@@ -1,7 +1,7 @@
 // Confere o site construído:  node scripts/testar.mjs [_site] [base]
-// - cada ligação e cada ficheiro interno (href, src, srcset, poster, data-catalogo) existe em _site;
-// - cada página é noindex (é uma pré-visualização), tem <title>, um só <h1> e o lang certo;
-// - o catálogo de cada proposta e língua lê-se e aponta para fichas e fotografias que existem;
+// - cada ligação e cada ficheiro interno (href, src, srcset, poster, data-*) existe em _site;
+// - cada página tem <title>, um só <h1> e o lang certo; noindex em todas enquanto o robots.txt fechar o site;
+// - o catálogo do cesto (cada língua) e o do Worker das encomendas leem-se e apontam para o que existe;
 // - nenhuma página traz texto por traduzir na versão inglesa (palavras portuguesas frequentes nos textos visíveis).
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -10,6 +10,8 @@ const SAIDA = process.argv[2] || '_site';
 const BASE = process.argv[3] || '';
 const falhas = [];
 const falha = (m) => falhas.push(m);
+// a pré-visualização (o robots.txt fecha o site): todas as páginas com noindex
+const PREVIA = existsSync(join(SAIDA, 'robots.txt')) && /Disallow: \/\s*$/m.test(readFileSync(join(SAIDA, 'robots.txt'), 'utf8'));
 
 const todos = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? todos(join(d, f)) : [join(d, f)]));
 const ficheiros = todos(SAIDA);
@@ -30,14 +32,15 @@ const vistos = new Set();
 for (const p of paginas) {
   const html = readFileSync(p, 'utf8');
   const rel = relative(SAIDA, p);
-  if (!/<meta name="robots" content="noindex/.test(html)) falha(`${rel}: falta o noindex`);
+  if (PREVIA && !/<meta name="robots" content="noindex/.test(html)) falha(`${rel}: falta o noindex`);
   if (!/<title>[^<]+<\/title>/.test(html)) falha(`${rel}: falta o <title>`);
   const h1 = (html.match(/<h1[\s>]/g) || []).length;
   if (h1 !== 1) falha(`${rel}: ${h1} <h1> (devia ser 1)`);
   const ingles = /(^|\/)en\//.test(rel);
   if (!html.includes(`<html lang="${ingles ? 'en-GB' : 'pt-PT'}"`)) falha(`${rel}: lang errado`);
   const enderecos = [];
-  for (const m of html.matchAll(/\s(?:href|src|poster|data-catalogo|data-cesto-url)="([^"]*)"/g)) enderecos.push(m[1]);
+  for (const m of html.matchAll(/\s(?:href|src|poster|data-catalogo|data-cesto-url|data-encomenda-url|data-obrigado-url|data-regras|data-dados)="([^"]*)"/g)) enderecos.push(m[1]);
+  for (const m of html.matchAll(/\simagesrcset="([^"]*)"/g)) enderecos.push(...m[1].split(',').map((s) => s.trim().split(/\s+/)[0]));
   for (const m of html.matchAll(/\ssrcset="([^"]*)"/g)) enderecos.push(...m[1].split(',').map((s) => s.trim().split(/\s+/)[0]));
   for (const e of enderecos) {
     const f = ficheiroDe(e.replace(/&amp;/g, '&'));
@@ -54,7 +57,7 @@ for (const p of paginas) {
   }
 }
 
-for (const pasta of ['', 'propostas/b']) {
+for (const pasta of ['']) {
   for (const lingua of ['', 'en']) {
     const f = join(SAIDA, pasta, lingua, 'catalogo.json');
     if (!existsSync(f)) { falha(`falta ${relative(SAIDA, f)}`); continue; }
@@ -67,11 +70,32 @@ for (const pasta of ['', 'propostas/b']) {
     }
   }
 }
-for (const f of ['index.html', '404.html', 'en/404.html', 'robots.txt', '.nojekyll', 'propostas/b/index.html', 'propostas/b/en/index.html']) {
+// o catálogo do Worker das encomendas (docs/ENCOMENDAS.md, §1)
+const fw = join(SAIDA, 'assets/dados/catalogo.json');
+if (!existsSync(fw)) falha('falta assets/dados/catalogo.json');
+else {
+  const w = JSON.parse(readFileSync(fw, 'utf8'));
+  if (w.contrato !== 1) falha('assets/dados/catalogo.json: o contrato devia ser 1');
+  if (!Object.keys(w.produtos || {}).length) falha('assets/dados/catalogo.json: sem peças');
+  for (const [id, p] of Object.entries(w.produtos || {})) {
+    if (!Number.isInteger(p.preco_cents) || p.preco_cents <= 0) falha(`catálogo do Worker: ${id} sem preço`);
+    if (!p.nome?.pt || !p.nome?.en) falha(`catálogo do Worker: ${id} sem nome nas duas línguas`);
+    if (p.peso !== null && !(Number.isInteger(p.peso) && p.peso > 0)) falha(`catálogo do Worker: ${id} com um peso estragado`);
+    for (const e of [p.foto, p.url?.pt, p.url?.en]) {
+      const g = ficheiroDe(e);
+      if (!g || !existsSync(g)) falha(`catálogo do Worker: ${id} aponta para ${e}, que não existe`);
+    }
+  }
+  if (Object.keys(w.entrega?.paises || {}).length !== 26) falha('catálogo do Worker: os países da UE deviam ser 26');
+  if (JSON.stringify(w.revenda || {}).match(/"preco(_cents)?"/)) falha('catálogo do Worker: os preços de revenda NUNCA vão para o site');
+}
+const capa = join(SAIDA, 'assets/painel/capa.json');
+if (!existsSync(capa)) falha('falta assets/painel/capa.json');
+else for (const e of Object.values(JSON.parse(readFileSync(capa, 'utf8')).mp4 || {})) if (!existsSync(ficheiroDe(e))) falha(`a capa aponta para ${e}, que não existe`);
+for (const f of ['index.html', '404.html', 'en/404.html', 'robots.txt', 'assets/js/regras.mjs', 'encomenda/obrigado/index.html', 'en/checkout/thank-you/index.html']) {
   if (!existsSync(join(SAIDA, f))) falha(`falta ${f}`);
 }
-if (existsSync(join(SAIDA, 'propostas/c'))) falha('a proposta C saiu a 14 dez 2026: não se publica');
-if (existsSync(join(SAIDA, 'robots.txt')) && !/Disallow: \/\s*$/m.test(readFileSync(join(SAIDA, 'robots.txt'), 'utf8'))) falha('o robots.txt devia fechar o site (pré-visualização)');
+if (existsSync(join(SAIDA, 'propostas'))) falha('as propostas acabaram (a Brenda escolheu a B a 15 dez 2026): o site está na raiz');
 
 if (falhas.length) {
   for (const m of falhas.slice(0, 60)) console.log('✗', m);

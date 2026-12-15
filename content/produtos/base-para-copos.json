@@ -1,0 +1,47 @@
+{
+  "nome": {
+    "pt": "Base para copos",
+    "en": "Coaster"
+  },
+  "categoria": "casa",
+  "frase": {
+    "pt": "Redonda ou quadrada, com 9,5 cm.",
+    "en": "Round or square, 9.5 cm."
+  },
+  "peso": null,
+  "fotos": [
+    "base-copos-redonda",
+    "base-copos-quadrada",
+    "base-copos-quadrada-verde",
+    "bases-copos"
+  ],
+  "rotuloTamanho": {
+    "pt": "Formato",
+    "en": "Shape"
+  },
+  "tamanhos": [
+    {
+      "id": "redonda",
+      "nome": {
+        "pt": "Redonda",
+        "en": "Round"
+      },
+      "preco": 5,
+      "foto": "base-copos-redonda"
+    },
+    {
+      "id": "quadrada",
+      "nome": {
+        "pt": "Quadrada",
+        "en": "Square"
+      },
+      "preco": 6,
+      "foto": "base-copos-quadrada"
+    }
+  ],
+  "sobConsulta": false,
+  "desde": false,
+  "novo": false,
+  "ordem": 90,
+  "publicado": true
+}
