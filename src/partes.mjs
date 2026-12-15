@@ -250,7 +250,7 @@ export const loja = (l, { classe = 'loja-cartao', sizes = '(min-width: 900px) 40
     <p class="${classe}__zona">${esc(L(l.zona))}</p>
     <p>${esc(l.morada)}<br>${esc(l.cp)}</p>
     <p>${esc(L(MARCA.horario))}${MARCA.horarioConfirmado ? '' : ` ${porConfirmar(t('horário de inverno', 'winter hours'))}`}</p>
-    ${fora(l.mapa, `${icone('mapa')}<span>${t('Como chegar', 'Directions')}</span>`, `class="${classe}__mapa"`)}
+    ${fora(l.mapa, `${icone('mapa')}<span>${t('Horário de hoje e como chegar, no Google', "Today's hours and directions, on Google")}</span>`, `class="${classe}__mapa"`)}
   </div>
 </article>`;
 export const LOJAS_TEXTO = () => ({

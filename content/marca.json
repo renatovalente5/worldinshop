@@ -9,7 +9,7 @@
     "en": "Portuguese souvenirs and crafts: ceramics, tiles, jewellery, bags and flavours of Portugal. Two shops in Albufeira, with delivery across Portugal and the European Union."
   },
   "instagram": "worldinshop",
-  "telefone": "928 371 887",
+  "telefone": "(+351) 928 371 887",
   "telefoneIntl": "+351928371887",
   "whatsapp": "+351928371887",
   "email": "brendaheyse1@gmail.com",
@@ -29,7 +29,7 @@
         "en": "Shop in Albufeira old town"
       },
       "foto": "cena-loja-1",
-      "mapa": "https://www.google.com/maps/search/?api=1&query=World+In+Shop+Rua+5+de+Outubro+71+Albufeira"
+      "mapa": "https://www.google.com/maps?cid=12546796005847130810"
     },
     {
       "id": "ii",
@@ -45,14 +45,14 @@
         "en": "Shop by Fishermen's Beach"
       },
       "foto": "cena-loja-2",
-      "mapa": "https://www.google.com/maps/search/?api=1&query=World+In+Shop+II+Rua+Cais+Herculano+6+Albufeira"
+      "mapa": "https://www.google.com/maps?cid=835427098827885997"
     }
   ],
   "horario": {
-    "pt": "Todos os dias, das 10h às 22h30",
-    "en": "Every day, 10 am to 10.30 pm"
+    "pt": "Todos os dias, das 10h às 19h no inverno e das 10h às 00h30 no verão.",
+    "en": "Every day, 10 am to 7 pm in winter and 10 am to 12.30 am in summer."
   },
-  "horarioConfirmado": false,
+  "horarioConfirmado": true,
   "tourVirtual": "https://my.matterport.com/show/?m=5es4bAhiq6b",
   "empresa": {
     "nome": null,
