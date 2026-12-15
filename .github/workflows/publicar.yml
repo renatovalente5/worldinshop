@@ -58,11 +58,20 @@ jobs:
         run: python scripts/imagens.py --verificar
       - name: Preparar as fotografias
         run: python scripts/imagens.py
+      # 15 dez 2026: a 1.ª instalação do ffmpeg ficou 14 minutos calada (com -qq e > /dev/null não se via onde) e foi
+      # cancelada. Agora o progresso fica no registo, o apt não refaz o índice dos manuais (o «man-db», que é lento nos
+      # runners), tenta outra vez as transferências que falham, e o passo pára aos 12 minutos em vez de ficar à espera.
       - name: Preparar o vídeo da capa
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           if [ "$(python scripts/videos.py --falta)" = "sim" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+            echo "::group::Instalar o ffmpeg"
+            sudo rm -f /var/lib/man-db/auto-update
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -o Acquire::Retries=3
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              -o Acquire::Retries=3 -o DPkg::Lock::Timeout=120 ffmpeg
+            echo "::endgroup::"
           fi
           python scripts/videos.py
       - name: Construir o site
