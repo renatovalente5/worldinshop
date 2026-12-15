@@ -7,10 +7,9 @@
 #   wrangler deploy --config ./wrangler.toml --env ensaio    (o de ensaio)
 # (o --env="" diz ao wrangler que é mesmo o de cima, o a sério; sem ele, avisa que há ambientes e nenhum escolhido)
 #
-# ANTES DO PRIMEIRO DEPLOY há que criar as ligações e pôr aqui os ids (estão a "POR-CRIAR", e o wrangler recusa-os):
-#   wrangler kv namespace create ORDERS --config ./wrangler.toml --env=""      → o id do [[kv_namespaces]]
-#   wrangler kv namespace create ORDERS --config ./wrangler.toml --env ensaio  → o id do [[env.ensaio.kv_namespaces]]
-#   os quatro namespace_id dos [[ratelimits]]: números inteiros únicos na conta da Cloudflare (ver os que já se usam).
+# As ligações já estão criadas (15 dez 2026): os dois KV (worldinshop-encomendas-ORDERS e
+# worldinshop-encomendas-ensaio-ORDERS; já havia um «ORDERS» de outra loja na conta) e os travões 9101–9104 (números
+# únicos na conta: ver os que já se usam nos wrangler.toml de ~/Websites antes de escolher outros).
 #
 # O index.js importa as regras do site (../../src/lib/regras.mjs): o wrangler junta-as no pacote. Publica-se da cópia do
 # repositório que tem as regras que o site publicado usa.
@@ -24,7 +23,7 @@ enabled = true
 # As encomendas e a revenda (encomenda.js e revenda.js dizem as chaves: order:, session:, pi:, evt:, revenda:…).
 [[kv_namespaces]]
 binding = "ORDERS"
-id = "POR-CRIAR"
+id = "69e887999e284eb1aabb7287160543bf"  # worldinshop-encomendas-ORDERS
 
 # Os objetos duráveis (objecto.js), na jurisdição da UE (o código pede-a: ns.jurisdiction('eu')):
 #   ENCOMENDA  um por encomenda: a verdade dela, com escritas que conferem a versão (o KV fica com a cópia);
@@ -43,15 +42,15 @@ tag = "v1"
 new_sqlite_classes = ["Encomenda", "Contador"]
 
 # Os travões em todas as localizações da Cloudflare: 5 pedidos por minuto por IP no /checkout e na /revenda/…. O
-# namespace_id é um número inteiro único na conta: POR-CRIAR (um para cada travão, e outros dois no ensaio).
+# namespace_id é um número inteiro único na conta (9101 e 9102 aqui, 9103 e 9104 no ensaio).
 [[ratelimits]]
 name = "TRAVAO_CHECKOUT"
-namespace_id = "POR-CRIAR"
+namespace_id = "9101"
 simple = { limit = 5, period = 60 }
 
 [[ratelimits]]
 name = "TRAVAO_REVENDA"
-namespace_id = "POR-CRIAR"
+namespace_id = "9102"
 simple = { limit = 5, period = 60 }
 
 # Os emails pela Cloudflare (Email Sending): só este remetente.
@@ -61,11 +60,13 @@ allowed_sender_addresses = ["encomendas@worldinshop.pt"]
 
 [vars]
 # O site. O catálogo vem de SITE_URL/assets/dados/catalogo.json (CATALOGO_URL só se vier de outro sítio).
-SITE_URL = "https://worldinshop.pt"
+# ATÉ O DOMÍNIO MUDAR, o site está na pré-visualização: no dia em que worldinshop.pt passar para o Worker do site,
+# SITE_URL e LOGO_URL passam para https://worldinshop.pt (e volta-se a publicar este Worker).
+SITE_URL = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev"
 # As origens que podem chamar /checkout, /encomenda, /encomenda/desistir e /revenda/… (separadas por vírgulas).
-ALLOWED_ORIGINS = "https://worldinshop.pt"
+ALLOWED_ORIGINS = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev,https://worldinshop.pt"
 # O logótipo no topo dos emails: um PNG (o Outlook não mostra WebP nem SVG), com 360 px de largura.
-LOGO_URL = "https://worldinshop.pt/assets/marca/logo-email.png"
+LOGO_URL = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev/assets/marca/logo-email.png"
 # O remetente (o binding EMAIL só deixa este endereço); o nome que aparece é «World In Shop».
 FROM_EMAIL = "encomendas@worldinshop.pt"
 # A versão da API da Stripe, fixada (a do webhook). Não subir sem ler o changelog: o ui_mode «hosted_page» é dela.
@@ -97,7 +98,7 @@ name = "worldinshop-encomendas-ensaio"
 
 [[env.ensaio.kv_namespaces]]
 binding = "ORDERS"
-id = "POR-CRIAR"
+id = "d484d8d211c34e0a8b1b9dff3fee086c"  # worldinshop-encomendas-ensaio-ORDERS
 
 [[env.ensaio.durable_objects.bindings]]
 name = "ENCOMENDA"
@@ -113,12 +114,12 @@ new_sqlite_classes = ["Encomenda", "Contador"]
 
 [[env.ensaio.ratelimits]]
 name = "TRAVAO_CHECKOUT"
-namespace_id = "POR-CRIAR"
+namespace_id = "9103"
 simple = { limit = 5, period = 60 }
 
 [[env.ensaio.ratelimits]]
 name = "TRAVAO_REVENDA"
-namespace_id = "POR-CRIAR"
+namespace_id = "9104"
 simple = { limit = 5, period = 60 }
 
 [[env.ensaio.send_email]]
@@ -128,7 +129,7 @@ allowed_sender_addresses = ["encomendas@worldinshop.pt"]
 [env.ensaio.vars]
 SITE_URL = "http://127.0.0.1:8987"
 ALLOWED_ORIGINS = "http://127.0.0.1:8987"
-LOGO_URL = "https://worldinshop.pt/assets/marca/logo-email.png"
+LOGO_URL = "https://worldinshop-site.renato-lima-valente-dcb.workers.dev/assets/marca/logo-email.png"
 # O ensaio NUNCA escreve à loja verdadeira. Com ENSAIO = "1", os emails «à loja» só vão para o STORE_EMAIL do ensaio,
 # que é um SEGREDO (a caixa de testes, posta com `secret put STORE_EMAIL --env ensaio`): sem ele, o ensaio não manda
 # email nenhum à loja (nunca cai no empresa.email do catálogo). O CATALOGO_URL do ensaio também é um segredo. Não apagar.

@@ -131,7 +131,9 @@ export const PAGAMENTOS = [
   { id: 'cartao', nome: { pt: 'Cartão', en: 'Card' }, carteiras: true },
   { id: 'mbway', nome: { pt: 'MB WAY', en: 'MB WAY' } },
   { id: 'multibanco', nome: { pt: 'Multibanco', en: 'Multibanco' } },
-  { id: 'paypal', nome: { pt: 'PayPal', en: 'PayPal' } },
+  // O PayPal volta quando a conta PayPal da loja estiver ligada à Stripe a sério (Settings › Payment methods ›
+  // PayPal › «Connect PayPal with Stripe», com a conta dela). Até lá, a Stripe recusa-o: o Worker daria 502.
+  // { id: 'paypal', nome: { pt: 'PayPal', en: 'PayPal' } },
 ];
 /** Todas as formas de pagamento: as do formulário e as carteiras (na Stripe, o Apple Pay e o Google Pay vêm com o cartão). */
 export const todosPagamentos = () => [...L(MARCA.pagamentos), ...(MARCA.carteiras || [])];

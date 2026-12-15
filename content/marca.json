@@ -63,14 +63,12 @@
     "pt": [
       "MB WAY",
       "Multibanco",
-      "cartão",
-      "PayPal"
+      "cartão"
     ],
     "en": [
       "MB WAY",
       "Multibanco",
-      "card",
-      "PayPal"
+      "card"
     ]
   },
   "carteiras": [
