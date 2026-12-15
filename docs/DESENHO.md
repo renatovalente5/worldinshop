@@ -71,8 +71,9 @@ vermelhão `#C9492F`, verde-salva `#8FC799`, areia `#E3B877`, laranja `#D98349`.
   desligados) e o PayPal (pedido a 14 dez; juntá-lo então a `pagamentos` ou `carteiras` em content/marca.json).
 - Entrega: CTT em Portugal, continental e ilhas (pelo peso, grátis a partir de 50 €), União Europeia (pelo peso),
   levantar numa das lojas (grátis). A tabela é a da Limas'Crafts (`content/portes.json`).
-- Alojamento: a pré-visualização no GitHub Pages (noindex). **Quando for para o ar com pagamentos, vai para um Worker da
-  Cloudflare** (regra do CLAUDE.md: lojas nunca no GitHub Pages).
+- Alojamento: a pré-visualização (noindex) num Worker da Cloudflare só de ficheiros (`worldinshop-site`, desde 14 dez 2026;
+  o endereço está na variável `SITE_URL` do repositório). Nunca no GitHub Pages: uma loja não pode ficar lá. Ao ir para o ar
+  com pagamentos, ganha domínio.
 
 ## O catálogo dela (WhatsApp, 14 dez 2026, à tarde)
 

@@ -3,7 +3,7 @@
 # cada uma em português (raiz) e em inglês (/en/). Os ficheiros partilhados (assets/) ficam só na A. (A C «Mercado»
 # saiu a 14 dez 2026: o Renato quer só a A e a B para a Brenda escolher; está na história do git.)
 #   sh scripts/construir.sh                                                  local (http://127.0.0.1:8987)
-#   sh scripts/construir.sh /worldinshop https://renatovalente5.github.io    como no GitHub Pages (o workflow)
+#   sh scripts/construir.sh "" https://<endereço>                              como no CI (o endereço vem da variável SITE_URL)
 # Depois: node scripts/testar.mjs _site [base]
 set -eu
 cd "$(dirname "$0")/.."

@@ -62,7 +62,7 @@ ${identificacao()}
   <li><strong>Este site</strong> não usa cookies nem estatísticas. O cesto fica guardado só no seu browser (armazenamento local), para não se perder de página para página.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'github-pages', email: 'outro', pagamentos: ['stripe'], instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', email: 'outro', pagamentos: ['stripe'], instagram: true }, { formato: 'lista' })}
 <p>Nas entregas por CTT, o nome, a morada e o telemóvel seguem para os CTT — Correios de Portugal.</p>
 <h2>Os seus direitos</h2>
 ${MARCA.email ? direitosHtml({ email: MARCA.email }) : `<p>Pode exercer os seus direitos (acesso, retificação, apagamento, limitação, portabilidade e oposição) por email para ${emailHtml()}. Se achar que o tratamento não cumpre a lei, pode apresentar queixa à <a href="${CNPD_URL}" target="_blank" rel="noopener">Comissão Nacional de Proteção de Dados</a>.</p>`}`;
