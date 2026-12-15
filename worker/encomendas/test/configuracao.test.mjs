@@ -1,0 +1,105 @@
+// A configuração (docs/ENCOMENDAS.md, §9): o wrangler.toml tem as ligações que o código usa, nos dois ambientes; o
+// ensaio nunca aponta ao site a sério; cada env.X do código está explicado; nada de segredos nem de endereços a sério.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import * as worker from '../index.js';
+import { EVENTOS, VERSAO_DA_API } from '../stripe.js';
+
+const PASTA = new URL('../', import.meta.url);
+const TOML = readFileSync(new URL('wrangler.toml', PASTA), 'utf8');
+
+/* Um leitor de TOML que chega para este ficheiro: as tabelas ([x] e [[x]]) e os valores de uma linha (texto, listas
+   de texto, números e tabelas na linha), sem os comentários. */
+function lerToml(texto) {
+  const blocos = [{ cab: '', valores: {} }];
+  for (const crua of texto.split('\n')) {
+    const linha = crua.trim();
+    if (!linha || linha.startsWith('#')) continue;
+    const cab = /^\[\[?([^\]]+)\]\]?$/.exec(linha);
+    if (cab) { blocos.push({ cab: cab[1].trim(), valores: {} }); continue; }
+    const par = /^([A-Za-z_]+)\s*=\s*(.+)$/.exec(linha);
+    assert.ok(par, `linha que não percebo: ${linha}`);
+    const v = par[2].trim();
+    blocos.at(-1).valores[par[1]] = v.startsWith('"') || v.startsWith('[') ? JSON.parse(v) : v;
+  }
+  return blocos;
+}
+const BLOCOS = lerToml(TOML);
+const de = (cab) => BLOCOS.filter((b) => b.cab === cab).map((b) => b.valores);
+const AMBIENTES = [['o a sério', ''], ['o ensaio', 'env.ensaio.']];
+
+test('os nomes: worldinshop-encomendas e worldinshop-encomendas-ensaio, com o index.js', () => {
+  assert.equal(de('')[0].name, 'worldinshop-encomendas');
+  assert.equal(de('')[0].main, 'index.js');
+  assert.equal(de('env.ensaio')[0].name, 'worldinshop-encomendas-ensaio');
+});
+
+test('as ligações que o código usa existem nos dois ambientes (não passam de cima para o ensaio)', () => {
+  for (const [qual, p] of AMBIENTES) {
+    assert.deepEqual(de(`${p}kv_namespaces`).map((x) => x.binding), ['ORDERS'], qual);
+    assert.deepEqual(de(`${p}durable_objects.bindings`).map((x) => [x.name, x.class_name]), [['ENCOMENDA', 'Encomenda'], ['CONTADOR', 'Contador']], qual);
+    assert.deepEqual(de(`${p}migrations`).flatMap((x) => x.new_sqlite_classes), ['Encomenda', 'Contador'], qual);
+    assert.deepEqual(de(`${p}ratelimits`).map((x) => x.name), ['TRAVAO_CHECKOUT', 'TRAVAO_REVENDA'], qual);
+    const [email] = de(`${p}send_email`);
+    assert.equal(email.name, 'EMAIL', qual);
+    assert.deepEqual(email.allowed_sender_addresses, [de(`${p}vars`)[0].FROM_EMAIL], qual);
+  }
+  assert.equal(typeof worker.Encomenda, 'function');
+  assert.equal(typeof worker.Contador, 'function');
+});
+
+test('as vars do §9; o ensaio com ENSAIO = "1", o site de ensaio e sem os segredos', () => {
+  const [v] = de('vars');
+  assert.equal(v.SITE_URL, 'https://worldinshop.pt');
+  assert.deepEqual(v.ALLOWED_ORIGINS.split(',').map((x) => x.trim()), ['https://worldinshop.pt']);
+  assert.equal(v.LOGO_URL, 'https://worldinshop.pt/assets/marca/logo-email.png');
+  assert.equal(v.FROM_EMAIL, 'encomendas@worldinshop.pt');
+  assert.equal(v.STRIPE_API_VERSION, VERSAO_DA_API);
+  assert.equal(v.ENSAIO, undefined);
+  const [e] = de('env.ensaio.vars');
+  assert.equal(e.ENSAIO, '1');
+  assert.doesNotMatch(e.SITE_URL, /worldinshop\.pt/);
+  assert.doesNotMatch(e.ALLOWED_ORIGINS, /worldinshop\.pt/);
+  assert.equal(e.STRIPE_API_VERSION, VERSAO_DA_API);
+  for (const segredo of ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'PAINEL_SEGREDO', 'STORE_EMAIL', 'REVENDA_SEGREDO', 'CATALOGO_URL', 'ENCOMENDAS_LOCAL']) {
+    assert.equal(v[segredo], undefined, segredo);
+    assert.equal(e[segredo], undefined, segredo);
+  }
+});
+
+test('cada env.X do código é uma var, uma ligação ou um segredo explicado no wrangler.toml', () => {
+  const codigo = readdirSync(PASTA).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL(f, PASTA), 'utf8')).join('\n');
+  const nomes = new Set([...codigo.matchAll(/env\.([A-Z][A-Z_]+)/g)].map((m) => m[1]));
+  nomes.delete('ENCOMENDAS_LOCAL');   // só no `wrangler dev` (objecto.js): nunca no wrangler.toml
+  assert.ok(nomes.size >= 15);
+  for (const nome of nomes) assert.match(TOML, new RegExp(`\\b${nome}\\b`), nome);
+  const segredos = TOML.slice(TOML.indexOf('# SEGREDOS'), TOML.indexOf('[env.ensaio]'));
+  for (const nome of ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'PAINEL_SEGREDO', 'STORE_EMAIL', 'REVENDA_SEGREDO']) {
+    assert.match(segredos, new RegExp(`#\\s+${nome}\\s`), nome);
+  }
+  assert.doesNotMatch(TOML, /ENCOMENDAS_LOCAL/);
+});
+
+test('os eventos que o webhook trata são os do §9', () => {
+  assert.deepEqual([...EVENTOS], [
+    'checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed',
+    'checkout.session.expired', 'payment_intent.requires_action', 'charge.refunded',
+  ]);
+});
+
+test('o repositório é público: nada de chaves, e só endereços de exemplo ou da loja', () => {
+  const ficheiros = [
+    ...readdirSync(PASTA).filter((f) => /\.(js|toml|md|json)$/.test(f)).map((f) => new URL(f, PASTA)),
+    ...readdirSync(new URL('test/', PASTA)).map((f) => new URL(`test/${f}`, PASTA)),
+    new URL('../../src/lib/regras.mjs', PASTA),
+  ];
+  for (const f of ficheiros) {
+    const t = readFileSync(f, 'utf8');
+    assert.doesNotMatch(t, /\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{8,}/, f.pathname);
+    assert.doesNotMatch(t, /\bwhsec_[A-Za-z0-9]{8,}/, f.pathname);
+    for (const [endereco] of t.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
+      assert.match(endereco, /@(exemplo\.pt|example\.com|worldinshop\.pt|worldinshop\.example)$/i, `${f.pathname}: ${endereco}`);
+    }
+  }
+});
