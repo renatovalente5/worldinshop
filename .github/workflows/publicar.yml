@@ -1,6 +1,8 @@
 # O SITE DA WORLD IN SHOP (o desenho B «Vitrine», que a Brenda escolheu a 15 dez 2026), num Worker da Cloudflare só de
 # ficheiros (worldinshop-site): nenhum site fica no GitHub Pages. O endereço está na variável SITE_URL do repositório
 # (até ao lançamento, o workers.dev; depois, https://worldinshop.pt), a cada envio para a main e à mão («Run workflow»).
+# O DOMÍNIO: com a variável CLOUDFLARE_ZONE_ID (a zona worldinshop.pt), o Worker leva a rota worldinshop.pt/* (o www
+# passa ao domínio por uma regra da zona). O endereço workers.dev continua a responder.
 #
 # Enquanto a variável ABERTO não for «sim»: noindex, o robots.txt fechado e sem mapa do site.
 # Os PAGAMENTOS: o build leva o --api do Worker das encomendas (docs/ENCOMENDAS.md), e o «Conferir o que sai» pára a
@@ -125,6 +127,8 @@ jobs:
         with:
           name: site
       - name: Preparar o site
+        env:
+          ZONA_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
         run: |
           set -euo pipefail
           test "$(ls -A)" = "site.tgz" || { echo "o artefacto traz mais do que o site.tgz: $(ls -A | tr '\n' ' ')"; exit 1; }
@@ -173,12 +177,18 @@ jobs:
             },
           };
           JS
+          ROTA=''
+          if [ -n "${ZONA_ID:-}" ]; then
+            [[ "$ZONA_ID" =~ ^[0-9a-f]{32}$ ]] || { echo "::error title=Publicação::CLOUDFLARE_ZONE_ID não parece um id de zona."; exit 1; }
+            ROTA="\"routes\": [ { \"pattern\": \"worldinshop.pt/*\", \"zone_id\": \"$ZONA_ID\" } ],"
+          fi
           cat > wrangler.json <<JSON
           {
             "name": "worldinshop-site",
             "compatibility_date": "2026-12-01",
             "main": "intervalos.js",
             "assets": { "directory": "./_site", "binding": "ASSETS", "run_worker_first": ["/assets/video/*"], "html_handling": "none", "not_found_handling": "404-page" },
+            $ROTA
             "workers_dev": true,
             "preview_urls": false
           }
