@@ -1,0 +1,122 @@
+{
+  "contrato": 1,
+  "versao": "teste01",
+  "loja": {
+    "nome": "World In Shop",
+    "prazo": { "pt": "2 a 4 dias úteis", "en": "2 to 4 working days" },
+    "pagamentos": ["cartao", "mbway", "multibanco", "paypal"],
+    "empresa": { "nome": null, "nif": null, "email": "loja@exemplo.pt" },
+    "telefone": "+351 910 000 000",
+    "lojas": [
+      { "id": "i", "nome": "World In Shop I", "morada": "Rua 5 de Outubro, 71, 8200-109 Albufeira",
+        "zona": { "pt": "Baixa de Albufeira", "en": "Albufeira old town" } },
+      { "id": "ii", "nome": "World In Shop II", "morada": "Rua Cais Herculano, 6, Albufeira",
+        "zona": { "pt": "Praia dos Pescadores", "en": "Fishermen's Beach" } }
+    ]
+  },
+  "produtos": {
+    "sardinha-de-ceramica": {
+      "nome": { "pt": "Sardinha pequena de cerâmica", "en": "Small ceramic sardine" },
+      "preco_cents": 500, "peso": 120, "categoria": "ceramica",
+      "foto": "/assets/img/sardinha-ceramica-1-360.webp",
+      "url": { "pt": "/produto/sardinha-de-ceramica/", "en": "/en/product/sardinha-de-ceramica/" }
+    },
+    "mala-pequena": {
+      "nome": { "pt": "Mala pequena", "en": "Small bag" },
+      "preco_cents": 4500, "peso": 350, "categoria": "acessorios",
+      "foto": "/assets/img/mala-pequena-1-360.webp",
+      "url": { "pt": "/produto/mala-pequena/", "en": "/en/product/mala-pequena/" }
+    },
+    "mel-do-algarve~100g": {
+      "nome": { "pt": "Mel do Algarve (100 g)", "en": "Algarve honey (100 g)" },
+      "preco_cents": 500, "peso": 160, "categoria": "sabores",
+      "foto": "/assets/img/mel-algarve-360.webp",
+      "url": { "pt": "/produto/mel-do-algarve/", "en": "/en/product/mel-do-algarve/" }
+    },
+    "mel-do-algarve~250g": {
+      "nome": { "pt": "Mel do Algarve (250 g)", "en": "Algarve honey (250 g)" },
+      "preco_cents": 600, "peso": 330, "categoria": "sabores",
+      "foto": "/assets/img/mel-algarve-360.webp",
+      "url": { "pt": "/produto/mel-do-algarve/", "en": "/en/product/mel-do-algarve/" }
+    },
+    "lata-de-ceramica+vermelho": {
+      "nome": { "pt": "Lata de cerâmica (Vermelho)", "en": "Ceramic sardine tin (Red)" },
+      "preco_cents": 1490, "peso": 180, "categoria": "ceramica",
+      "foto": "/assets/img/lata-ceramica-vermelha-360.webp",
+      "url": { "pt": "/produto/lata-de-ceramica/", "en": "/en/product/lata-de-ceramica/" }
+    },
+    "lata-de-ceramica+amarelo": {
+      "nome": { "pt": "Lata de cerâmica (Amarelo)", "en": "Ceramic sardine tin (Yellow)" },
+      "preco_cents": 1490, "peso": 180, "categoria": "ceramica",
+      "foto": "/assets/img/lata-ceramica-amarela-360.webp",
+      "url": { "pt": "/produto/lata-de-ceramica/", "en": "/en/product/lata-de-ceramica/" }
+    },
+    "cha-em-lata~30g+pastel-de-nata": {
+      "nome": { "pt": "Chá em lata (30 g, Pastel de nata)", "en": "Tea in a tin (30 g, Custard tart)" },
+      "preco_cents": 650, "peso": 90, "categoria": "sabores",
+      "foto": "/assets/img/cha-lata-360.webp",
+      "url": { "pt": "/produto/cha-em-lata/", "en": "/en/product/cha-em-lata/" }
+    },
+    "cha-em-lata~100g+amendoa": {
+      "nome": { "pt": "Chá em lata (100 g, Amêndoa do Algarve)", "en": "Tea in a tin (100 g, Algarve almond)" },
+      "preco_cents": 1490, "peso": 170, "categoria": "sabores",
+      "foto": "/assets/img/cha-lata-360.webp",
+      "url": { "pt": "/produto/cha-em-lata/", "en": "/en/product/cha-em-lata/" }
+    },
+    "sabonete+ameixa": {
+      "nome": { "pt": "Sabonete (Ameixa)", "en": "Soap (Plum)" },
+      "preco_cents": 550, "categoria": "casa",
+      "foto": "/assets/img/sabonetes-360.webp",
+      "url": { "pt": "/produto/sabonete/", "en": "/en/product/sabonete/" }
+    }
+  },
+  "entrega": {
+    "gratis_cents": 5000,
+    "gratis_zonas": ["pt", "ilhas"],
+    "embalagem": 0,
+    "zonas": [
+      { "id": "pt", "nome": { "pt": "Portugal continental", "en": "Mainland Portugal" },
+        "escaloes": [{ "ate": 500, "preco_cents": 500 }, { "ate": 2000, "preco_cents": 700 }, { "ate": 5000, "preco_cents": 900 }, { "ate": 10000, "preco_cents": 1300 }] },
+      { "id": "ilhas", "nome": { "pt": "Açores e Madeira", "en": "Azores and Madeira" },
+        "escaloes": [{ "ate": 500, "preco_cents": 500 }, { "ate": 2000, "preco_cents": 700 }, { "ate": 5000, "preco_cents": 1200 }, { "ate": 10000, "preco_cents": 1700 }] },
+      { "id": "ue", "nome": { "pt": "União Europeia", "en": "European Union" },
+        "escaloes": [{ "ate": 100, "preco_cents": 700 }, { "ate": 250, "preco_cents": 800 }, { "ate": 500, "preco_cents": 1100 }, { "ate": 1000, "preco_cents": 1500 }, { "ate": 2000, "preco_cents": 2300 }] }
+    ],
+    "paises": {
+      "AT": { "pt": "Áustria", "en": "Austria" },
+      "BE": { "pt": "Bélgica", "en": "Belgium" },
+      "BG": { "pt": "Bulgária", "en": "Bulgaria" },
+      "HR": { "pt": "Croácia", "en": "Croatia" },
+      "CY": { "pt": "Chipre", "en": "Cyprus" },
+      "CZ": { "pt": "Chéquia", "en": "Czechia" },
+      "DK": { "pt": "Dinamarca", "en": "Denmark" },
+      "EE": { "pt": "Estónia", "en": "Estonia" },
+      "FI": { "pt": "Finlândia", "en": "Finland" },
+      "FR": { "pt": "França", "en": "France" },
+      "DE": { "pt": "Alemanha", "en": "Germany" },
+      "GR": { "pt": "Grécia", "en": "Greece" },
+      "HU": { "pt": "Hungria", "en": "Hungary" },
+      "IE": { "pt": "Irlanda", "en": "Ireland" },
+      "IT": { "pt": "Itália", "en": "Italy" },
+      "LV": { "pt": "Letónia", "en": "Latvia" },
+      "LT": { "pt": "Lituânia", "en": "Lithuania" },
+      "LU": { "pt": "Luxemburgo", "en": "Luxembourg" },
+      "MT": { "pt": "Malta", "en": "Malta" },
+      "NL": { "pt": "Países Baixos", "en": "Netherlands" },
+      "PL": { "pt": "Polónia", "en": "Poland" },
+      "RO": { "pt": "Roménia", "en": "Romania" },
+      "SK": { "pt": "Eslováquia", "en": "Slovakia" },
+      "SI": { "pt": "Eslovénia", "en": "Slovenia" },
+      "ES": { "pt": "Espanha", "en": "Spain" },
+      "SE": { "pt": "Suécia", "en": "Sweden" }
+    }
+  },
+  "revenda": {
+    "rev-brincos-grandes": { "nome": { "pt": "Brincos grandes", "en": "Large earrings" }, "minimo": 12,
+      "sortido": { "pt": "modelos sortidos", "en": "assorted designs" }, "pvp_cents": 850 },
+    "rev-brincos-pequenos": { "nome": { "pt": "Brincos pequenos", "en": "Small earrings" }, "minimo": 24,
+      "sortido": { "pt": "modelos sortidos", "en": "assorted designs" }, "pvp_cents": 600 },
+    "rev-copos": { "nome": { "pt": "Copos com frase", "en": "Cups with a phrase" }, "minimo": 10,
+      "sortido": { "pt": "desenhos e frases sortidos", "en": "assorted designs and phrases" }, "pvp_cents": null }
+  }
+}

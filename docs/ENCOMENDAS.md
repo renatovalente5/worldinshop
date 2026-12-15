@@ -95,13 +95,16 @@ Um módulo ES sem dependências, a mesma conta no site (o build copia-o para `as
 e no Worker (o wrangler junta-o no pacote). Exporta, pelo menos:
 
 - `LIMITES`: `linhas` 1–50, `qtd` 1–99.
-- `zonaDe({ entrega, pais, codigoPostal })` → `'loja' | 'pt' | 'ilhas' | 'ue' | null`:
+- `zonaDe({ entrega, pais, codigoPostal }, catalogo)` → `'loja' | 'pt' | 'ilhas' | 'ue' | null` (o `catalogo` só
+  faz falta para a `ue`, pela lista `entrega.paises`):
   - `entrega: 'loja'` → `'loja'`;
   - `entrega: 'ctt'` → pelo código postal português (`NNNN-NNN`): 1000–8999 `pt`, 9000–9999 `ilhas`; outro → `null`;
   - `entrega: 'ue'` → `'ue'` se `pais` está em `entrega.paises`; senão `null`.
 - `codigoPostalPt(texto)` → `'2735-000'` (aceita `2735000`, `2735 000`, `2735-000`) ou `null`.
-- `contas(catalogo, { linhas, entrega, pais, codigoPostal })` → `{ linhas: [{ id, nome, qtd, unitario_cents,
-  total_cents, peso }], subtotal_cents, peso, portes: { estado, cents, … }, total_cents }`, onde `portes.estado` é:
+- `contas(catalogo, { linhas, entrega, pais, codigoPostal, lingua })` → `{ erro: null, linhas: [{ id, nome, qtd,
+  unitario_cents, total_cents, peso }], subtotal_cents, peso, portes: { estado, cents, … }, total_cents }` (o `nome` na
+  `lingua`; as linhas do mesmo `id` somam-se, até 99). Um cesto que não serve não lança: dá `erro: { chave, linha?, id? }`
+  com `chave` `'cesto-vazio'`, `'linhas'`, `'variante'` ou `'qtd'`. `portes.estado` é:
   - `'loja'` (0), `'gratis'` (0; `pt`/`ilhas` com subtotal ≥ `gratis_cents`), `'ok'` (o preço do primeiro escalão com
     `ate ≥ peso`);
   - `'sem-peso'` (alguma linha sem peso, numa entrega por correio), `'acima'` (peso acima do último escalão),
@@ -142,8 +145,8 @@ ilhas pelo código postal, peça sem peso, variante inexistente, quantidade 0 e 
 - Portes com `estado` `sem-peso`, `acima` ou `sem-zona` → 400 com a frase das regras e `campo: "entrega"`.
 
 O `total_cents` que o site mostrou serve só para comparar. Se o Worker chegar a outro, responde 409 com
-`{ erro: 'Os preços mudaram entretanto. Confirme o total e carregue outra vez em «Pagar».' }` (em inglês na `lingua`
-`en`). Recusas: 400 `{ erro, campo? }` na língua do pedido. Sem `STRIPE_SECRET_KEY`: 503 «O pagamento no site ainda
+`{ erro: 'Os preços mudaram entretanto. Confirme o total e carregue outra vez em «Encomendar e pagar».' }` (o botão
+do site; em inglês na `lingua` `en`, com “Order and pay”). Recusas: 400 `{ erro, campo? }` na língua do pedido. Sem `STRIPE_SECRET_KEY`: 503 «O pagamento no site ainda
 não está ligado.».
 
 **Resposta (200):** `{ "encomenda": "WS-20261215-7K2Q9M", "chave": "…", "url": "https://checkout.stripe.com/…", "total_cents": 3480 }`.
