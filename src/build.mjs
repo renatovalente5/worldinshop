@@ -54,6 +54,10 @@ CFG.lingua = 'pt';
 // os ficheiros do site (o CSS, o JS, as fontes, a marca) e as regras das encomendas (as mesmas do Worker)
 cpSync('assets', join(saida, 'assets'), { recursive: true });
 copyFileSync('src/lib/regras.mjs', join(saida, 'assets/js/regras.mjs'));
+// os ícones também na raiz: há apps de email que mostram ao lado de quem envia o ícone do site do domínio, e vão
+// buscá-lo a /favicon.ico e /apple-touch-icon.png sem ler as páginas (com 404 ficava o do site antigo, 16 dez 2026)
+copyFileSync('assets/marca/favicon.ico', join(saida, 'favicon.ico'));
+for (const f of ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png']) copyFileSync('assets/marca/icone-180.png', join(saida, f));
 // o catálogo que o Worker das encomendas lê (docs/ENCOMENDAS.md, §1)
 mkdirSync(join(saida, 'assets/dados'), { recursive: true });
 writeFileSync(join(saida, 'assets/dados/catalogo.json'), JSON.stringify(catalogoDoWorker()));

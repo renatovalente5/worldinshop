@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """O logótipo e os ícones da World In Shop para o site (correr à mão quando a marca mudar).
 
-Lê   _cliente/marca/logo-preto.svg (o PDF do logótipo dela, passado a SVG) e _cliente/marca/notion-icon.png (o pássaro)
+Lê   _cliente/marca/logo-preto.svg (o PDF do logótipo dela, passado a SVG) e
+     _cliente/marca/World-In-Shop-foto-de-perfil-nitida-2160.png (o pássaro: a foto de perfil nítida, 16 dez 2026;
+     antes era a foto do Instagram, 512 px e desfocada)
 Escreve assets/marca/logo.svg (a tinta do logótipo), logo-branco.svg (o mesmo desenho, só recolorido a branco),
         os ícones (favicon.ico, icone-32/180/192/512.png) e partilha.jpg (a imagem das partilhas, 1200×630).
 
@@ -38,17 +40,16 @@ for nome, cor in (('logo.svg', TINTA), ('logo-branco.svg', '#FFFFFF')):
     open(os.path.join(SAIDA, nome), 'w', encoding='utf8').write(texto)
     print(nome, round(len(texto) / 1024), 'KiB')
 
-# os ícones: o pássaro do Instagram dela (fundo preto de cantos redondos)
-icone = Image.open(os.path.join(ORIGEM, 'notion-icon.png')).convert('RGBA')
-for lado in (32, 48, 180, 192, 512):
-    im = icone.resize((lado, lado), Image.LANCZOS)
-    if lado == 180:  # o iPhone arredonda os cantos sozinho: fundo cheio
-        fundo = Image.new('RGBA', im.size, (28, 27, 23, 255))
-        fundo.alpha_composite(im)
-        im = fundo
-    if lado != 48:
-        im.save(os.path.join(SAIDA, f'icone-{lado}.png'), optimize=True)
-icone.resize((48, 48), Image.LANCZOS).save(os.path.join(SAIDA, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
+# os ícones: o pássaro da foto de perfil nítida (fundo preto). Cantos redondos como os de antes (raio de 104 em 512),
+# menos no de 180: o iPhone arredonda os cantos sozinho, quer o fundo cheio.
+cheio = Image.open(os.path.join(ORIGEM, 'World-In-Shop-foto-de-perfil-nitida-2160.png')).convert('RGBA')
+mascara = Image.new('L', cheio.size, 0)
+ImageDraw.Draw(mascara).rounded_rectangle((0, 0, cheio.width - 1, cheio.height - 1), radius=round(cheio.width * 104 / 512), fill=255)
+icone = cheio.copy()
+icone.putalpha(mascara)
+for lado in (32, 180, 192, 512):
+    (cheio if lado == 180 else icone).resize((lado, lado), Image.LANCZOS).save(os.path.join(SAIDA, f'icone-{lado}.png'), optimize=True)
+icone.resize((256, 256), Image.LANCZOS).save(os.path.join(SAIDA, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
 
 # a imagem das partilhas: o logótipo ao centro, em fundo branco
 png = Image.open(os.path.join(ORIGEM, 'logo-preto-sips.png')).convert('RGBA').crop((0, 77, 2834, 1515))
