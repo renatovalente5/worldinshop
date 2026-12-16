@@ -13,8 +13,43 @@
   "fotos": [
     "copo-frase-1",
     "copo-frase-2",
-    "copo-frase-3"
+    "copo-frase-3",
+    "copo-com-frase-17addee0",
+    "copo-com-frase-32980c36",
+    "copo-com-frase-626842c8"
   ],
+  "opcoes": {
+    "rotulo": {
+      "pt": "Cor",
+      "en": "Colour"
+    },
+    "valores": [
+      {
+        "id": "follow-your-plan-not-your-mood",
+        "nome": {
+          "pt": "Follow your Plan not your MOOD",
+          "en": "Follow your Plan not your MOOD"
+        },
+        "foto": "copo-com-frase-17addee0"
+      },
+      {
+        "id": "someone-s-therapist-knows-all-about-you",
+        "nome": {
+          "pt": "Someone's Therapist knows all about you",
+          "en": "Someone's Therapist knows all about you"
+        },
+        "foto": "copo-com-frase-32980c36"
+      },
+      {
+        "id": "life-happens-coffee-helps",
+        "nome": {
+          "pt": "Life Happens Coffee Helps",
+          "en": "Life Happens Coffee Helps"
+        },
+        "foto": "copo-com-frase-626842c8"
+      }
+    ]
+  },
   "sobConsulta": false,
   "desde": false,
   "novo": false,
