@@ -174,16 +174,31 @@
     {
       "id": "rev-expositor-brincos",
       "nome": {
-        "pt": "Expositor para brincos pequenos",
-        "en": "Display stand for small earrings"
+        "pt": "Expositor com brincos pequenos",
+        "en": "Display stand with small earrings"
       },
       "frase": {
-        "pt": "Com 25 × 36 cm e capacidade para 24 a 36 brincos. Brincos não incluídos.",
-        "en": "25 × 36 cm, holds 24 to 36 earrings. Earrings not included."
+        "pt": "Com 25 × 36 cm e 24 a 36 brincos.",
+        "en": "25 × 36 cm, with 24 to 36 earrings."
       },
       "minimo": 1,
       "fotos": [
         "expositor-brincos-pequenos"
+      ]
+    },
+    {
+      "id": "rev-expositor-brincos-grandes",
+      "nome": {
+        "pt": "Expositor com brincos grandes",
+        "en": "Display stand with large earrings"
+      },
+      "frase": {
+        "pt": "Com 41 × 12 cm e 16 brincos.",
+        "en": "41 × 12 cm, with 16 earrings."
+      },
+      "minimo": 1,
+      "fotos": [
+        "expositor-brincos-grandes"
       ]
     }
   ],
