@@ -172,16 +172,20 @@
       ]
     },
     {
-      "id": "rev-expositor-brincos",
+      "id": "rev-expositor-brincos-pequenos",
       "nome": {
-        "pt": "Expositor com brincos pequenos",
-        "en": "Display stand with small earrings"
+        "pt": "Expositor com 36 brincos pequenos",
+        "en": "Display stand with 36 small earrings"
       },
       "frase": {
-        "pt": "Com 25 × 36 cm e 24 a 36 brincos.",
-        "en": "25 × 36 cm, with 24 to 36 earrings."
+        "pt": "Com 25 × 36 cm.",
+        "en": "25 × 36 cm."
       },
       "minimo": 1,
+      "sortido": {
+        "pt": "modelos sortidos",
+        "en": "assorted designs"
+      },
       "fotos": [
         "expositor-brincos-pequenos"
       ]
@@ -189,14 +193,18 @@
     {
       "id": "rev-expositor-brincos-grandes",
       "nome": {
-        "pt": "Expositor com brincos grandes",
-        "en": "Display stand with large earrings"
+        "pt": "Expositor com 16 brincos grandes",
+        "en": "Display stand with 16 large earrings"
       },
       "frase": {
-        "pt": "Com 41 × 12 cm e 16 brincos.",
-        "en": "41 × 12 cm, with 16 earrings."
+        "pt": "Com 41 × 12 cm.",
+        "en": "41 × 12 cm."
       },
       "minimo": 1,
+      "sortido": {
+        "pt": "modelos sortidos",
+        "en": "assorted designs"
+      },
       "fotos": [
         "expositor-brincos-grandes"
       ]
