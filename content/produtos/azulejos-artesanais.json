@@ -1,0 +1,34 @@
+{
+  "nome": {
+    "pt": "Azulejos artesanais",
+    "en": "Handmade tiles"
+  },
+  "categoria": "sob-consulta",
+  "frase": {
+    "pt": "Azulejo 11x11cm feito pelo artista Mário Reis",
+    "en": "Handmade tiles made by the artist Mario Reis , 11x11cm"
+  },
+  "peso": 200,
+  "fotos": [
+    "azulejos-artesanais-88d89058"
+  ],
+  "rotuloTamanho": {
+    "pt": "Tamanho",
+    "en": "Size"
+  },
+  "tamanhos": [
+    {
+      "id": "11x11cm",
+      "nome": {
+        "pt": "11x11cm",
+        "en": "11x11cm"
+      },
+      "preco": 44
+    }
+  ],
+  "sobConsulta": true,
+  "desde": false,
+  "novo": true,
+  "ordem": 440,
+  "publicado": true
+}
