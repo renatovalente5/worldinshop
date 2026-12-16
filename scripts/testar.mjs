@@ -97,6 +97,85 @@ for (const f of ['index.html', '404.html', 'en/404.html', 'robots.txt', 'assets/
 }
 if (existsSync(join(SAIDA, 'propostas'))) falha('as propostas acabaram (a Brenda escolheu a B a 15 dez 2026): o site está na raiz');
 
+// ——— O GOOGLE (src/seo.mjs; aberto ao Google a 16 dez 2026) ———
+// Sempre: a posse no Bing e a chave do IndexNow, e os dados estruturados leem-se. Aberto: as páginas do FORA_DO_GOOGLE
+// com noindex e sem canonical, as outras sem noindex, com o canonical delas e as três alternativas; o sitemap com
+// exatamente as páginas abertas, cada uma com as alternativas e uma data ISO com hora; a loja com a política de
+// devoluções na página inicial; as duas lojas de Albufeira; e o preço de cada peça igual ao do cesto.
+const { FORA_DO_GOOGLE, VERIFICACOES, INDEXNOW } = await import('../src/seo.mjs');
+const { caminhoEm } = await import('../src/util.mjs');
+const bing = existsSync(join(SAIDA, 'BingSiteAuth.xml')) ? readFileSync(join(SAIDA, 'BingSiteAuth.xml'), 'utf8') : '';
+if (!bing.includes(`<user>${VERIFICACOES['msvalidate.01']}</user>`)) falha('BingSiteAuth.xml: falta a verificação do Bing');
+const chave = join(SAIDA, `${INDEXNOW}.txt`);
+if (!existsSync(chave) || readFileSync(chave, 'utf8').trim() !== INDEXNOW) falha(`${INDEXNOW}.txt: falta a chave do IndexNow`);
+const fora = new Set(FORA_DO_GOOGLE.flatMap((c) => [caminhoEm(c, 'pt'), caminhoEm(c, 'en')]));
+const enderecoDe = (rel) => `/${rel.replace(/(^|\/)index\.html$/, '$1')}`;
+const lds = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => {
+  try { return JSON.parse(m[1]); } catch { return { erro: true }; }
+});
+const robotsTxt = existsSync(join(SAIDA, 'robots.txt')) ? readFileSync(join(SAIDA, 'robots.txt'), 'utf8') : '';
+const SITE = /Sitemap: (\S+)\/sitemap\.xml/.exec(robotsTxt)?.[1] || '';
+if (!PREVIA && !SITE) falha('robots.txt: aberto mas sem o Sitemap');
+const abertas = new Set();
+const catPt = existsSync(join(SAIDA, 'catalogo.json')) ? JSON.parse(readFileSync(join(SAIDA, 'catalogo.json'), 'utf8')) : {};
+for (const p of paginas) {
+  const rel = relative(SAIDA, p);
+  const e = enderecoDe(rel);
+  const html = readFileSync(p, 'utf8');
+  const dados = lds(html);
+  if (dados.some((d) => d.erro)) falha(`${rel}: dados estruturados que não se leem`);
+  if (PREVIA) continue;
+  const noindex = /<meta name="robots" content="noindex/.test(html);
+  const canonical = /<link rel="canonical" href="([^"]+)">/.exec(html)?.[1];
+  if (fora.has(e)) {
+    if (!noindex) falha(`${rel}: devia ter noindex (está fora do Google)`);
+    if (canonical) falha(`${rel}: uma página com noindex não leva canonical`);
+    continue;
+  }
+  abertas.add(SITE + e);
+  if (noindex) falha(`${rel}: tem noindex, mas devia estar no Google`);
+  if (canonical !== SITE + e) falha(`${rel}: o canonical devia ser ${SITE + e}`);
+  for (const l of ['pt', 'en', 'x-default']) if (!html.includes(`<link rel="alternate" hreflang="${l}" href="`)) falha(`${rel}: falta a alternativa ${l}`);
+  const tipos = dados.flatMap((d) => [d['@type']]);
+  if (e === '/' || e === '/en/') {
+    const loja = dados.find((d) => d['@type'] === 'OnlineStore');
+    if (!tipos.includes('WebSite') || !loja) falha(`${rel}: faltam o WebSite e a loja (OnlineStore) nos dados estruturados`);
+    else if (loja.hasMerchantReturnPolicy?.merchantReturnDays !== 14) falha(`${rel}: a política de devoluções devia ter os 14 dias da livre resolução`);
+    for (const c of VERIFICACOES['google-site-verification']) if (!html.includes(`<meta name="google-site-verification" content="${c}">`)) falha(`${rel}: falta a verificação do Search Console`);
+  }
+  if (/^\/(en\/)?(lojas|visit)\/$/.test(e) && dados.filter((d) => d['@type'] === 'Store' && d.address?.streetAddress).length !== 2) falha(`${rel}: faltam as duas lojas (Store) nos dados estruturados`);
+  const peca = /^\/(?:en\/)?(?:produto|product)\/([^/]+)\/$/.exec(e)?.[1];
+  if (peca) {
+    if (!tipos.includes('BreadcrumbList')) falha(`${rel}: faltam as migalhas nos dados estruturados`);
+    const prod = dados.find((d) => d['@type'] === 'Product');
+    // os preços da peça no cesto: o dela, ou os das escolhas (id~tamanho+opção) quando tem tamanhos ou opções
+    const precos = Object.entries(catPt).filter(([k, x]) => (k === peca || k.startsWith(`${peca}~`) || k.startsWith(`${peca}+`)) && typeof x.p === 'number').map(([, x]) => x.p);
+    if (precos.length && !prod) falha(`${rel}: uma peça com preço tem de ter o produto nos dados estruturados`);
+    if (!precos.length && prod) falha(`${rel}: uma peça sob consulta não leva produto (não se paga no site)`);
+    if (prod && precos.length) {
+      const o = prod.offers || {};
+      const [baixo, alto] = [Math.min(...precos), Math.max(...precos)];
+      const certo = o['@type'] === 'AggregateOffer' ? Number(o.lowPrice) === baixo && Number(o.highPrice) === alto && baixo !== alto : Number(o.price) === baixo && baixo === alto;
+      if (!certo) falha(`${rel}: o preço nos dados estruturados (${o.price ?? `${o.lowPrice}–${o.highPrice}`}) não é o do cesto (${baixo === alto ? baixo : `${baixo}–${alto}`})`);
+      if (o.priceCurrency !== 'EUR') falha(`${rel}: a oferta devia ser em euros`);
+    }
+  }
+}
+if (!PREVIA) {
+  const mapa = existsSync(join(SAIDA, 'sitemap.xml')) ? readFileSync(join(SAIDA, 'sitemap.xml'), 'utf8') : '';
+  if (!mapa) falha('falta o sitemap.xml');
+  const noMapa = new Set();
+  for (const [, corpo] of mapa.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const u = /<loc>([^<]+)<\/loc>/.exec(corpo)?.[1];
+    noMapa.add(u);
+    if (!abertas.has(u)) falha(`sitemap.xml: ${u} não é uma página aberta ao Google`);
+    for (const l of ['pt', 'en', 'x-default']) if (!corpo.includes(`hreflang="${l}"`)) falha(`sitemap.xml: ${u} sem a alternativa ${l}`);
+    const d = /<lastmod>([^<]+)<\/lastmod>/.exec(corpo)?.[1];
+    if (d && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$/.test(d)) falha(`sitemap.xml: ${u} com uma data estranha (${d})`);
+  }
+  for (const u of abertas) if (!noMapa.has(u)) falha(`sitemap.xml: falta ${u}`);
+}
+
 if (falhas.length) {
   for (const m of falhas.slice(0, 60)) console.log('✗', m);
   if (falhas.length > 60) console.log(`… e mais ${falhas.length - 60}`);

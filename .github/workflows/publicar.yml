@@ -4,7 +4,10 @@
 # O DOMÍNIO: com a variável CLOUDFLARE_ZONE_ID (a zona worldinshop.pt), o Worker leva a rota worldinshop.pt/* (o www
 # passa ao domínio por uma regra da zona). O endereço workers.dev continua a responder.
 #
-# Enquanto a variável ABERTO não for «sim»: noindex, o robots.txt fechado e sem mapa do site.
+# Enquanto a variável ABERTO não for «sim»: noindex, o robots.txt fechado e sem mapa do site. Com ABERTO=sim (aberto ao
+# Google desde 16 dez 2026): sem noindex (salvo no cesto, na encomenda, nos legais e na 404: src/seo.mjs), o robots.txt
+# aberto com o Sitemap e o sitemap.xml com as datas do git (por isso o checkout traz a história toda: fetch-depth: 0).
+# Depois de publicar uma mudança grande, à mão: node scripts/indexnow.mjs (avisa o Bing; o Google lê o sitemap).
 # Os PAGAMENTOS: o build leva o --api do Worker das encomendas (docs/ENCOMENDAS.md), e o «Conferir o que sai» pára a
 # publicação se ele faltar (sem ele, o botão de pagar só mostrava o aviso).
 #
@@ -36,6 +39,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -97,6 +101,11 @@ jobs:
           done
           if [ "${ABERTO:-}" != "sim" ]; then
             grep -q 'name="robots" content="noindex' _site/index.html || { echo "enquanto não abrir, o site tem de ser noindex"; exit 1; }
+          else
+            ! grep -q 'name="robots"' _site/index.html || { echo "o site está aberto ao Google: a página inicial não pode ter noindex"; exit 1; }
+            grep -qF "Sitemap: ${SITE_URL%/}/sitemap.xml" _site/robots.txt || { echo "o robots.txt devia apontar para o sitemap"; exit 1; }
+            grep -q '<lastmod>' _site/sitemap.xml || { echo "o sitemap.xml saiu sem datas (o checkout tem de trazer a história toda)"; exit 1; }
+            test -f _site/BingSiteAuth.xml || { echo "falta o BingSiteAuth.xml"; exit 1; }
           fi
           grep -qF 'data-api="https://worldinshop-encomendas.renato-lima-valente-dcb.workers.dev"' _site/index.html || { echo "falta o Worker das encomendas (--api): o botão de pagar não ia funcionar"; exit 1; }
           grep -qF "<meta property=\"og:url\" content=\"${SITE_URL%/}/\">" _site/index.html || { echo "o endereço do site está errado"; exit 1; }

@@ -1,37 +1,66 @@
 // A lista das páginas de uma proposta, na língua da construção (o build.mjs corre-a uma vez por língua).
-import { CFG, MARCA, CATEGORIAS, PRODUTOS, REVENDA, PORTES, PAISES_UE, PAGAMENTOS, LINGUAS, t, L, fotoJpg, fotoMini, url, temPreco } from './util.mjs';
+import { CFG, MARCA, CATEGORIAS, PRODUTOS, REVENDA, PORTES, PAISES_UE, PAGAMENTOS, LINGUAS, t, L, fotoJpg, fotoMini, url, temPreco, euros, eurosRedondo, produtosDa } from './util.mjs';
 import { documento } from './layout.mjs';
 import { cestoCorpo, encomendaCorpo, obrigadoCorpo, revendaCorpo, lojasCorpo, LOJAS_TEXTO, AJUDA, ajudaCorpo, ERRO, nomeDe } from './partes.mjs';
 import { TERMOS, PRIVACIDADE } from './legal.mjs';
+import { foraDoGoogle, ldInicio, ldLojas, ldCategoria, ldProduto } from './seo.mjs';
+
+// ——— as descrições para o Google (a meta description: o texto por baixo do título nos resultados) ———
+const DESCRICAO_LOJA = () => t(
+  'Cerâmica, azulejos, joias, malas, sabores e recordações de Portugal. Compre online, com envio para Portugal e a União Europeia, ou nas lojas de Albufeira.',
+  'Ceramics, tiles, jewellery, bags, flavours and souvenirs from Portugal. Buy online with delivery to Portugal and the EU, or in our shops in Albufeira.',
+);
+const descricaoDaCategoria = (c) => t(
+  `${L(c.frase)} ${L(c.nome)} na World In Shop, loja de recordações e artesanato português em Albufeira.`,
+  `${L(c.frase)} ${L(c.nome)} at World In Shop, a Portuguese souvenir and craft shop in Albufeira.`,
+);
+function descricaoDaPeca(p) {
+  if (p.sobConsulta || !temPreco(p)) return `${L(p.frase)} ${t('Peça sob consulta: pergunte-nos pelo WhatsApp.', 'On request: ask us on WhatsApp.')}`;
+  const preco = `${p.desde ? t('Desde ', 'From ') : ''}${euros(p.preco)}`;
+  return `${L(p.frase)} ${t(`${preco}, com envio para Portugal e a UE ou levantamento numa das lojas de Albufeira.`, `${preco}, delivered to Portugal and the EU or collected from our shops in Albufeira.`)}`;
+}
+
+// ——— de onde vem cada página (para a data do sitemap: o build.mjs junta-lhes o que entra em todas) ———
+const daPeca = (p) => [`content/produtos/${p.id}.json`, ...p.fotos.map((f) => `media/fotos/${f}.jpg`)];
+const dasPecas = (lista) => lista.flatMap((p) => [`content/produtos/${p.id}.json`, `media/fotos/${p.fotos[0]}.jpg`]);
 
 export function paginas(v) {
   const lista = [];
-  // o mapa do site leva as páginas que alguém procura no Google (não o cesto, a encomenda, o obrigado nem os legais)
-  const foraDoMapa = ['/cesto/', '/encomenda/', '/encomenda/obrigado/', '/termos/', '/privacidade/', '/404.html'];
-  const juntar = (caminho, pg) => lista.push({ caminho, html: documento(v, { caminho, ...pg }), mapa: !foraDoMapa.includes(caminho) });
+  // o mapa do site leva as páginas abertas ao Google (as do FORA_DO_GOOGLE do src/seo.mjs ficam de fora, com noindex);
+  // «fontes»: os ficheiros do conteúdo que a página mostra, para a data dela no sitemap
+  const juntar = (caminho, { fontes = [], ...pg }) => lista.push({ caminho, html: documento(v, { caminho, ...pg }), mapa: !foraDoGoogle(caminho), fontes });
 
-  juntar('/', { corpo: v.inicio(), classe: 'inicio' });
-  juntar('/loja/', { titulo: t('Loja', 'Shop'), corpo: v.loja(null), classe: 'loja' });
+  juntar('/', { corpo: v.inicio(), classe: 'inicio', ld: ldInicio(), fontes: ['content/produtos', 'content/capa.json', 'content/revenda.json', 'media/videos'] });
+  juntar('/loja/', { titulo: t('Loja', 'Shop'), descricao: DESCRICAO_LOJA(), corpo: v.loja(null), classe: 'loja', fontes: dasPecas(PRODUTOS) });
   for (const c of CATEGORIAS) {
-    juntar(`/loja/${c.id}/`, { titulo: L(c.nome), descricao: L(c.frase), corpo: v.loja(c), classe: 'loja' });
+    juntar(`/loja/${c.id}/`, {
+      titulo: L(c.nome), descricao: descricaoDaCategoria(c), corpo: v.loja(c), classe: 'loja', ld: ldCategoria(c), fontes: dasPecas(produtosDa(c.id)),
+    });
   }
   for (const p of PRODUTOS) {
     juntar(`/produto/${p.id}/`, {
-      titulo: nomeDe(p), descricao: L(p.frase), corpo: v.produto(p), classe: 'ficha', imagem: fotoJpg(p.fotos[0]), tipo: 'product',
+      titulo: nomeDe(p), descricao: descricaoDaPeca(p), corpo: v.produto(p), classe: 'ficha', imagem: fotoJpg(p.fotos[0]), foto: p.fotos[0],
+      tipo: 'product', ld: ldProduto(p, nomeDe(p)), fontes: daPeca(p),
     });
   }
   juntar('/cesto/', { titulo: t('Cesto', 'Bag'), corpo: v.pagina({ titulo: t('O seu cesto', 'Your bag'), corpo: cestoCorpo(), classe: 'cesto' }), classe: 'cesto' });
   juntar('/encomenda/', { titulo: t('Encomenda', 'Checkout'), corpo: v.pagina({ titulo: t('Encomenda', 'Checkout'), corpo: encomendaCorpo(), classe: 'encomenda' }), classe: 'encomenda' });
-  juntar('/encomenda/obrigado/', { titulo: t('A sua encomenda', 'Your order'), corpo: v.pagina({ titulo: t('A sua encomenda', 'Your order'), corpo: obrigadoCorpo(), classe: 'obrigado' }), classe: 'obrigado', semIndice: true });
+  juntar('/encomenda/obrigado/', { titulo: t('A sua encomenda', 'Your order'), corpo: v.pagina({ titulo: t('A sua encomenda', 'Your order'), corpo: obrigadoCorpo(), classe: 'obrigado' }), classe: 'obrigado' });
   juntar('/revenda/', {
-    titulo: t('Revenda', 'Wholesale'),
+    titulo: t('Revenda', 'Wholesale'), descricao: L(REVENDA.frase),
     corpo: v.pagina({ titulo: t('Revenda Zaba Zabi', 'Zaba Zabi wholesale'), frase: L(REVENDA.frase), corpo: revendaCorpo(), classe: 'revenda' }),
-    classe: 'revenda',
+    classe: 'revenda', fontes: ['content/revenda.json'],
   });
   const lojas = LOJAS_TEXTO();
-  juntar('/lojas/', { titulo: lojas.titulo, descricao: lojas.frase, corpo: v.pagina({ ...lojas, corpo: lojasCorpo(), classe: 'lojas' }), classe: 'lojas' });
+  juntar('/lojas/', {
+    titulo: lojas.titulo, descricao: `${lojas.frase} ${MARCA.lojas.map((l) => `${l.nome}: ${l.morada}`).join('; ')}.`,
+    corpo: v.pagina({ ...lojas, corpo: lojasCorpo(), classe: 'lojas' }), classe: 'lojas', ld: ldLojas(), fontes: MARCA.lojas.map((l) => `media/fotos/${l.foto}.jpg`),
+  });
   const ajuda = AJUDA();
-  juntar('/ajuda/', { titulo: ajuda.titulo, corpo: v.pagina({ titulo: ajuda.titulo, frase: ajuda.frase, corpo: ajudaCorpo(), classe: 'ajuda' }), classe: 'ajuda' });
+  juntar('/ajuda/', {
+    titulo: ajuda.titulo, descricao: `${ajuda.frase} ${t(`Portes grátis em Portugal a partir de ${eurosRedondo(MARCA.portesGratis)}.`, `Free delivery in Portugal over ${eurosRedondo(MARCA.portesGratis)}.`)}`,
+    corpo: v.pagina({ titulo: ajuda.titulo, frase: ajuda.frase, corpo: ajudaCorpo(), classe: 'ajuda' }), classe: 'ajuda',
+  });
   for (const [caminho, texto] of [['/termos/', TERMOS()], ['/privacidade/', PRIVACIDADE()]]) {
     juntar(caminho, { titulo: texto.titulo, corpo: v.pagina({ titulo: texto.titulo, frase: texto.frase, corpo: `<div class="texto-legal">${texto.html}</div>`, classe: 'legal' }), classe: 'legal' });
   }

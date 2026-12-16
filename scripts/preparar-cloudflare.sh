@@ -38,15 +38,18 @@ test "$((N - D))" -le 2000 || { echo "::error title=Publicação::O _redirects t
 test "$D" -le 100 || { echo "::error title=Publicação::O _redirects tem ${D} regras dinâmicas (máximo 100): as regras com «*» ou «:nome» têm de ficar no fim."; exit 1; }
 
 # as fotografias e o vídeo da capa levam no nome um resumo do original (outra fotografia = outro nome): podem ficar em
-# cache para sempre
+# cache para sempre. O endereço workers.dev do Worker (o da pré-visualização) continua a responder, mas fora do Google:
+# o site é o worldinshop.pt (a regra com o endereço inteiro só se aplica a esse nome, como na documentação da Cloudflare).
 cat > _headers <<'H'
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+https://worldinshop-site.renato-lima-valente-dcb.workers.dev/*
+  X-Robots-Tag: noindex
 /assets/img/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/video/*
   Cache-Control: public, max-age=31536000, immutable
 H
 
-echo "_redirects: ${N} regras; _headers: $(grep -c '^/' _headers) regras"
+echo "_redirects: ${N} regras; _headers: $(grep -cE '^(/|https://)' _headers) regras"

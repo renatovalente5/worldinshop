@@ -6,6 +6,7 @@
 // --previa=nao: aberto ao Google (sem noindex, o robots.txt aberto e o mapa do site).
 import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const [k, ...v] = a.replace(/^--/, '').split('=');
@@ -19,6 +20,7 @@ for (const f of ['.cache/imagens/manifesto.json', '.cache/videos/manifesto.json'
 }
 const { CFG, LINGUAS, caminhoEm, IMAGENS, VIDEO } = await import('./util.mjs');
 const { paginas, catalogo, catalogoDoWorker } = await import('./paginas.mjs');
+const { VERIFICACOES, INDEXNOW } = await import('./seo.mjs');
 const v = (await import('./b.mjs')).default;
 
 CFG.base = '';
@@ -33,7 +35,7 @@ mkdirSync(saida, { recursive: true });
 
 // as páginas
 let n = 0;
-const mapa = [];
+const mapa = new Map(); // as páginas abertas ao Google: o caminho português → os ficheiros de onde vem (para o sitemap)
 for (const lingua of LINGUAS) {
   CFG.lingua = lingua;
   for (const pg of paginas(v)) {
@@ -41,7 +43,7 @@ for (const lingua of LINGUAS) {
     const ficheiro = rel.endsWith('/') ? join(saida, rel, 'index.html') : join(saida, rel);
     mkdirSync(dirname(ficheiro), { recursive: true });
     writeFileSync(ficheiro, pg.html);
-    if (pg.mapa) mapa.push(rel);
+    if (pg.mapa) mapa.set(pg.caminho, pg.fontes);
     n++;
   }
   // o catálogo do cesto, na língua
@@ -87,13 +89,41 @@ writeFileSync(join(saida, 'assets/painel/capa.json'), JSON.stringify({
 // o robots.txt e o mapa do site (só aberto ao Google)
 writeFileSync(join(saida, 'robots.txt'), CFG.previa ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${CFG.site}/sitemap.xml\n`);
 if (!CFG.previa) {
-  const hoje = new Date().toISOString().slice(0, 10);
+  // O SITEMAP (16 dez 2026): as páginas abertas ao Google nas duas línguas, cada uma com as alternativas (hreflang, com o
+  // inglês como x-default) e a data do último commit que mudou o que ela mostra: o código (src/, legal-comum/), a marca,
+  // as categorias e os portes, que entram em todas, e o conteúdo e as fotografias da própria página. A data do build
+  // mentia («mudou hoje» a cada publicação). Sem a história do git (um checkout raso: o CI faz o seu com fetch-depth: 0)
+  // não há data, em vez de uma data falsa.
+  const COMUNS = ['src', 'legal-comum', 'content/marca.json', 'content/categorias.json', 'content/portes.json'];
+  const git = (a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const comGit = (() => { try { return git(['rev-parse', '--is-shallow-repository']) === 'false'; } catch { return false; } })();
+  if (!comGit) console.warn('~ sem a história do git: o sitemap vai sem <lastmod>');
+  const dataDe = (fontes) => {
+    if (!comGit) return null;
+    try { return git(['log', '-1', '--format=%cI', '--', ...COMUNS, ...fontes.filter((f) => existsSync(f))]) || null; } catch { return null; }
+  };
+  const em = (caminho, lingua) => `${CFG.site}${caminhoEm(caminho, lingua)}`;
+  const alternativas = (caminho) => [
+    ...LINGUAS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${em(caminho, l)}"/>`),
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${em(caminho, 'en')}"/>`,
+  ].join('');
+  const entradas = [...mapa].flatMap(([caminho, fontes]) => {
+    const d = dataDe(fontes);
+    return LINGUAS.map((l) => `<url><loc>${em(caminho, l)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}${alternativas(caminho)}</url>`);
+  });
   writeFileSync(join(saida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${mapa.map((u) => `<url><loc>${CFG.site}${u}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entradas.join('\n')}
 </urlset>
 `);
 }
-// as moradas antigas da pré-visualização (a B esteve em /propostas/b/): para a mesma página na raiz
-writeFileSync(join(saida, '_redirects.antes'), '/propostas/b/* /:splat 301\n/propostas/b /  301\n');
+// a posse no Bing Webmaster Tools (por ficheiro: a meta falhava com o noindex, noutro site) e a chave do IndexNow
+writeFileSync(join(saida, 'BingSiteAuth.xml'), `<?xml version="1.0"?>\n<users>\n\t<user>${VERIFICACOES['msvalidate.01']}</user>\n</users>\n`);
+writeFileSync(join(saida, `${INDEXNOW}.txt`), INDEXNOW);
+// as moradas antigas: as do site antigo dela (um WordPress que só mostrava «em manutenção», 16 dez 2026) e as da
+// pré-visualização (a B esteve em /propostas/b/), para a mesma página na raiz. As regras sem «*» primeiro.
+writeFileSync(join(saida, '_redirects.antes'), [
+  '/index.php/maintenance/ / 301', '/index.php/maintenance / 301', '/index.php / 301',
+  '/propostas/b/* /:splat 301', '/propostas/b / 301',
+].join('\n') + '\n');
 console.log(`site: ${n} páginas, ${Object.keys(IMAGENS).length} fotografias e o vídeo da capa em ${saida}${CFG.api ? ` (encomendas: ${CFG.api})` : ' (sem encomendas: pré-visualização)'}`);

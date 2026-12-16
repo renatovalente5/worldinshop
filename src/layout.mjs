@@ -1,6 +1,7 @@
-// O documento HTML de uma página: o <head> (noindex na pré-visualização), o cabeçalho, o rodapé e o aviso (o
-// «role=status» que o site.js usa).
-import { CFG, MARCA, esc, t, L, url, urlNa, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles, icone, whatsappUrl } from './util.mjs';
+// O documento HTML de uma página: o <head> (noindex na pré-visualização e nas páginas fora do Google, os dados
+// estruturados e as verificações do src/seo.mjs), o cabeçalho, o rodapé e o aviso (o «role=status» que o site.js usa).
+import { CFG, MARCA, IMAGENS, esc, t, L, url, urlNa, asset, absoluto, HTML_LANG, OG_LOCALE, emIngles, icone, whatsappUrl } from './util.mjs';
+import { VERIFICACOES, foraDoGoogle } from './seo.mjs';
 
 /** Os textos curtos que o site.js mostra (na língua da página). */
 const textosJs = () => JSON.stringify({
@@ -63,13 +64,30 @@ const textosJs = () => JSON.stringify({
 /**
  * @param {object} v o desenho do site (src/b.mjs)
  * @param {{ caminho: string, titulo?: string, descricao?: string, corpo: string, classe?: string, imagem?: string,
- *   tipo?: string, legal?: boolean }} pg
+ *   foto?: string, tipo?: string, ld?: object[] }} pg  (foto: a fotografia da imagem das partilhas, para as medidas;
+ *   ld: os dados estruturados da página, do src/seo.mjs)
  */
 export function documento(v, pg) {
-  const titulo = pg.titulo ? `${pg.titulo} — ${MARCA.nome}` : `${MARCA.nome} — ${L(MARCA.lema)}`;
+  const inicio = pg.caminho === '/';
+  const titulo = pg.titulo ? `${pg.titulo} — ${MARCA.nome}` : `${MARCA.nome} — ${t('Recordações e artesanato português em Albufeira', 'Portuguese souvenirs and crafts in Albufeira')}`;
   const descricao = pg.descricao || L(MARCA.descricao);
   const imagem = absoluto(pg.imagem || asset('marca/partilha.jpg'));
+  // a imagem das partilhas: a da peça (a versão JPEG, que tem a largura «jpg» do manifesto) ou a da marca (1200 × 630)
+  const im = pg.foto && IMAGENS[pg.foto];
+  const [imW, imH] = im ? [im.jpg, Math.round((im.h * im.jpg) / im.w)] : [1200, 630];
   const aqui = absoluto(url(pg.caminho));
+  // fora do Google (src/seo.mjs): noindex, sem canonical e sem as alternativas noutra língua; na pré-visualização,
+  // todas as páginas com noindex
+  const fora = foraDoGoogle(pg.caminho);
+  const robots = CFG.previa ? '<meta name="robots" content="noindex, nofollow">\n' : fora ? '<meta name="robots" content="noindex">\n' : '';
+  // as alternativas: o português para quem lê português (de qualquer país) e o inglês para todos os outros (x-default)
+  const alternativas = fora ? '' : `<link rel="canonical" href="${esc(aqui)}">
+<link rel="alternate" hreflang="pt" href="${esc(absoluto(urlNa(pg.caminho, 'pt')))}">
+<link rel="alternate" hreflang="en" href="${esc(absoluto(urlNa(pg.caminho, 'en')))}">
+<link rel="alternate" hreflang="x-default" href="${esc(absoluto(urlNa(pg.caminho, 'en')))}">
+`;
+  const verificacoes = inicio ? VERIFICACOES['google-site-verification'].map((c) => `<meta name="google-site-verification" content="${esc(c)}">\n`).join('') : '';
+  const ld = (pg.ld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>\n`).join('');
   return `<!DOCTYPE html>
 <html lang="${HTML_LANG[CFG.lingua]}" class="v-${v.id}">
 <head>
@@ -77,27 +95,29 @@ export function documento(v, pg) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descricao)}">
-${CFG.previa ? '<meta name="robots" content="noindex, nofollow">\n' : pg.semIndice ? '<meta name="robots" content="noindex">\n' : ''}<meta name="color-scheme" content="light dark">
+${robots}<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="${v.corTema}">
-<link rel="canonical" href="${esc(aqui)}">
-<link rel="alternate" hreflang="pt-PT" href="${esc(absoluto(urlNa(pg.caminho, 'pt')))}">
-<link rel="alternate" hreflang="en" href="${esc(absoluto(urlNa(pg.caminho, 'en')))}">
-<meta property="og:type" content="${pg.tipo || 'website'}">
+${alternativas}${verificacoes}<meta property="og:type" content="${pg.tipo || 'website'}">
 <meta property="og:site_name" content="${esc(MARCA.nome)}">
 <meta property="og:title" content="${esc(pg.titulo || MARCA.nome)}">
 <meta property="og:description" content="${esc(descricao)}">
 <meta property="og:url" content="${esc(aqui)}">
 <meta property="og:image" content="${esc(imagem)}">
+<meta property="og:image:width" content="${imW}">
+<meta property="og:image:height" content="${imH}">
 <meta property="og:locale" content="${OG_LOCALE[CFG.lingua]}">
+<meta property="og:locale:alternate" content="${OG_LOCALE[emIngles() ? 'pt' : 'en']}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${asset('marca/favicon.ico')}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="${asset('marca/icone-32.png')}">
+<link rel="icon" type="image/png" sizes="192x192" href="${asset('marca/icone-192.png')}">
 <link rel="apple-touch-icon" href="${asset('marca/icone-180.png')}">
 <link rel="preload" href="${asset(`fontes/${v.fonte}`)}" as="font" type="font/woff2" crossorigin>
 ${v.precarregar ? v.precarregar(pg) : ''}
 <link rel="stylesheet" href="${asset('css/comum.css')}?v=${CFG.versao}">
 <link rel="stylesheet" href="${asset(`css/${v.id}.css`)}?v=${CFG.versao}">
 <script src="${asset('js/site.js')}?v=${CFG.versao}" defer></script>
-</head>
+${ld}</head>
 <body class="pg-${pg.classe || 'pagina'}" data-catalogo="${CFG.base}${emIngles() ? '/en' : ''}/catalogo.json?v=${CFG.versao}" data-cesto-url="${url('/cesto/')}" data-encomenda-url="${url('/encomenda/')}" data-obrigado-url="${url('/encomenda/obrigado/')}" data-api="${esc(CFG.api)}" data-regras="${asset('js/regras.mjs')}?v=${CFG.versao}" data-dados="${asset('dados/catalogo.json')}?v=${CFG.versao}" data-whatsapp-url="${esc(whatsappUrl())}">
 <a class="saltar" href="#conteudo">${t('Saltar para o conteúdo', 'Skip to content')}</a>
 ${v.cabecalho(pg)}
