@@ -1,0 +1,19 @@
+{
+  "nome": {
+    "pt": "Expositor com 36 brincos pequenos",
+    "en": "Display stand with 36 small earrings"
+  },
+  "frase": {
+    "pt": "Com 25 × 36 cm.",
+    "en": "25 × 36 cm."
+  },
+  "minimo": 1,
+  "sortido": {
+    "pt": "modelos sortidos",
+    "en": "assorted designs"
+  },
+  "fotos": [
+    "expositor-brincos-pequenos"
+  ],
+  "ordem": 7
+}

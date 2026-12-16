@@ -1,0 +1,20 @@
+{
+  "nome": {
+    "pt": "Cadernos",
+    "en": "Notebooks"
+  },
+  "frase": {
+    "pt": "Com 10 × 15 cm e folha branca.",
+    "en": "10 × 15 cm, plain paper."
+  },
+  "pvp": 4.5,
+  "minimo": 12,
+  "sortido": {
+    "pt": "modelos à escolha",
+    "en": "designs of your choice"
+  },
+  "fotos": [
+    "caderno-people"
+  ],
+  "ordem": 4
+}

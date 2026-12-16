@@ -3,7 +3,7 @@
 // a ajuda e o rodapé de baixo.
 import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import {
-  MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
+  MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, textoDe, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
   produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES, PAISES_UE, PAGAMENTOS,
 } from './util.mjs';
 import { emailHtml } from './legal.mjs';
@@ -196,8 +196,8 @@ export function revendaCorpo() {
         <span class="revenda__foto">${foto(r.fotos[0], { alt: L(r.nome), sizes: '(min-width: 900px) 200px, 40vw' })}</span>
         <span class="revenda__texto">
           <strong>${esc(L(r.nome))}</strong>
-          <small>${esc(L(r.frase))}</small>
-          <span class="revenda__minimo">${t('Mínimo', 'Minimum')}: ${r.minimo} ${r.minimo === 1 ? t('unidade', 'unit') : t('unidades', 'units')}${r.sortido ? `, ${esc(L(r.sortido))}` : ''}</span>
+          ${textoDe(r.frase) ? `<small>${esc(textoDe(r.frase))}</small>` : ''}
+          <span class="revenda__minimo">${t('Mínimo', 'Minimum')}: ${r.minimo} ${r.minimo === 1 ? t('unidade', 'unit') : t('unidades', 'units')}${textoDe(r.sortido) ? `, ${esc(textoDe(r.sortido))}` : ''}</span>
           <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: <b data-revenda-preco="${r.id}">${CFG.api ? '…' : `<span class="por-confirmar">[${t('aparece quando o site for para o ar', 'shown when the site goes live')}]</span>`}</b></span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
         </span>
         <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}" data-minimo="${r.minimo}" data-nome="${esc(L(r.nome))}"></label>
@@ -253,9 +253,10 @@ export const loja = (l, { classe = 'loja-cartao', sizes = '(min-width: 900px) 40
     ${fora(l.mapa, `${icone('mapa')}<span>${t('Horário de hoje e como chegar, no Google', "Today's hours and directions, on Google")}</span>`, `class="${classe}__mapa"`)}
   </div>
 </article>`;
+/* A frase da página das lojas é a dos dados da loja (content/marca.json, fraseLojas: a Brenda muda-a no painel). */
 export const LOJAS_TEXTO = () => ({
   titulo: t('As nossas lojas', 'Our shops'),
-  frase: t('Produtos portugueses e do mundo, comércio justo. Visite as duas lojas em Albufeira.', 'Products from Portugal and around the world, fair trade. Visit our two shops in Albufeira.'),
+  frase: textoDe(MARCA.fraseLojas) || t('Visite as duas lojas em Albufeira.', 'Visit our two shops in Albufeira.'),
 });
 export const lojasCorpo = () => `<div class="lojas">
   ${MARCA.lojas.map((l) => loja(l)).join('\n  ')}

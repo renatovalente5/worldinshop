@@ -1,0 +1,20 @@
+{
+  "nome": {
+    "pt": "Chávenas de café com frase",
+    "en": "Espresso cups with a phrase"
+  },
+  "frase": {
+    "pt": "Com 5 cm de altura.",
+    "en": "5 cm tall."
+  },
+  "pvp": 6,
+  "minimo": 10,
+  "sortido": {
+    "pt": "desenhos e frases sortidos",
+    "en": "assorted designs and phrases"
+  },
+  "fotos": [
+    "chavena-cafe-3"
+  ],
+  "ordem": 6
+}

@@ -1,0 +1,20 @@
+{
+  "nome": {
+    "pt": "Azulejos com frase",
+    "en": "Tiles with a phrase"
+  },
+  "frase": {
+    "pt": "Com 10,5 × 10,5 cm.",
+    "en": "10.5 × 10.5 cm."
+  },
+  "pvp": 5,
+  "minimo": 24,
+  "sortido": {
+    "pt": "desenhos e frases sortidos",
+    "en": "assorted designs and phrases"
+  },
+  "fotos": [
+    "azulejo-frase-plano"
+  ],
+  "ordem": 3
+}

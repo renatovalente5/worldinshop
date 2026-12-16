@@ -122,9 +122,9 @@ def usadas():
     r = json.load(open(os.path.join(CONTEUDO, 'revenda.json'), encoding='utf-8'))
     for x in r.get('faixa') or []:
         juntar(x.get('foto'), 'a faixa da revenda')
-    for x in r.get('pecas') or []:
-        for n in x.get('fotos') or []:
-            juntar(n, f'a peça da revenda «{x.get("id")}»')
+    for f in sorted(glob.glob(os.path.join(CONTEUDO, 'revenda', '*.json'))):
+        for n in json.load(open(f, encoding='utf-8')).get('fotos') or []:
+            juntar(n, f'a peça da revenda «{os.path.basename(f)[:-5]}»')
     for loja in json.load(open(os.path.join(CONTEUDO, 'marca.json'), encoding='utf-8')).get('lojas') or []:
         juntar(loja.get('foto'), f'a loja «{loja.get("id")}»')
     return usos

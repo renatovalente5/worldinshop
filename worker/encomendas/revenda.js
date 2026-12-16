@@ -324,16 +324,18 @@ async function mudarEmails(env, corpo) {
   return json({ emails: lista });
 }
 
-/* PUT /painel/revenda/precos { precos, por } → { precos }. Só ids que estão em `revenda` no catálogo; cêntimos
-   inteiros > 0. Substitui a tabela inteira. */
+/* PUT /painel/revenda/precos { precos, por } → { precos }. Só ids que estão em `revenda` no catálogo, ou que já
+   tinham preço (uma peça que a loja tirou do site guarda o dela, para quando voltar); cêntimos inteiros > 0.
+   Substitui a tabela inteira. */
 async function mudarPrecos(env, corpo) {
   if (!eObjecto(corpo.precos)) return json({ erro: 'Manda os preços.', campo: 'precos' }, 400);
   const lido = await lerCatalogo(env);
   if (!lido.ok) return json({ erro: `Não se leu o catálogo: ${lido.razao}` }, 503);
   const pecas = eObjecto(lido.catalogo.revenda) ? lido.catalogo.revenda : {};
+  const antes = await lerPrecos(env);
   const precosNovos = {};
   for (const [id, c] of Object.entries(corpo.precos)) {
-    if (!temProprio(pecas, id)) return json({ erro: `A peça «${cortar(id, 80)}» não está na revenda do catálogo.`, campo: 'precos' }, 400);
+    if (!temProprio(pecas, id) && !temProprio(antes, id)) return json({ erro: `A peça «${cortar(id, 80)}» não está na revenda do catálogo.`, campo: 'precos' }, 400);
     if (!Number.isInteger(c) || c <= 0 || c > 1_000_000) return json({ erro: `O preço de «${id}» tem de ser em cêntimos inteiros, maior que 0.`, campo: 'precos' }, 400);
     precosNovos[id] = c;
   }

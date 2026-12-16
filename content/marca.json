@@ -121,5 +121,9 @@
   "prazoEnvio": {
     "pt": "2 a 5 dias úteis",
     "en": "3 to 5 business days"
+  },
+  "fraseLojas": {
+    "pt": "Produtos portugueses e do mundo, comércio justo. Visite as duas lojas em Albufeira.",
+    "en": "Products from Portugal and around the world, fair trade. Visit our two shops in Albufeira."
   }
 }

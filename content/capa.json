@@ -1,5 +1,7 @@
 {
   "video": "capa-20261216-77688e70.mov",
   "pc": { "x": 50, "y": 34, "zoom": 1 },
-  "telemovel": { "x": 50, "y": 50, "zoom": 1 }
+  "telemovel": { "x": 50, "y": 50, "zoom": 1 },
+  "titulo": { "pt": "Leve Portugal consigo.", "en": "Take Portugal with you." },
+  "frase": { "pt": "Cerâmica, azulejos, joias e sabores portugueses, das nossas lojas para a sua casa.", "en": "Portuguese ceramics, tiles, jewellery and flavours, from our shops to your home." }
 }

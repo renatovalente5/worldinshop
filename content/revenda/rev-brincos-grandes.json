@@ -1,0 +1,20 @@
+{
+  "nome": {
+    "pt": "Brincos grandes",
+    "en": "Large earrings"
+  },
+  "frase": {
+    "pt": "Num cartão da Zaba Zabi. Antialérgicos.",
+    "en": "On a Zaba Zabi card. Hypoallergenic."
+  },
+  "pvp": 8.5,
+  "minimo": 12,
+  "sortido": {
+    "pt": "modelos sortidos",
+    "en": "assorted designs"
+  },
+  "fotos": [
+    "brincos-grandes-1"
+  ],
+  "ordem": 1
+}

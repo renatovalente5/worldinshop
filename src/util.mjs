@@ -11,7 +11,7 @@ const lerSeHouver = (f) => (existsSync(new URL(f, raiz)) ? ler(f) : null);
 
 export const MARCA = ler('content/marca.json');
 export const CATEGORIAS = ler('content/categorias.json');
-/** A capa: o vídeo e o enquadramento no computador e no telemóvel (o painel edita-a). */
+/** A capa: o vídeo, o enquadramento no computador e no telemóvel, o título e a frase (o painel edita-a). */
 export const CAPA = ler('content/capa.json');
 // As versões web das fotografias (python3 scripts/imagens.py) e do vídeo da capa (python3 scripts/videos.py), em .cache/:
 // o build.mjs corre os dois scripts antes de importar este ficheiro, se faltarem os manifestos.
@@ -51,7 +51,22 @@ for (const p of TODOS) {
 export const PRODUTOS = TODOS.filter((p) => p.publicado !== false && p.fotos?.length && p.fotos.every((f) => IMAGENS[f]));
 /** Os portes pelo peso da encomenda, por zona (content/portes.json: os da Limas'Crafts, como a Brenda pediu). */
 export const PORTES = ler('content/portes.json');
-export const REVENDA = ler('content/revenda.json');
+/** As peças da revenda (content/revenda/<id>.json, uma por ficheiro, pela «ordem», como as da loja: o painel junta-as
+ *  e muda-as), também as que estão fora do site. O preço de revenda não está em nenhuma: vive no Worker das encomendas. */
+export const REVENDA_TODAS = readdirSync(new URL('content/revenda/', raiz)).filter((f) => f.endsWith('.json'))
+  .map((f) => ({ id: f.slice(0, -5), ...ler(`content/revenda/${f}`) }))
+  .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || a.id.localeCompare(b.id));
+for (const r of REVENDA_TODAS) {
+  if (!ID.test(r.id)) erroConteudo(`o ficheiro da peça da revenda «${r.id}» tem um nome que o site não aceita`);
+  if (!r.nome?.pt) erroConteudo(`a peça da revenda «${r.id}» não tem nome`);
+  if (!(Number.isInteger(r.minimo) && r.minimo >= 1)) erroConteudo(`a peça da revenda «${r.id}» tem uma quantidade mínima estragada (${r.minimo})`);
+  if (r.pvp != null && !(typeof r.pvp === 'number' && r.pvp > 0)) erroConteudo(`a peça da revenda «${r.id}» tem um PVP estragado (${r.pvp})`);
+}
+/** A revenda: o texto e a faixa (content/revenda.json) e as peças que aparecem («No site» e com fotografia). */
+export const REVENDA = {
+  ...ler('content/revenda.json'),
+  pecas: REVENDA_TODAS.filter((r) => r.publicado !== false && r.fotos?.length && r.fotos.every((f) => IMAGENS[f])),
+};
 export const ANO = 2026;
 
 /** A configuração da construção (o build.mjs preenche-a a partir da linha de comandos). */
@@ -69,6 +84,8 @@ export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '
 export const t = (pt, en) => (emIngles() ? en : pt);
 /** Um campo { pt, en } do conteúdo, na língua da construção. */
 export const L = (campo) => (campo && typeof campo === 'object' ? (campo[CFG.lingua] ?? campo.pt) : campo);
+/** Um texto escrito no painel ({ pt, en }): o da língua, ou o português se o inglês estiver vazio; '' sem nenhum. */
+export const textoDe = (campo) => String(L(campo) || (campo && typeof campo === 'object' ? campo.pt : '') || '').trim();
 
 // ——— os caminhos nas duas línguas ———
 const TOPO_EN = { loja: 'shop', produto: 'product', cesto: 'bag', encomenda: 'checkout', revenda: 'wholesale', lojas: 'visit', ajuda: 'help', termos: 'terms', privacidade: 'privacy' };

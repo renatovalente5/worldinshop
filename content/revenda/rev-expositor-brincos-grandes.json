@@ -1,0 +1,19 @@
+{
+  "nome": {
+    "pt": "Expositor com 16 brincos grandes",
+    "en": "Display stand with 16 large earrings"
+  },
+  "frase": {
+    "pt": "Com 41 × 12 cm.",
+    "en": "41 × 12 cm."
+  },
+  "minimo": 1,
+  "sortido": {
+    "pt": "modelos sortidos",
+    "en": "assorted designs"
+  },
+  "fotos": [
+    "expositor-brincos-grandes"
+  ],
+  "ordem": 8
+}

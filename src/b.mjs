@@ -1,9 +1,9 @@
 // O site (a proposta B «Vitrine», que a Brenda escolheu a 15 dez 2026) — a loja em movimento: a capa é UM vídeo da loja
-// (content/capa.json: o vídeo e o enquadramento no computador e no telemóvel, que o painel edita) com o logótipo branco
+// (content/capa.json: o vídeo, o enquadramento no computador e no telemóvel, o título e a frase, que o painel edita) com o logótipo branco
 // por cima; o cabeçalho fica branco ao descer. No início: as
 // categorias numa fila de fotografias 4:5, as novidades numa fila com setas e «Visite-nos». Loja com pastilhas e
 // grelha de 3; ficha com as miniaturas ao lado. Cantos suaves, botões em cápsula cor de ferrugem. Letra: Red Hat Display.
-import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, CAPA, VIDEO, esc, t, L, url, asset, foto, icone, logotipo, produtosDa } from './util.mjs';
+import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, CAPA, VIDEO, esc, t, L, textoDe, url, asset, foto, icone, logotipo, produtosDa } from './util.mjs';
 
 // A capa: por baixo, o 1.º fotograma do vídeo (a imagem parada: é o que se vê no telemóvel em poupança de bateria); por
 // cima, o vídeo, que entra quando começa a tocar (site.js). As duas com o mesmo enquadramento: object-position no foco e
@@ -67,8 +67,8 @@ const inicio = () => `<section class="capa" style="${capaEstilo()}">
   </div>
   <div class="capa__texto">
     <p class="capa__sobre">Albufeira · Algarve</p>
-    <h1>${t('Leve Portugal consigo.', 'Take Portugal with you.')}</h1>
-    <p class="capa__frase">${t('Cerâmica, azulejos, joias e sabores portugueses, das nossas lojas para a sua casa.', 'Portuguese ceramics, tiles, jewellery and flavours, from our shops to your home.')}</p>
+    <h1>${esc(textoDe(CAPA.titulo) || t('Leve Portugal consigo.', 'Take Portugal with you.'))}</h1>
+    ${textoDe(CAPA.frase) ? `<p class="capa__frase">${esc(textoDe(CAPA.frase))}</p>` : ''}
     <div class="capa__botoes">
       <a class="botao" href="${url('/loja/')}">${t('Ver a loja', 'Shop now')}</a>
       <a class="botao botao--vidro" href="${url('/lojas/')}">${t('Visitar as lojas', 'Visit our shops')}</a>

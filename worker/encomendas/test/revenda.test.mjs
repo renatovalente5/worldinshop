@@ -183,6 +183,12 @@ test('o painel da revenda: a lista dos emails, os preços (só ids da revenda, c
   const precos = await p('PUT', '/precos', { por: 'loja', precos: { 'rev-copos': 360, 'rev-brincos-grandes': 430 } });
   assert.deepEqual(precos.json.precos, { 'rev-copos': 360, 'rev-brincos-grandes': 430 });
   assert.deepEqual(JSON.parse(await env.ORDERS.get('revenda:precos')), { 'rev-copos': 360, 'rev-brincos-grandes': 430 });
+  /* Uma peça que a loja tirou do site (já não está no catálogo) guarda o preço que tinha; uma que nunca o teve, não. */
+  await env.ORDERS.put('revenda:precos', JSON.stringify({ 'rev-copos': 360, 'rev-tirada-do-site': 990 }));
+  const guarda = await p('PUT', '/precos', { por: 'loja', precos: { 'rev-copos': 370, 'rev-tirada-do-site': 990 } });
+  assert.equal(guarda.status, 200, guarda.texto);
+  assert.deepEqual(JSON.parse(await env.ORDERS.get('revenda:precos')), { 'rev-copos': 370, 'rev-tirada-do-site': 990 });
+  assert.match((await p('PUT', '/precos', { precos: { 'rev-copos': 370, 'rev-nunca-existiu': 100 } })).json.erro, /não está na revenda/);
   assert.equal((await p('POST', '/precos', {})).status, 405);
 }));
 

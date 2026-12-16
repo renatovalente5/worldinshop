@@ -1,0 +1,20 @@
+{
+  "nome": {
+    "pt": "Copos com frase",
+    "en": "Cups with a phrase"
+  },
+  "frase": {
+    "pt": "Com 7,5 cm de altura.",
+    "en": "7.5 cm tall."
+  },
+  "pvp": 7,
+  "minimo": 10,
+  "sortido": {
+    "pt": "desenhos e frases sortidos",
+    "en": "assorted designs and phrases"
+  },
+  "fotos": [
+    "copo-frase-1"
+  ],
+  "ordem": 5
+}

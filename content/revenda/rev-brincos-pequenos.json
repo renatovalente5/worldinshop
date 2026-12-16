@@ -1,0 +1,20 @@
+{
+  "nome": {
+    "pt": "Brincos pequenos",
+    "en": "Small earrings"
+  },
+  "frase": {
+    "pt": "Num cartão da Zaba Zabi. Antialérgicos.",
+    "en": "On a Zaba Zabi card. Hypoallergenic."
+  },
+  "pvp": 6,
+  "minimo": 24,
+  "sortido": {
+    "pt": "modelos sortidos",
+    "en": "assorted designs"
+  },
+  "fotos": [
+    "brincos-pequenos-1"
+  ],
+  "ordem": 2
+}

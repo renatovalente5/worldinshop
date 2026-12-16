@@ -30,7 +30,7 @@ export function paginas(v) {
   // «fontes»: os ficheiros do conteúdo que a página mostra, para a data dela no sitemap
   const juntar = (caminho, { fontes = [], ...pg }) => lista.push({ caminho, html: documento(v, { caminho, ...pg }), mapa: !foraDoGoogle(caminho), fontes });
 
-  juntar('/', { corpo: v.inicio(), classe: 'inicio', ld: ldInicio(), fontes: ['content/produtos', 'content/capa.json', 'content/revenda.json', 'media/videos'] });
+  juntar('/', { corpo: v.inicio(), classe: 'inicio', ld: ldInicio(), fontes: ['content/produtos', 'content/capa.json', 'content/revenda.json', 'content/revenda', 'media/videos'] });
   juntar('/loja/', { titulo: t('Loja', 'Shop'), descricao: DESCRICAO_LOJA(), corpo: v.loja(null), classe: 'loja', fontes: dasPecas(PRODUTOS) });
   for (const c of CATEGORIAS) {
     juntar(`/loja/${c.id}/`, {
@@ -49,7 +49,7 @@ export function paginas(v) {
   juntar('/revenda/', {
     titulo: t('Revenda', 'Wholesale'), descricao: L(REVENDA.frase),
     corpo: v.pagina({ titulo: t('Revenda Zaba Zabi', 'Zaba Zabi wholesale'), frase: L(REVENDA.frase), corpo: revendaCorpo(), classe: 'revenda' }),
-    classe: 'revenda', fontes: ['content/revenda.json'],
+    classe: 'revenda', fontes: ['content/revenda.json', 'content/revenda'],
   });
   const lojas = LOJAS_TEXTO();
   juntar('/lojas/', {
