@@ -195,6 +195,10 @@ main { display: block; outline: none; }
 .cesto__cheio { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 900px) { .cesto__cheio { grid-template-columns: minmax(0, 1fr) 340px; } }
 .cesto__vazio { display: grid; gap: 18px; justify-items: start; padding: 24px 0 40px; }
+/* enquanto o site.js desenha o cesto, o rodapé espera escondido (não aparece em cima para depois saltar); ao fim de
+   4 s aparece na mesma */
+.cesto-espera .rodape { visibility: hidden; animation: rodape-aparece 0s 4s forwards; }
+@keyframes rodape-aparece { to { visibility: visible; } }
 .cesto__lista { display: grid; }
 .cesto__item { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; grid-template-areas: 'foto nome tirar' 'foto q total'; gap: 8px 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--linha); }
 .cesto__item:first-child { border-top: 1px solid var(--linha); }

@@ -111,6 +111,11 @@ export function compra(p, { classe = 'ficha' } = {}) {
 export const relacionados = (p, n = 4) => PRODUTOS.filter((x) => x.categoria === p.categoria && x.id !== p.id).slice(0, n);
 
 // ——— o cesto ———
+// O cesto desenha-o o site.js, depois de ler o catálogo; até lá, o rodapé ficava logo abaixo do título e saltava para
+// baixo (16 dez 2026). Este bocadinho corre logo a seguir ao cesto, antes do primeiro desenho da página: sem peças
+// guardadas, mostra já «O cesto está vazio.»; com peças, o rodapé espera escondido (.cesto-espera, comum.css) até o
+// site.js desenhar o cesto. A chave é a do site.js (CHAVE).
+const CESTO_CEDO = "(function(){try{var c=JSON.parse(localStorage.getItem('wis-cesto')||'[]');if(Array.isArray(c)&&c.length)document.body.classList.add('cesto-espera');else document.querySelector('[data-cesto-vazio]').hidden=false}catch(e){}})()";
 export const cestoCorpo = () => `<div class="cesto" data-cesto>
   <div class="cesto__vazio" data-cesto-vazio hidden>
     <p>${t('O cesto está vazio.', 'Your bag is empty.')}</p>
@@ -127,7 +132,8 @@ export const cestoCorpo = () => `<div class="cesto" data-cesto>
       <button type="button" class="cesto__partilhar" data-cesto-partilhar>${icone('partilhar')}<span>${t('Partilhar o cesto', 'Share this bag')}</span></button>
     </aside>
   </div>
-</div>`;
+</div>
+<script>${CESTO_CEDO}</script>`;
 
 // ——— a encomenda ———
 // As contas (os portes pelo peso e pela zona, o total) faz o site.js com as regras do Worker (assets/js/regras.mjs) e o

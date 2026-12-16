@@ -171,38 +171,46 @@
   }));
 
   // ——— a página do cesto ———
+  // Desenha-se logo que chega o catálogo (do próprio site). O stock vem do Worker das encomendas e chega depois: só
+  // redesenha se uma linha do cesto esgotou (o «Esgotado» e o aviso). Até ao primeiro desenho, o rodapé espera
+  // escondido («cesto-espera», posto pelo cestoCorpo): não aparece logo abaixo do título para depois saltar.
   function desenharCesto() {
     const raizCesto = $('[data-cesto]');
     if (!raizCesto) return;
-    Promise.all([catalogo(), esgotados()]).then(([cat, fora]) => {
-      const c = lerCesto().filter((x) => cat[x.id] && cat[x.id].p != null);
-      $('[data-cesto-vazio]', raizCesto).hidden = c.length > 0;
-      $('[data-cesto-cheio]', raizCesto).hidden = c.length === 0;
-      if (!c.length) return;
-      // uma linha esgotada não segue para a encomenda: diz-se qual, e o «Finalizar» só volta sem ela
-      const esgotada = (id) => Boolean(fora && fora.has(id));
-      const algumaEsgotada = c.some((x) => esgotada(x.id));
-      $('[data-cesto-esgotado]', raizCesto).hidden = !algumaEsgotada;
-      $('[data-cesto-seguir]', raizCesto).hidden = algumaEsgotada;
-      $('[data-cesto-lista]', raizCesto).innerHTML = c.map((x) => {
-        const p = cat[x.id];
-        return `<li class="cesto__item${esgotada(x.id) ? ' cesto__item--esgotado' : ''}" data-item="${escHtml(x.id)}">
-          <a class="cesto__foto" href="${p.u}"><img src="${p.f}" alt="" width="96" height="96" loading="lazy"></a>
-          <div class="cesto__nome"><a href="${p.u}">${escHtml(p.n)}</a><small>${euros(p.p)}</small>${esgotada(x.id) ? `<em class="cesto__esgotado">${T.esgotado}</em>` : ''}</div>
-          <div class="quantidade quantidade--pequena" data-quantidade>
-            <button type="button" data-menos aria-label="${T.menos}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-            <input type="number" min="1" max="99" value="${x.q}" inputmode="numeric" aria-label="${escHtml(p.n)}">
-            <button type="button" data-mais aria-label="${T.mais}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          </div>
-          <b class="cesto__total">${euros(p.p * x.q)}</b>
-          <button type="button" class="cesto__tirar" data-tirar aria-label="${T.remover}: ${escHtml(p.n)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        </li>`;
-      }).join('');
-      const sub = c.reduce((s, x) => s + cat[x.id].p * x.q, 0);
-      $('[data-cesto-subtotal]', raizCesto).textContent = euros(sub);
-      const falta = 50 - sub;
-      $('[data-cesto-portes]', raizCesto).textContent = falta > 0 ? T.faltam.replace('{v}', euros(falta)) : T.temGratis;
+    catalogo().then((cat) => {
+      pintarCesto(raizCesto, cat, null);
+      esgotados().then((fora) => { if (fora && lerCesto().some((x) => fora.has(x.id))) pintarCesto(raizCesto, cat, fora); });
     });
+  }
+  function pintarCesto(raizCesto, cat, fora) {
+    const c = lerCesto().filter((x) => cat[x.id] && cat[x.id].p != null);
+    $('[data-cesto-vazio]', raizCesto).hidden = c.length > 0;
+    $('[data-cesto-cheio]', raizCesto).hidden = c.length === 0;
+    document.body.classList.remove('cesto-espera');
+    if (!c.length) return;
+    // uma linha esgotada não segue para a encomenda: diz-se qual, e o «Finalizar» só volta sem ela
+    const esgotada = (id) => Boolean(fora && fora.has(id));
+    const algumaEsgotada = c.some((x) => esgotada(x.id));
+    $('[data-cesto-esgotado]', raizCesto).hidden = !algumaEsgotada;
+    $('[data-cesto-seguir]', raizCesto).hidden = algumaEsgotada;
+    $('[data-cesto-lista]', raizCesto).innerHTML = c.map((x) => {
+      const p = cat[x.id];
+      return `<li class="cesto__item${esgotada(x.id) ? ' cesto__item--esgotado' : ''}" data-item="${escHtml(x.id)}">
+        <a class="cesto__foto" href="${p.u}"><img src="${p.f}" alt="" width="96" height="96" loading="lazy"></a>
+        <div class="cesto__nome"><a href="${p.u}">${escHtml(p.n)}</a><small>${euros(p.p)}</small>${esgotada(x.id) ? `<em class="cesto__esgotado">${T.esgotado}</em>` : ''}</div>
+        <div class="quantidade quantidade--pequena" data-quantidade>
+          <button type="button" data-menos aria-label="${T.menos}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input type="number" min="1" max="99" value="${x.q}" inputmode="numeric" aria-label="${escHtml(p.n)}">
+          <button type="button" data-mais aria-label="${T.mais}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <b class="cesto__total">${euros(p.p * x.q)}</b>
+        <button type="button" class="cesto__tirar" data-tirar aria-label="${T.remover}: ${escHtml(p.n)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </li>`;
+    }).join('');
+    const sub = c.reduce((s, x) => s + cat[x.id].p * x.q, 0);
+    $('[data-cesto-subtotal]', raizCesto).textContent = euros(sub);
+    const falta = 50 - sub;
+    $('[data-cesto-portes]', raizCesto).textContent = falta > 0 ? T.faltam.replace('{v}', euros(falta)) : T.temGratis;
   }
   document.addEventListener('change', (e) => {
     const item = e.target.closest('[data-item]');
