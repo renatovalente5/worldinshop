@@ -170,6 +170,21 @@
       "fotos": [
         "chavena-cafe-3"
       ]
+    },
+    {
+      "id": "rev-expositor-brincos",
+      "nome": {
+        "pt": "Expositor para brincos pequenos",
+        "en": "Display stand for small earrings"
+      },
+      "frase": {
+        "pt": "Com 25 × 36 cm e capacidade para 24 a 36 brincos. Brincos não incluídos.",
+        "en": "25 × 36 cm, holds 24 to 36 earrings. Earrings not included."
+      },
+      "minimo": 1,
+      "fotos": [
+        "expositor-brincos-pequenos"
+      ]
     }
   ],
   "_pecas": "As peças que a Zaba Zabi vende às lojas (a Brenda, 14 dez 2026), com o mínimo de cada uma. O preço de revenda não está aqui de propósito (o repositório é público): está em _cliente/revenda-precos.json, para o site a sério."

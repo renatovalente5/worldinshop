@@ -197,7 +197,7 @@ export function revendaCorpo() {
         <span class="revenda__texto">
           <strong>${esc(L(r.nome))}</strong>
           <small>${esc(L(r.frase))}</small>
-          <span class="revenda__minimo">${t('Mínimo', 'Minimum')}: ${r.minimo} ${t('unidades', 'units')}, ${esc(L(r.sortido))}</span>
+          <span class="revenda__minimo">${t('Mínimo', 'Minimum')}: ${r.minimo} ${r.minimo === 1 ? t('unidade', 'unit') : t('unidades', 'units')}${r.sortido ? `, ${esc(L(r.sortido))}` : ''}</span>
           <span class="revenda__precos"><span>${t('Preço de revenda', 'Wholesale price')}: <b data-revenda-preco="${r.id}">${CFG.api ? '…' : `<span class="por-confirmar">[${t('aparece quando o site for para o ar', 'shown when the site goes live')}]</span>`}</b></span>${r.pvp ? `<span>${t('PVP', 'RRP')}: ${euros(r.pvp)}</span>` : ''}</span>
         </span>
         <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}" data-minimo="${r.minimo}" data-nome="${esc(L(r.nome))}"></label>
