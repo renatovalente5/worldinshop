@@ -7,6 +7,8 @@ import { VERIFICACOES, foraDoGoogle } from './seo.mjs';
 const textosJs = () => JSON.stringify({
   juntou: t('Juntou ao cesto', 'Added to your bag'),
   verCesto: t('Ver o cesto', 'View bag'),
+  // o stock (16 dez 2026)
+  esgotado: t('Esgotado', 'Sold out'),
   remover: t('Tirar', 'Remove'),
   menos: t('Menos um', 'One less'),
   mais: t('Mais um', 'One more'),

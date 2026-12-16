@@ -72,6 +72,8 @@ export const ANO = 2026;
 /** A configuração da construção (o build.mjs preenche-a a partir da linha de comandos). */
 export const CFG = {
   lingua: 'pt', base: '', site: 'http://127.0.0.1:8987', previa: true, api: '', versao: '1',
+  // as linhas esgotadas quando se construiu (--stock=sim: o GET /stock do Worker das encomendas); null: não se sabe
+  esgotados: null,
 };
 
 export const LINGUAS = ['pt', 'en'];
@@ -126,6 +128,14 @@ export const eurosRedondo = (n) => (Number.isInteger(n) ? (emIngles() ? `€${n}
 /** O «[por confirmar: …]»: só aparece na pré-visualização (o testar.mjs não deixa ir para o ar com um). */
 export const porConfirmar = (o) => `<span class="por-confirmar">[${t('por confirmar', 'to be confirmed')}: ${esc(o)}]</span>`;
 export const temPreco = (p) => typeof p.preco === 'number';
+/** Os ids das linhas de uma peça no catálogo (a peça; ~tamanho; +opção; ~tamanho+opção), como os do cesto e do stock. */
+export const idsDasLinhas = (p) => {
+  const tams = p.tamanhos ? p.tamanhos.map((x) => `~${x.id}`) : [''];
+  const ops = p.opcoes ? p.opcoes.valores.map((x) => `+${x.id}`) : [''];
+  return tams.flatMap((a) => ops.map((o) => `${p.id}${a}${o}`));
+};
+/** A peça estava esgotada (todas as linhas) quando se construiu o site. O site.js confirma com o stock de agora. */
+export const esgotadaNoBuild = (p) => Boolean(CFG.esgotados && CFG.esgotados.size) && idsDasLinhas(p).every((id) => CFG.esgotados.has(id));
 /** O preço de uma peça, como se mostra (com «desde» quando há tamanhos). */
 export function preco(p) {
   if (!temPreco(p)) return porConfirmar(t('preço', 'price'));

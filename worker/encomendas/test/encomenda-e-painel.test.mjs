@@ -107,7 +107,7 @@ test('o painel: sem o segredo no Worker 503, com o errado 401, sem CORS; a saúd
   assert.equal(errado.status, 401);
   assert.equal((await pedir(worker, env, 'GET', '/painel/saude')).status, 401);
   const s = await painel(env, 'GET', '/saude');
-  assert.deepEqual(s.json, { ok: true, stripe: true, webhook: true, email: true, loja: true, catalogo: 'ok' });
+  assert.deepEqual(s.json, { ok: true, stripe: true, webhook: true, email: true, loja: true, stock: true, catalogo: 'ok' });
   assert.equal(s.headers.get('Access-Control-Allow-Origin'), null);
   const sem = await painel(envWorker({ STRIPE_SECRET_KEY: '', STORE_EMAIL: '' }), 'GET', '/saude');
   assert.equal(sem.json.stripe, false);

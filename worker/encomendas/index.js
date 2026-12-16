@@ -9,6 +9,7 @@
  *                             fica «expirou», sem emails.
  *   POST /stripe/webhook      os eventos da Stripe (a fonte da verdade do pagamento).
  *   /revenda/…                a revenda: o código por email, a entrada, os preços e o pedido (revenda.js).
+ *   GET  /stock               as linhas esgotadas (stock.js): o site diz «Esgotado» e não as junta ao cesto.
  *   /painel/…                 as rotas do painel, com o PAINEL_SEGREDO (painel.js).
  *
  * A base é o Worker de base (uma loja que já cobra pela Stripe): os objetos duráveis com escritas que conferem a
@@ -20,8 +21,8 @@
  * VARS (wrangler.toml, §9 do contrato): SITE_URL, ALLOWED_ORIGINS, CATALOGO_URL (opcional), LOGO_URL, FROM_EMAIL,
  * STRIPE_API_VERSION, ENSAIO. SEGREDOS (wrangler secret put, pelo stdin; nunca no repositório): STRIPE_SECRET_KEY,
  * STRIPE_WEBHOOK_SECRET, PAINEL_SEGREDO, STORE_EMAIL (o endereço da loja nunca vai para o repositório público),
- * REVENDA_SEGREDO e, no ensaio, também CATALOGO_URL. LIGAÇÕES: ORDERS (KV), ENCOMENDA e CONTADOR (objetos duráveis),
- * TRAVAO_CHECKOUT e TRAVAO_REVENDA (rate limits) e EMAIL.
+ * REVENDA_SEGREDO e, no ensaio, também CATALOGO_URL. LIGAÇÕES: ORDERS (KV), ENCOMENDA, CONTADOR e STOCK (objetos
+ * duráveis), TRAVAO_CHECKOUT e TRAVAO_REVENDA (rate limits) e EMAIL.
  */
 
 import { json, lerCorpoJson } from './http.js';
@@ -32,10 +33,13 @@ import { criarSessao, stripeFetch, verificarAssinatura, aplicarEvento, idDoEvent
 import { avisar, falhou, juntarAvisos, podeAvisarCliente, devolverAviso } from './email.js';
 import { rotaPainel } from './painel.js';
 import { rotaRevenda, ROTAS_REVENDA } from './revenda.js';
+import { reservarStock, libertarStock, acertarStock, esgotados } from './stock.js';
 import { erro } from '../../src/lib/regras.mjs';
 
-// Os objetos duráveis (objecto.js): cada encomenda e o contador (dos emails por endereço e dos códigos da revenda).
+// Os objetos duráveis (objecto.js): cada encomenda e o contador (dos emails por endereço e dos códigos da revenda); e o
+// do stock (stock.js).
 export { Encomenda, Contador } from './objecto.js';
+export { Stock } from './stock.js';
 
 const JANELA_DE_REENTREGA_SEGUNDOS = 3600;   // até quando vale pedir à Stripe que reentregue
 /* A reserva de um aviso (enc.avisando) deixa de valer ao fim disto: a entrega que a fez morreu antes de gravar. */
@@ -93,6 +97,13 @@ export async function travado(env, ip, qual = 'checkout') {
 
 /* ---------------------------------------------------------------- POST /checkout */
 
+/* O nome de uma linha do catálogo na língua do pedido (o português, se faltar o inglês; o id, se não estiver lá). */
+function nomeDaLinhaNoCatalogo(catalogo, id, lingua) {
+  const n = catalogo && catalogo.produtos && catalogo.produtos[id] && catalogo.produtos[id].nome;
+  if (!n) return id;
+  return (lingua === 'en' && n.en) || n.pt || id;
+}
+
 async function checkout(request, env, cors) {
   const { corpo, resposta } = await lerCorpoJson(request, cors);
   if (resposta) return resposta;
@@ -124,6 +135,22 @@ async function checkout(request, env, cors) {
   const termosPagina = `${siteUrl(env)}${lingua === 'en' ? '/en/terms/' : '/termos/'}`;
   const enc = criarEncomenda({ id, chave: novaChave(), pedido, catalogo, termosPagina, em });
 
+  /* O STOCK (§10): as peças contadas reservam-se antes de abrir a página da Stripe. Se uma já não chega, 409 com o que
+     falta (o site diz qual). Se o stock não responder (uma avaria), vende-se como antes: só uma falta a sério pára. */
+  let reservou = false;
+  try {
+    const r = await reservarStock(env, enc);
+    if (r && r.ok === false && Array.isArray(r.falta) && r.falta.length) {
+      const [primeira] = r.falta;
+      const nome = nomeDaLinhaNoCatalogo(catalogo, primeira.id, lingua);
+      return json({ erro: erro(primeira.ha > 0 ? 'poucas' : 'esgotado', lingua, { nome, n: primeira.ha }), campo: 'stock', esgotados: r.falta }, 409, cors);
+    }
+    reservou = Boolean(r && r.ok);
+  } catch (e) {
+    console.error('STOCK POR RESERVAR (a encomenda segue sem ele)', id, e.message);
+  }
+  const largarReserva = () => (reservou ? libertarStock(env, enc).catch((err) => console.error('reserva do stock por largar', id, err.message)) : null);
+
   // A sessão da Stripe primeiro, a encomenda depois: um pedido que a Stripe recuse não gasta escritas. E a pessoa só
   // recebe o endereço da página de pagamento com a encomenda já gravada: não paga uma encomenda que não existe.
   let sessao;
@@ -131,6 +158,7 @@ async function checkout(request, env, cors) {
     sessao = await criarSessao(env, enc, catalogo);
   } catch (e) {
     console.error('a Stripe não abriu a sessão', id, e.status, e.codigo, e.message);
+    await largarReserva();
     return json({ erro: erro('stripe', lingua) }, 502, cors);
   }
   enc.stripe = { ...(enc.stripe || {}), session_id: sessao.id };
@@ -142,6 +170,7 @@ async function checkout(request, env, cors) {
     // A página da Stripe fecha-se: ninguém paga uma encomenda que não ficou registada.
     await stripeFetch(env, `/checkout/sessions/${encodeURIComponent(sessao.id)}/expire`, { method: 'POST' })
       .catch((err) => console.error('a página da Stripe não fechou', id, sessao.id, err.status, err.message));
+    await largarReserva();
     return json({ erro: erro('registo', lingua) }, 503, cors);
   }
   return json({ encomenda: id, chave: enc.chave, url: sessao.url, total_cents: enc.total_cents }, 200, cors);
@@ -240,6 +269,8 @@ async function desistir(request, env, cors) {
     mudarEstado(x, 'expirou', { por: 'cliente', nota: 'Voltou da página de pagamento sem pagar.' });
     return {};
   });
+  // a reserva do stock sai já (sem esperar pelo «expired» da Stripe)
+  if (r.enc) await acertarStock(env, r.enc).catch((err) => console.error('stock por acertar (desistir)', e, err.message));
   return json({ estado: r.enc ? r.enc.estado : 'expirou' }, 200, cors);
 }
 
@@ -300,6 +331,16 @@ async function webhook(request, env) {
     return mudou ? { avisos, mudou } : { avisos, mudou, parar: true };
   }, { em });
   if (!r.enc) return new Response('sem encomenda');
+  /* O STOCK (§10) pelo estado de agora, mesmo quando o evento não mudou nada: uma entrega que falhou a meio acaba aqui.
+     Se não se acertar, a resposta é 500 (no fim, depois dos emails): a Stripe volta a entregar, e os emails já
+     mandados não se repetem. */
+  let stockPorAcertar = false;
+  try {
+    await acertarStock(env, r.enc);
+  } catch (e) {
+    stockPorAcertar = true;
+    console.error('STOCK POR ACERTAR', id, r.enc.estado, e.message);
+  }
   // O índice pi: quando se fica a saber o pagamento (é por ele que um reembolso chega cá).
   const pi = r.enc.stripe && r.enc.stripe.payment_intent;
   if (pi && (await env.ORDERS.get(`pi:${pi}`)) !== id) await env.ORDERS.put(`pi:${pi}`, id, { expirationTtl: TTL_ENCOMENDA });
@@ -377,6 +418,7 @@ async function webhook(request, env) {
      (2 minutos), a reserva velha deixa de valer e é ela que manda. A Stripe reentrega com intervalos crescentes durante
      dias, por isso o ciclo acaba sempre numa destas duas saídas. */
   if (emCurso) return new Response('aviso a ser enviado por outra entrega', { status: 503 });
+  if (stockPorAcertar) return new Response('stock por acertar', { status: 500 });
   // A marca do evento só quando houve efeitos que não se querem repetir (cada escrita conta) e nada ficou por mandar.
   if ((r.mudou || enviou) && !porMandar) await env.ORDERS.put(marca, '1', { expirationTtl: TTL_EVENTO });
   return new Response('ok');
@@ -384,7 +426,15 @@ async function webhook(request, env) {
 
 /* ---------------------------------------------------------------- o encaminhador */
 
-const PUBLICAS = Object.freeze(['/checkout', '/encomenda', '/encomenda/desistir', ...ROTAS_REVENDA]);
+const PUBLICAS = Object.freeze(['/checkout', '/encomenda', '/encomenda/desistir', '/stock', ...ROTAS_REVENDA]);
+
+/* GET /stock: as linhas esgotadas, para o site (e para o build, sem Origin). Guarda-se 15 s no browser. Se o stock não
+   responder, nada está esgotado (o /checkout confere outra vez). */
+async function stockDoSite(env, cors) {
+  let lista = [];
+  try { lista = await esgotados(env); } catch (e) { console.error('stock por ler', e.message); return json({ esgotados: [] }, 200, { ...cors, 'Cache-Control': 'no-store' }); }
+  return json({ esgotados: lista }, 200, { ...cors, 'Cache-Control': 'public, max-age=15', Vary: 'Origin' });
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -402,6 +452,7 @@ export default {
       if (caminho === '/checkout') return request.method === 'POST' ? await checkout(request, env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
       if (caminho === '/encomenda') return request.method === 'GET' ? await encomenda(url, env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
       if (caminho === '/encomenda/desistir') return request.method === 'POST' ? await desistir(request, env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
+      if (caminho === '/stock') return request.method === 'GET' ? await stockDoSite(env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
       if (ROTAS_REVENDA.includes(caminho)) {
         const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
         if (await travado(env, ip, 'revenda')) return json({ erro: erro('travao', url.searchParams.get('lingua')) }, 429, cors);

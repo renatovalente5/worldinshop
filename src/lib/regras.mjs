@@ -195,6 +195,8 @@ export const FRASES = Object.freeze({
   acima: ['A encomenda passa do peso que enviamos pelo site. Fale connosco pelo WhatsApp e combinamos o envio.', "This order is heavier than what we can send through the website. Talk to us on WhatsApp and we'll arrange the delivery."],
   'sem-zona': ['Pelo site não enviamos para esta morada. Fale connosco pelo WhatsApp.', "We can't send to this address through the website. Talk to us on WhatsApp."],
   precos: ['Os preços mudaram entretanto. Confirme o total e carregue outra vez em «Encomendar e pagar».', 'Prices have changed in the meantime. Check the total and press “Order and pay” again.'],
+  esgotado: ['«{nome}» esgotou entretanto. Tire essa peça do cesto para continuar.', '“{nome}” has just sold out. Remove it from your bag to continue.'],
+  poucas: ['De «{nome}» só há {n}. Mude a quantidade para continuar.', 'Only {n} left of “{nome}”. Change the quantity to continue.'],
   pedido: ['O pedido chegou incompleto. Recarregue a página e tente outra vez.', 'Something was missing from the request. Reload the page and try again.'],
   entrega: ['Escolha como quer receber a encomenda.', "Choose how you'd like to receive your order."],
   loja: ['Escolha a loja onde quer levantar a encomenda.', "Choose the shop where you'll collect your order."],

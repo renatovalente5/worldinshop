@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Encomenda, Contador } from '../objecto.js';
+import { Stock } from '../stock.js';
 import { contas } from '../../../src/lib/regras.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -93,6 +94,7 @@ export function envFalso(extra = {}) {
   const env = { ORDERS: kvFalso(), SITE_URL: SITE, ...extra };
   if (!('ENCOMENDA' in extra)) env.ENCOMENDA = objectosFalsos(Encomenda, env);
   if (!('CONTADOR' in extra)) env.CONTADOR = objectosFalsos(Contador, env);
+  if (!('STOCK' in extra)) env.STOCK = objectosFalsos(Stock, env);
   return env;
 }
 

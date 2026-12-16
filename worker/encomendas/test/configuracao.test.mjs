@@ -38,8 +38,8 @@ test('os nomes: worldinshop-encomendas e worldinshop-encomendas-ensaio, com o in
 test('as ligações que o código usa existem nos dois ambientes (não passam de cima para o ensaio)', () => {
   for (const [qual, p] of AMBIENTES) {
     assert.deepEqual(de(`${p}kv_namespaces`).map((x) => x.binding), ['ORDERS'], qual);
-    assert.deepEqual(de(`${p}durable_objects.bindings`).map((x) => [x.name, x.class_name]), [['ENCOMENDA', 'Encomenda'], ['CONTADOR', 'Contador']], qual);
-    assert.deepEqual(de(`${p}migrations`).flatMap((x) => x.new_sqlite_classes), ['Encomenda', 'Contador'], qual);
+    assert.deepEqual(de(`${p}durable_objects.bindings`).map((x) => [x.name, x.class_name]), [['ENCOMENDA', 'Encomenda'], ['CONTADOR', 'Contador'], ['STOCK', 'Stock']], qual);
+    assert.deepEqual(de(`${p}migrations`).map((x) => [x.tag, x.new_sqlite_classes]), [['v1', ['Encomenda', 'Contador']], ['v2', ['Stock']]], qual);
     assert.deepEqual(de(`${p}ratelimits`).map((x) => x.name), ['TRAVAO_CHECKOUT', 'TRAVAO_REVENDA'], qual);
     const [email] = de(`${p}send_email`);
     assert.equal(email.name, 'EMAIL', qual);
@@ -49,6 +49,7 @@ test('as ligações que o código usa existem nos dois ambientes (não passam de
   }
   assert.equal(typeof worker.Encomenda, 'function');
   assert.equal(typeof worker.Contador, 'function');
+  assert.equal(typeof worker.Stock, 'function');
 });
 
 // Até o domínio mudar, o site a sério está na pré-visualização (o workers.dev do worldinshop-site); no lançamento,

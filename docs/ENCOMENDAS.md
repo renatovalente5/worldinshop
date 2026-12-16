@@ -279,9 +279,40 @@ antes, o workers.dev do `worldinshop-site`), `ALLOWED_ORIGINS` (os dois: a pré-
 `STRIPE_WEBHOOK_SECRET`, `PAINEL_SEGREDO`, `STORE_EMAIL`, `REVENDA_SEGREDO`. No ensaio há também `CATALOGO_URL` e os
 seus próprios `PAINEL_SEGREDO` e `STORE_EMAIL` (a caixa de ensaio, nunca a da loja); `ENSAIO = "1"`.
 
-**Ligações:** KV `ORDERS`; o serviço `SITE` (o Worker `worldinshop-site`, para o catálogo); objetos duráveis `Encomenda` e `Contador` (SQLite, jurisdição UE); rate limits
+**Ligações:** KV `ORDERS`; o serviço `SITE` (o Worker `worldinshop-site`, para o catálogo); objetos duráveis `Encomenda`, `Contador` e `Stock` (SQLite, jurisdição UE; o `Stock` desde a migração `v2`); rate limits
 `TRAVAO_CHECKOUT` e `TRAVAO_REVENDA`; `send_email` `EMAIL` só com o `FROM_EMAIL`.
 
 **Eventos do webhook:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
 `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.requires_action`,
 `charge.refunded`.
+
+## 10. O stock (pedido da Brenda a 16 dez 2026)
+
+Quantas há de cada **linha do catálogo** (o id do §1: a peça, ou a variante `peça~tamanho+opção`). **Só se conta o que
+a loja contou:** uma linha sem número vende-se sempre, como antes. A 0, a peça fica no site com «Esgotado» (não sai).
+
+- **Onde vive:** num objeto durável só (`Stock`, o nome `loja`; `worker/encomendas/stock.js`): as contas
+  (`{ "<linha>": n }`, de 0 a 99999), as reservas das encomendas por pagar (`{ "<encomenda>": { linhas, ate } }`) e o
+  passo de cada encomenda (`enc:<id>`: `reservada`, `vendida`, `libertada` ou `reposta`). Um pedido de cada vez: a
+  última peça vai para um só.
+- **O ciclo de uma encomenda**, pelo estado dela (cada passo faz-se uma vez, por mais que se repita):
+  - `POST /checkout` **reserva** as linhas contadas antes de abrir a página da Stripe, por 41 minutos. Se uma já não
+    chega (as contas menos as reservas das outras), **409** `{ erro, campo: "stock", esgotados: [{ id, ha }] }`, com a
+    frase `esgotado` (««{nome}» esgotou entretanto. Tire essa peça do cesto para continuar.») ou `poucas` («De «{nome}» só há
+    {n}. Mude a quantidade para continuar.»), e nada se grava. Se o stock não responder (uma avaria), vende-se como
+    antes. A página da Stripe que não abre, ou a encomenda que não se grava, largam a reserva.
+  - `pendente` com a referência Multibanco: a reserva dura até a referência deixar de valer, mais uma hora (sem
+    validade, 8 dias).
+  - `paga`, `pronta`, `enviada`, `entregue` (pela Stripe ou marcada à mão no painel): **desconta** das contas (nunca
+    abaixo de 0) e a reserva sai.
+  - `expirou`, `falhou` (e o «desistir»): a reserva sai; as contas ficam.
+  - `anulada` ou `reembolsada`: antes de paga, a reserva sai; depois de paga, **volta às contas** o que se descontou.
+  - O webhook acerta o stock em cada entrega, mesmo sem mudança; se o stock falhar, responde 500 (a Stripe volta a
+    entregar; os emails já mandados não se repetem).
+- **`GET /stock`** (o site; CORS das `ALLOWED_ORIGINS`, e sem Origin para o build) → `{ esgotados: ["<linha>", …] }`:
+  as linhas contadas sem nada além do reservado. Sem as contas. `Cache-Control: public, max-age=15`; o Worker guarda a
+  resposta 10 s.
+- **Painel:** `GET /painel/stock` → `{ contas, reservado }`; `PUT /painel/stock` `{ mudancas: [{ id, antes, depois }],
+  por }` → `{ contas, reservado, ajustadas }`. `antes` é o que o painel tinha lido; se entretanto mudou (uma venda), a
+  mudança soma-se por cima (leu 5, escreveu 6, vendeu-se uma: ficam 5, e vem em `ajustadas`). `depois: null` deixa de
+  contar a linha. `/painel/saude` diz `stock: true` com a ligação.

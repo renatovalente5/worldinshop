@@ -10,6 +10,7 @@
  *   POST /painel/encomendas/<id>/reembolso { por }   pede à Stripe o reembolso do que falta devolver (o estado muda no
  *                                           webhook: charge.refunded → «reembolsada»)
  *   GET  /painel/revenda · PUT /painel/revenda/emails · PUT /painel/revenda/precos   (revenda.js)
+ *   GET  /painel/stock · PUT /painel/stock { mudancas: [{ id, antes, depois }], por }   (stock.js, §10)
  */
 
 import { json, lerCorpoJson } from './http.js';
@@ -19,6 +20,7 @@ import { rotaPainelRevenda } from './revenda.js';
 import { avisar } from './email.js';
 import { limpar } from './validar.js';
 import { stripeFetch } from './stripe.js';
+import { rotaPainelStock, acertarStock } from './stock.js';
 
 const POR_PAGINA = 200;
 /* As transições do painel que avisam o cliente (§7): «entregue» não manda nada (a pessoa levantou-a na loja). */
@@ -31,6 +33,7 @@ export async function rotaPainel(request, env, url, caminho) {
 
   const resto = caminho.slice('/painel'.length);
   if (resto === '/revenda' || resto.startsWith('/revenda/')) return rotaPainelRevenda(request, env, resto);
+  if (resto === '/stock') return rotaPainelStock(request, env, (r) => lerCorpoJson(r));
   if (resto === '/saude') return request.method === 'GET' ? saude(env) : json({ erro: 'Método não permitido.' }, 405);
   if (resto === '/encomendas') return request.method === 'GET' ? listar(env, url) : json({ erro: 'Método não permitido.' }, 405);
   const r = /^\/encomendas\/([^/]+)(?:\/(estado|nota|reembolso))?$/.exec(resto);
@@ -57,6 +60,7 @@ async function saude(env) {
     webhook: Boolean(env.STRIPE_WEBHOOK_SECRET),
     email: Boolean(env.EMAIL && typeof env.EMAIL.send === 'function' && String(env.FROM_EMAIL || '').trim()),
     loja: Boolean(String(env.STORE_EMAIL || '').trim()),
+    stock: Boolean(env.STOCK),
     catalogo: 'ok',
   };
   const lido = await lerCatalogo(env);
@@ -172,6 +176,8 @@ async function mudar(request, env, id) {
   if (r.razao) return json({ erro: r.razao }, 409);
 
   if (antes.estado === 'pendente') await fecharPaginaDaStripe(env, id, antes.sessao, antes.pi);
+  // o stock pelo estado novo (§10): paga à mão desconta; anulada liberta a reserva, ou repõe o que se tinha descontado
+  await acertarStock(env, r.enc).catch((e) => console.error('STOCK POR ACERTAR (painel)', id, r.enc.estado, e.message));
   let enc = r.enc;
   // Um email que falhe não desfaz a mudança (a loja pediu-a): fica registado em `avisos`, e o painel mostra-o.
   if (avisarCliente && AVISAM.includes(novo)) {

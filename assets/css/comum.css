@@ -80,9 +80,12 @@ main { display: block; outline: none; }
 
 /* ——— o cartão de uma peça (cada proposta pinta o seu) ——— */
 .cartao { display: grid; grid-template-columns: minmax(0, 1fr); text-decoration: none; color: inherit; min-width: 0; }
-.cartao__foto { display: block; aspect-ratio: 1; overflow: hidden; background: var(--fundo-2); border-radius: var(--raio); }
+.cartao__foto { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--fundo-2); border-radius: var(--raio); }
 .cartao__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .cartao:hover .cartao__foto img { transform: scale(1.035); }
+/* esgotada (o stock): a etiqueta por cima da fotografia, e a fotografia mais apagada */
+.cartao__esgotado { position: absolute; left: 10px; top: 10px; padding: 4px 10px; background: var(--fundo); color: var(--tinta); font-size: .8125rem; font-weight: 700; line-height: 1.3; border-radius: 999px; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.cartao:has(.cartao__esgotado:not([hidden])) .cartao__foto img { opacity: .6; }
 .cartao__texto { display: grid; gap: 2px; padding-top: 10px; min-width: 0; }
 .cartao__nome { font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
 .cartao__marca { font-size: .8125rem; color: var(--suave); }
@@ -138,6 +141,10 @@ main { display: block; outline: none; }
 .tamanho input:checked + span { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); font-weight: 700; }
 .tamanho input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
 .ficha__juntar { flex: 1 1 200px; }
+.ficha__juntar:disabled { background: var(--fundo-2); color: var(--suave); border-color: var(--linha); cursor: not-allowed; filter: none; }
+.ficha__juntar:disabled .icone { display: none; }
+.quantidade :disabled { opacity: .45; cursor: not-allowed; }
+.tamanho--esgotado span { color: var(--suave); text-decoration: line-through; text-decoration-thickness: 1px; }
 .ficha__consulta { margin: 4px 0 14px; color: var(--suave); font-size: .9375rem; }
 .ficha__perguntar { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 360px; }
 .ficha__perguntar .icone { width: 22px; height: 22px; }
@@ -167,7 +174,7 @@ main { display: block; outline: none; }
 .campo--erro input, .campo--erro select { border-color: #b3261e; outline: 2px solid #b3261e; }
 /* a encomenda: o aviso de cima (o pagamento que não se concluiu, uma recusa do Worker) e o do resumo (portes que não se
    calculam: o WhatsApp) */
-.encomenda__aviso, .resumo__aviso { padding: 12px 14px; border-radius: var(--raio-botao); background: #fff3c4; color: #3d2e00; font-size: .9375rem; line-height: 1.45; }
+.encomenda__aviso, .resumo__aviso, .cesto__aviso { padding: 12px 14px; border-radius: var(--raio-botao); background: #fff3c4; color: #3d2e00; font-size: .9375rem; line-height: 1.45; }
 .encomenda__aviso a, .resumo__aviso a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .encomenda [data-encomendar]:disabled { opacity: .55; cursor: not-allowed; }
 /* o obrigado */
@@ -196,6 +203,8 @@ main { display: block; outline: none; }
 .cesto__nome { grid-area: nome; display: grid; gap: 2px; min-width: 0; }
 .cesto__nome a { font-weight: 600; text-decoration: none; }
 .cesto__nome small { color: var(--suave); }
+.cesto__esgotado { font-style: normal; font-size: .875rem; font-weight: 600; color: #b3261e; }
+.cesto__item--esgotado .cesto__foto img { opacity: .6; }
 .cesto__item .quantidade { grid-area: q; justify-self: start; }
 .cesto__total { grid-area: total; justify-self: end; }
 .cesto__tirar { grid-area: tirar; justify-self: end; display: grid; place-items: center; width: 36px; height: 36px; border: 0; background: none; cursor: pointer; color: var(--suave); }

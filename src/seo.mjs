@@ -3,7 +3,7 @@
 // e os dados estruturados (a loja, as duas lojas de Albufeira, as peças e as migalhas). Os códigos são públicos por
 // natureza (a meta-etiqueta, o BingSiteAuth.xml e o ficheiro da chave estão no site); o do Bing é o da conta do Renato,
 // o mesmo em todos os sites dele.
-import { CFG, MARCA, CATEGORIAS, PAISES_UE, L, t, url, asset, absoluto, fotoJpg, instagramUrl, temPreco, HTML_LANG } from './util.mjs';
+import { CFG, MARCA, CATEGORIAS, PAISES_UE, L, t, url, asset, absoluto, fotoJpg, instagramUrl, temPreco, HTML_LANG, esgotadaNoBuild } from './util.mjs';
 
 export const VERIFICACOES = Object.freeze({
   // a propriedade https://worldinshop.pt/ no Search Console do Renato (a meta vai só nas duas páginas iniciais)
@@ -70,15 +70,16 @@ export const migalhas = (itens) => ({
 const migalhasDaCategoria = (c) => [[t('Loja', 'Shop'), '/loja/'], [L(c.nome), `/loja/${c.id}/`]];
 export const ldCategoria = (c) => [migalhas(migalhasDaCategoria(c))];
 
-/** Uma peça: o produto com a oferta (o preço, sempre em stock, nova, vendida pela loja) e as migalhas. As peças sob
+/** Uma peça: o produto com a oferta (o preço, a disponibilidade, nova, vendida pela loja) e as migalhas. As peças sob
  * consulta não levam produto (não têm um preço para pagar no site); as que têm tamanhos com preços diferentes levam o
- * intervalo de preços (AggregateOffer). */
+ * intervalo de preços (AggregateOffer). A disponibilidade: «esgotada» se todas as linhas estavam esgotadas quando se
+ * construiu (--stock=sim); o site.js acerta-a com o stock de agora. */
 export function ldProduto(p, nome) {
   const c = CATEGORIAS.find((x) => x.id === p.categoria);
   const caminho = `/produto/${p.id}/`;
   const ld = [migalhas([...migalhasDaCategoria(c), [nome, caminho]])];
   if (p.sobConsulta || !temPreco(p)) return ld;
-  const comum = { priceCurrency: 'EUR', availability: `${SCHEMA}/InStock`, itemCondition: `${SCHEMA}/NewCondition`, url: pagina(caminho), seller: { '@id': idDaLoja() }, hasMerchantReturnPolicy: devolucoes() };
+  const comum = { priceCurrency: 'EUR', availability: `${SCHEMA}/${esgotadaNoBuild(p) ? 'OutOfStock' : 'InStock'}`, itemCondition: `${SCHEMA}/NewCondition`, url: pagina(caminho), seller: { '@id': idDaLoja() }, hasMerchantReturnPolicy: devolucoes() };
   const precos = (p.tamanhos || []).map((x) => x.preco);
   const offers = p.desde && precos.length
     ? { '@type': 'AggregateOffer', ...comum, lowPrice: Math.min(...precos).toFixed(2), highPrice: Math.max(...precos).toFixed(2), offerCount: precos.length * (p.opcoes?.valores.length || 1) }

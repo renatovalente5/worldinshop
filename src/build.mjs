@@ -4,6 +4,8 @@
 //   node src/build.mjs --saida=_site --site=https://… [--api=https://…] [--previa=nao] [--versao=…]
 // --api: o endereço do Worker das encomendas (sem ele, a encomenda e a revenda só mostram o aviso da pré-visualização).
 // --previa=nao: aberto ao Google (sem noindex, o robots.txt aberto e o mapa do site).
+// --stock=sim: lê as peças esgotadas no Worker das encomendas (GET /stock), para os cartões e os dados estruturados
+// saírem já certos; se não responder, o site sai sem elas (o site.js acerta-as no browser).
 import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -29,6 +31,18 @@ CFG.api = (args.api || '').replace(/\/$/, '');
 CFG.versao = args.versao || String(Date.now()).slice(-6);
 CFG.previa = args.previa !== 'nao';
 const saida = args.saida || '_site';
+
+if (args.stock === 'sim' && CFG.api) {
+  try {
+    const r = await fetch(`${CFG.api}/stock`, { signal: AbortSignal.timeout(10_000) });
+    const j = r.ok ? await r.json() : null;
+    if (!j || !Array.isArray(j.esgotados)) throw new Error(`resposta ${r.status}`);
+    CFG.esgotados = new Set(j.esgotados.filter((x) => typeof x === 'string'));
+    console.log(`stock: ${CFG.esgotados.size} linhas esgotadas`);
+  } catch (e) {
+    console.log(`::warning title=Stock::Não li o stock (${e.message}): o site sai sem as peças esgotadas; o browser acerta-as.`);
+  }
+}
 
 if (existsSync(saida)) rmSync(saida, { recursive: true, force: true });
 mkdirSync(saida, { recursive: true });

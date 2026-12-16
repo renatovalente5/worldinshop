@@ -50,6 +50,50 @@
   let catalogoPromessa;
   const catalogo = () => (catalogoPromessa ||= fetch(document.body.dataset.catalogo).then((r) => r.json()).catch(() => ({})));
 
+  // ——— o stock: as linhas esgotadas (GET /stock do Worker das encomendas; docs/ENCOMENDAS.md, §10) ———
+  // Um Set dos ids, ou null se não se sabe (sem data-api, na pré-visualização, ou sem rede): aí fica o que o build deixou.
+  // As que o /checkout disse que esgotaram entretanto ficam um minuto neste separador (o GET /stock guarda-se 15 s).
+  const SOUBE = 'wis-esgotados';
+  let esgotadosPromessa;
+  const esgotados = (fresco = false) => {
+    if (fresco) esgotadosPromessa = null;
+    const api = document.body.dataset.api || '';
+    if (!api) return Promise.resolve(null);
+    return (esgotadosPromessa ||= fetch(`${api}/stock`, fresco ? { cache: 'no-store' } : {})
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => {
+        const s = new Set(Array.isArray(j.esgotados) ? j.esgotados : []);
+        try {
+          const x = JSON.parse(sessionStorage.getItem(SOUBE) || 'null');
+          if (x && x.ate > Date.now() && Array.isArray(x.ids)) x.ids.forEach((id) => s.add(id));
+        } catch { /* sem armazenamento */ }
+        return s;
+      })
+      .catch(() => null));
+  };
+  const soubeEsgotados = (ids) => {
+    try { sessionStorage.setItem(SOUBE, JSON.stringify({ ids, ate: Date.now() + 60_000 })); } catch { /* sem armazenamento */ }
+    esgotadosPromessa = esgotados().then((s) => { const n = new Set(s || []); ids.forEach((id) => n.add(id)); return n; });
+  };
+  // os cartões: «Esgotado» quando todas as linhas da peça estão esgotadas
+  const marcarCartoes = () => {
+    const cartoes = $$('[data-peca]');
+    if (!cartoes.length) return;
+    esgotados().then((fora) => {
+      if (!fora) return;
+      const pinta = (cat) => cartoes.forEach((c) => {
+        const id = c.dataset.peca;
+        // as linhas que se compram (a peça com tamanhos ou opções está no catálogo sem preço: compram-se as variantes)
+        const linhas = Object.keys(cat).filter((k) => (k === id || k.startsWith(`${id}~`) || k.startsWith(`${id}+`)) && cat[k] && cat[k].p != null);
+        const e = $('[data-esgotado]', c);
+        if (e) e.hidden = !(linhas.length && linhas.every((k) => fora.has(k)));
+      });
+      if (!fora.size) pinta({});
+      else catalogo().then(pinta);
+    });
+  };
+  marcarCartoes();
+
   // ——— a quantidade (− n +) ———
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-menos], [data-mais]');
@@ -62,13 +106,54 @@
     i.dispatchEvent(new Event('change', { bubbles: true }));
   });
 
+  // ——— a ficha: a linha escolhida (a peça, e o tamanho e a opção) ———
+  const idDaFicha = (f, troca = {}) => {
+    const tam = troca.tamanho ?? $('input[name="tamanho"]:checked', f)?.value;
+    const op = troca.opcao ?? $('input[name="opcao"]:checked', f)?.value;
+    return f.dataset.id + (tam ? `~${tam}` : '') + (op ? `+${op}` : '');
+  };
+  // esgotada: o botão diz «Esgotado» e não junta; a pastilha que levaria a uma esgotada fica riscada (escolhe-se na
+  // mesma, para se ver); e os dados estruturados da página dizem se ainda há alguma
+  const stockDaFicha = (f, fora) => {
+    const botao = $('button[type="submit"]', f);
+    const rotulo = botao && $('span', botao);
+    if (!rotulo) return;
+    rotulo.dataset.texto ||= rotulo.textContent;
+    const esgotada = fora.has(idDaFicha(f));
+    botao.disabled = esgotada;
+    rotulo.textContent = esgotada ? T.esgotado : rotulo.dataset.texto;
+    $$('[data-quantidade] button, [data-quantidade] input', f).forEach((x) => { x.disabled = esgotada; });
+    $$('input[name="tamanho"], input[name="opcao"]', f).forEach((i) => i.closest('.tamanho')?.classList.toggle('tamanho--esgotado', fora.has(idDaFicha(f, { [i.name]: i.value }))));
+    const tams = $$('input[name="tamanho"]', f).map((i) => `~${i.value}`);
+    const ops = $$('input[name="opcao"]', f).map((i) => `+${i.value}`);
+    const todas = (tams.length ? tams : ['']).flatMap((a) => (ops.length ? ops : ['']).map((o) => f.dataset.id + a + o));
+    const disponivel = `https://schema.org/${todas.every((id) => fora.has(id)) ? 'OutOfStock' : 'InStock'}`;
+    $$('script[type="application/ld+json"]').forEach((s) => {
+      try {
+        const ld = JSON.parse(s.textContent);
+        if (ld['@type'] !== 'Product' || !ld.offers || ld.offers.availability === disponivel) return;
+        ld.offers.availability = disponivel;
+        s.textContent = JSON.stringify(ld);
+      } catch { /* não é o do produto */ }
+    });
+  };
+  const fichas = $$('form[data-juntar]');
+  if (fichas.length) {
+    esgotados().then((fora) => {
+      if (!fora) return;
+      fichas.forEach((f) => {
+        stockDaFicha(f, fora);
+        f.addEventListener('change', (e) => { if (e.target.name === 'tamanho' || e.target.name === 'opcao') stockDaFicha(f, fora); });
+      });
+    });
+  }
+
   // ——— juntar ao cesto (a ficha) ———
   $$('form[data-juntar]').forEach((f) => f.addEventListener('submit', (e) => {
     e.preventDefault();
+    if ($('button[type="submit"]', f)?.disabled) return;
     const q = Math.max(1, Math.min(20, parseInt(f.q.value, 10) || 1));
-    const tam = $('input[name="tamanho"]:checked', f);
-    const op = $('input[name="opcao"]:checked', f);
-    const id = f.dataset.id + (tam ? `~${tam.value}` : '') + (op ? `+${op.value}` : '');
+    const id = idDaFicha(f);
     const c = lerCesto();
     const x = c.find((y) => y.id === id);
     if (x) x.q = Math.min(99, x.q + q); else c.push({ id, q });
@@ -89,16 +174,21 @@
   function desenharCesto() {
     const raizCesto = $('[data-cesto]');
     if (!raizCesto) return;
-    catalogo().then((cat) => {
+    Promise.all([catalogo(), esgotados()]).then(([cat, fora]) => {
       const c = lerCesto().filter((x) => cat[x.id] && cat[x.id].p != null);
       $('[data-cesto-vazio]', raizCesto).hidden = c.length > 0;
       $('[data-cesto-cheio]', raizCesto).hidden = c.length === 0;
       if (!c.length) return;
+      // uma linha esgotada não segue para a encomenda: diz-se qual, e o «Finalizar» só volta sem ela
+      const esgotada = (id) => Boolean(fora && fora.has(id));
+      const algumaEsgotada = c.some((x) => esgotada(x.id));
+      $('[data-cesto-esgotado]', raizCesto).hidden = !algumaEsgotada;
+      $('[data-cesto-seguir]', raizCesto).hidden = algumaEsgotada;
       $('[data-cesto-lista]', raizCesto).innerHTML = c.map((x) => {
         const p = cat[x.id];
-        return `<li class="cesto__item" data-item="${escHtml(x.id)}">
+        return `<li class="cesto__item${esgotada(x.id) ? ' cesto__item--esgotado' : ''}" data-item="${escHtml(x.id)}">
           <a class="cesto__foto" href="${p.u}"><img src="${p.f}" alt="" width="96" height="96" loading="lazy"></a>
-          <div class="cesto__nome"><a href="${p.u}">${escHtml(p.n)}</a><small>${euros(p.p)}</small></div>
+          <div class="cesto__nome"><a href="${p.u}">${escHtml(p.n)}</a><small>${euros(p.p)}</small>${esgotada(x.id) ? `<em class="cesto__esgotado">${T.esgotado}</em>` : ''}</div>
           <div class="quantidade quantidade--pequena" data-quantidade>
             <button type="button" data-menos aria-label="${T.menos}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             <input type="number" min="1" max="99" value="${x.q}" inputmode="numeric" aria-label="${escHtml(p.n)}">
@@ -224,7 +314,7 @@
       const i = $('input, select', c);
       if (i) i.focus();
     };
-    E.desenhar = () => carregarLoja().then(({ regras, catalogo }) => {
+    E.desenhar = () => Promise.all([carregarLoja(), esgotados()]).then(([{ regras, catalogo }, fora]) => {
       const linhas = lerCesto().filter((x) => catalogo.produtos[x.id]).map((x) => ({ id: x.id, qtd: Math.min(regras.LIMITES.qtd, x.q) }));
       if (!linhas.length) { location.replace(document.body.dataset.cestoUrl); return; }
       const entrega = escolha('entrega');
@@ -242,12 +332,15 @@
       else if (p.estado === 'sem-zona' && entrega === 'ctt' && !regras.codigoPostalPt(valor('codigoPostal'))) portes = gratisAcima ? T.gratis : `<small>${T.portesCodigo}</small>`;
       else if (p.estado === 'sem-zona' && entrega === 'ue' && !valor('pais')) portes = `<small>${T.portesPais}</small>`;
       else { portes = '—'; parar = regras.erro(p.estado || 'sem-zona', LINGUA); }
+      // uma linha esgotada (o stock): volta-se ao cesto para a tirar
+      const esgotada = fora ? c.linhas.find((l) => fora.has(l.id)) : null;
       $('[data-resumo-portes]', E).innerHTML = portes;
       $('[data-resumo-total]', E).textContent = c.total_cents != null ? eurosC(c.total_cents)
         : portes === T.gratis ? eurosC(c.subtotal_cents) : parar ? '—' : `${eurosC(c.subtotal_cents)} ${T.aConfirmar}`;
-      resumoAviso.innerHTML = parar ? `${escHtml(parar)} <a href="${escHtml(document.body.dataset.whatsappUrl)}" target="_blank" rel="noopener">${T.whatsapp}</a>` : '';
-      resumoAviso.hidden = !parar;
-      botao.disabled = Boolean(parar) || botao.hasAttribute('aria-busy');
+      resumoAviso.innerHTML = esgotada ? `${escHtml(regras.erro('esgotado', LINGUA, { nome: esgotada.nome }))} <a href="${escHtml(document.body.dataset.cestoUrl)}">${T.verCesto}</a>`
+        : parar ? `${escHtml(parar)} <a href="${escHtml(document.body.dataset.whatsappUrl)}" target="_blank" rel="noopener">${T.whatsapp}</a>` : '';
+      resumoAviso.hidden = !esgotada && !parar;
+      botao.disabled = Boolean(esgotada) || Boolean(parar) || botao.hasAttribute('aria-busy');
       const ctt = $('[data-entrega-preco="ctt"]', E);
       if (ctt) {
         ctt.dataset.original ||= ctt.innerHTML;
@@ -302,6 +395,15 @@
         if (ok && j.url) {
           separador.gravar(PAGAMENTO, { e: j.encomenda, c: j.chave });
           location.href = j.url;
+          return;
+        }
+        // o stock: uma peça esgotou entretanto (o resumo passa a dizê-lo e a parar), ou há menos do que se pede
+        if (status === 409 && j.campo === 'stock') {
+          const fora = (Array.isArray(j.esgotados) ? j.esgotados : []).filter((x) => x && x.ha === 0).map((x) => x.id);
+          if (fora.length) soubeEsgotados(fora);
+          pronto();
+          mostrarAviso(fora.length ? '' : `${escHtml(j.erro || T.semRede)} <a href="${escHtml(document.body.dataset.cestoUrl)}">${T.verCesto}</a>`);
+          if (fora.length) resumoAviso.scrollIntoView({ block: 'nearest', behavior: reduzir.matches ? 'auto' : 'smooth' });
           return;
         }
         // os preços ou os portes mudaram entretanto: refazer as contas com o catálogo novo
@@ -623,6 +725,7 @@
       const lingua = $('[data-lingua]', doc)?.getAttribute('href');
       if (lingua) $$('[data-lingua]').forEach((a) => a.setAttribute('href', lingua));
       document.title = doc.title;
+      marcarCartoes();
       if (empurrar) history.pushState({ loja: true }, '', href);
     } catch { location.href = href; }
   };

@@ -9,7 +9,8 @@
 # aberto com o Sitemap e o sitemap.xml com as datas do git (por isso o checkout traz a história toda: fetch-depth: 0).
 # Depois de publicar uma mudança grande, à mão: node scripts/indexnow.mjs (avisa o Bing; o Google lê o sitemap).
 # Os PAGAMENTOS: o build leva o --api do Worker das encomendas (docs/ENCOMENDAS.md), e o «Conferir o que sai» pára a
-# publicação se ele faltar (sem ele, o botão de pagar só mostrava o aviso).
+# publicação se ele faltar (sem ele, o botão de pagar só mostrava o aviso). Com --stock=sim, lê lá as peças esgotadas
+# (§10): os cartões e os dados estruturados saem já com elas (o browser acerta-as depois, com o stock de agora).
 #
 # As fotografias (media/fotos/) e o vídeo da capa (media/videos/, o que diz o content/capa.json) passam a versões para a
 # web em .cache/, que fica entre publicações (actions/cache): só se refaz o que mudou. O ffmpeg só se instala quando há
@@ -88,7 +89,7 @@ jobs:
           set -euo pipefail
           test -n "${SITE_URL:-}" || { echo "::error title=Publicação::Falta a variável SITE_URL do repositório."; exit 1; }
           PREVIA=sim; if [ "${ABERTO:-}" = "sim" ]; then PREVIA=nao; fi
-          node src/build.mjs --site="$SITE_URL" --api=https://worldinshop-encomendas.renato-lima-valente-dcb.workers.dev --previa="$PREVIA" --saida=_site --versao="$(git rev-parse --short HEAD)"
+          node src/build.mjs --site="$SITE_URL" --api=https://worldinshop-encomendas.renato-lima-valente-dcb.workers.dev --previa="$PREVIA" --stock=sim --saida=_site --versao="$(git rev-parse --short HEAD)"
       - name: Conferir o que sai
         env:
           SITE_URL: ${{ vars.SITE_URL }}

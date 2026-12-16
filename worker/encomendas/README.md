@@ -22,14 +22,16 @@ o levantamento nas duas lojas, os portes por peso (continente, ilhas e União Eu
   duas entregas ao mesmo tempo nunca mandam o mesmo email duas vezes. Se um email falhar, responde 500 e a Stripe volta
   a entregar; só se repete o que falhou.
 - `/revenda/codigo`, `/revenda/entrar`, `/revenda/precos`, `/revenda/pedido`: a revenda (§8).
+- `GET /stock`: as linhas esgotadas, para o site dizer «Esgotado» (§10). O `/checkout` reserva as peças contadas; o
+  pagamento desconta-as; o que fica por pagar liberta-as; anulada ou reembolsada depois de paga, voltam.
 - `/painel/…` (`Authorization: Bearer <PAINEL_SEGREDO>`): a saúde, a lista, a ficha, mudar o estado, as notas, o
-  reembolso e a revenda (a lista dos emails, os preços e os pedidos).
+  reembolso, a revenda (a lista dos emails, os preços e os pedidos) e o stock (ler e mudar as contas).
 
 A verdade de cada encomenda está num objeto durável na UE, com escritas que conferem a versão; o KV `ORDERS` é a cópia
 que serve a lista, e guarda a revenda. Os emails vão pela Cloudflare (Email Sending, binding `EMAIL`): ao cliente na
 língua da encomenda, à loja sempre em português.
 
-Ficheiros: `index.js` (as rotas, o CORS, os travões, o checkout, o webhook), `validar.js`, `catalogo.js`,
+Ficheiros: `index.js` (as rotas, o CORS, os travões, o checkout, o webhook), `stock.js` (o stock e o objeto dele), `validar.js`, `catalogo.js`,
 `encomenda.js`, `objecto.js` (os objetos duráveis), `stripe.js`, `email.js` + `email-html.js`, `painel.js`,
 `revenda.js`, `http.js`. Sem dependências npm.
 

@@ -5,6 +5,7 @@ import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import {
   MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, textoDe, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
   produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES, PAISES_UE, PAGAMENTOS,
+  esgotadaNoBuild,
 } from './util.mjs';
 import { emailHtml } from './legal.mjs';
 
@@ -27,8 +28,11 @@ export const urlDe = (p) => url(`/produto/${p.id}/`);
 /** O cartão de uma peça: o cartão inteiro é a ligação para a ficha. */
 export function cartao(p, { sizes = '(min-width: 1100px) 25vw, 50vw', classe = 'cartao', eager = false } = {}) {
   const cat = categoria(p.categoria);
-  return `<a class="${classe}" href="${urlDe(p)}" style="--cor:${cat.cor}">
-  <span class="${classe}__foto">${foto(p.fotos[0], { alt: '', sizes, eager })}</span>
+  // o «Esgotado» (stock, 16 dez 2026): o site.js mostra-o quando todas as linhas da peça estão esgotadas
+  const vende = !p.sobConsulta && temPreco(p);
+  const esgotado = vende ? `<span class="${classe}__esgotado" data-esgotado${esgotadaNoBuild(p) ? '' : ' hidden'}>${t('Esgotado', 'Sold out')}</span>` : '';
+  return `<a class="${classe}" href="${urlDe(p)}" style="--cor:${cat.cor}"${vende ? ` data-peca="${p.id}"` : ''}>
+  <span class="${classe}__foto">${foto(p.fotos[0], { alt: '', sizes, eager })}${esgotado}</span>
   <span class="${classe}__texto">
     <span class="${classe}__nome">${esc(nomeDe(p))}</span>
     ${p.marca ? `<span class="${classe}__marca">${esc(p.marca)}</span>` : ''}
@@ -117,7 +121,8 @@ export const cestoCorpo = () => `<div class="cesto" data-cesto>
     <aside class="cesto__resumo">
       <p class="cesto__linha"><span>${t('Subtotal', 'Subtotal')}</span><b data-cesto-subtotal></b></p>
       <p class="cesto__portes" data-cesto-portes></p>
-      <a class="botao botao--largo" href="${url('/encomenda/')}">${t('Finalizar encomenda', 'Checkout')}</a>
+      <p class="cesto__aviso" data-cesto-esgotado hidden>${t('Há peças esgotadas no cesto: tire-as para continuar.', 'Some items in your bag are sold out: remove them to continue.')}</p>
+      <a class="botao botao--largo" href="${url('/encomenda/')}" data-cesto-seguir>${t('Finalizar encomenda', 'Checkout')}</a>
       <a class="cesto__continuar" href="${url('/loja/')}">${t('Continuar a comprar', 'Continue shopping')}</a>
       <button type="button" class="cesto__partilhar" data-cesto-partilhar>${icone('partilhar')}<span>${t('Partilhar o cesto', 'Share this bag')}</span></button>
     </aside>
