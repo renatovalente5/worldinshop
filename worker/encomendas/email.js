@@ -483,12 +483,12 @@ const R = {
   pt: {
     codigo: { assunto: (c) => `Código da revenda World In Shop: ${c}`, titulo: 'O seu código', frase: 'Use este código para entrar na revenda. Vale 15 minutos.', rotulo: 'Código', ignorar: 'Se não pediu este código, pode ignorar este email.' },
     copia: { assunto: (id) => `O seu pedido de revenda ${id}`, titulo: 'Pedido de revenda', frase: 'Recebemos o seu pedido. Respondemos por email para o confirmar e combinar o pagamento.' },
-    pedido: 'Pedido', notas: 'NOTAS', estimado: 'Total estimado', rodape: (d) => `Recebeu este email porque usou a revenda em ${d}.`,
+    pedido: 'Pedido', notas: 'NOTAS', estimado: 'Total estimado, sem IVA', rodape: (d) => `Recebeu este email porque usou a revenda em ${d}.`,
   },
   en: {
     codigo: { assunto: (c) => `World In Shop wholesale code: ${c}`, titulo: 'Your code', frase: "Use this code to sign in to wholesale. It's valid for 15 minutes.", rotulo: 'Code', ignorar: "If you didn't ask for this code, you can ignore this email." },
     copia: { assunto: (id) => `Your wholesale order ${id}`, titulo: 'Wholesale order', frase: "We've received your order. We'll reply by email to confirm it and arrange payment." },
-    pedido: 'Order', notas: 'NOTES', estimado: 'Estimated total', rodape: (d) => `You're receiving this email because you used wholesale at ${d}.`,
+    pedido: 'Order', notas: 'NOTES', estimado: 'Estimated total, excluding VAT', rodape: (d) => `You're receiving this email because you used wholesale at ${d}.`,
   },
 };
 

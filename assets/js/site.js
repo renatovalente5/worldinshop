@@ -442,7 +442,7 @@
         if (!ok) return;
         $$('[data-revenda-preco]', R).forEach((b) => {
           const c = j.precos && j.precos[b.dataset.revendaPreco];
-          b.textContent = Number.isInteger(c) ? eurosC(c) : '—';
+          b.textContent = Number.isInteger(c) ? `${eurosC(c)} ${T.maisIva}` : T.sobConsulta;
         });
       }).catch(() => avisar(escHtml(T.semRede)));
     };

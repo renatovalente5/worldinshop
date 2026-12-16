@@ -18,6 +18,9 @@ const textosJs = () => JSON.stringify({
   vazio: t('O cesto está vazio.', 'Your bag is empty.'),
   falta: t('Falta preencher', 'Please fill in'),
   ola: t('Olá, {e}. Estes são os preços de revenda.', 'Hello, {e}. These are the wholesale prices.'),
+  // os preços de revenda são sem IVA (a Brenda, 16 dez); uma peça sem preço diz-se «sob consulta»
+  maisIva: t('+ IVA', '+ VAT'),
+  sobConsulta: t('sob consulta', 'on request'),
   codigoEnviado: CFG.api ? t('Se o email {e} estiver autorizado, o código chega lá daqui a pouco.', 'If {e} is authorised, the code will arrive there shortly.') : t('Na versão final, o código chega a {e}.', 'In the final version, the code is sent to {e}.'),
   pedidoEnviado: t('Pedido {p} enviado. Respondemos por email.', 'Order {p} sent. We will reply by email.'),
   semRede: t('Não foi possível ligar (sem internet?). Tente outra vez daqui a pouco.', 'Could not connect (no internet?). Please try again shortly.'),

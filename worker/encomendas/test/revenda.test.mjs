@@ -138,7 +138,7 @@ test('o pedido: os mínimos, o 0, as notas; grava-se e vai à loja (com os preç
   assert.equal(loja.subject, `Pedido de revenda ${ok.json.pedido} — Loja do Porto`);
   assert.equal(loja.replyTo, REVENDEDOR);
   assert.match(loja.text, /12 × Brincos grandes \(12 × 4,20 €\) — 50,40 €/);
-  assert.match(loja.text, /Total estimado: 85,40 €/);
+  assert.match(loja.text, /Total estimado, sem IVA: 85,40 €/);
   assert.match(loja.text, /Mostly blue, please\./);
   assert.match(loja.text, /Língua: inglês/);
   const copia = env.EMAIL.enviados.filter((m) => m.to === REVENDEDOR).at(-1);
