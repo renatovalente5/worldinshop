@@ -255,7 +255,7 @@ export const loja = (l, { classe = 'loja-cartao', sizes = '(min-width: 900px) 40
 </article>`;
 export const LOJAS_TEXTO = () => ({
   titulo: t('As nossas lojas', 'Our shops'),
-  frase: t('Produtos portugueses, artesanato, CDs de fado e comércio justo, em duas lojas em Albufeira.', 'Portuguese products, crafts, fado CDs and fair trade, in two shops in Albufeira.'),
+  frase: t('Produtos portugueses e do mundo, comércio justo. Visite as duas lojas em Albufeira.', 'Products from Portugal and around the world, fair trade. Visit our two shops in Albufeira.'),
 });
 export const lojasCorpo = () => `<div class="lojas">
   ${MARCA.lojas.map((l) => loja(l)).join('\n  ')}
