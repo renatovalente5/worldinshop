@@ -10,7 +10,7 @@
       "pt": "Feita em Portugal, muitas vezes pintada à mão.",
       "en": "Made in Portugal, often painted by hand."
     },
-    "foto": "cena-jarras",
+    "foto": "categoria-ceramica",
     "cor": "#EFA52D"
   },
   {
@@ -24,7 +24,7 @@
       "pt": "Azulejos, cortiça, cestos e peças para a parede.",
       "en": "Tiles, cork, baskets and pieces for your walls."
     },
-    "foto": "cena-cestos",
+    "foto": "categoria-casa",
     "cor": "#8FC799"
   },
   {
@@ -38,7 +38,7 @@
       "pt": "Brincos, colares, pulseiras e anéis.",
       "en": "Earrings, necklaces, bracelets and rings."
     },
-    "foto": "cena-pulseiras",
+    "foto": "categoria-joias",
     "cor": "#C9492F"
   },
   {
@@ -52,7 +52,7 @@
       "pt": "Malas, carteiras, pulseiras de cabedal e meias.",
       "en": "Bags, wallets, leather bracelets and socks."
     },
-    "foto": "cena-malas",
+    "foto": "categoria-malas",
     "cor": "#D98349"
   },
   {
@@ -66,7 +66,7 @@
       "pt": "Mel, sal temperado e receitas de Portugal.",
       "en": "Honey, seasoned salt and Portuguese recipes."
     },
-    "foto": "cena-mel",
+    "foto": "categoria-sabores",
     "cor": "#E3B877"
   },
   {
@@ -80,7 +80,7 @@
       "pt": "Postais e ímanes para levar Portugal consigo.",
       "en": "Postcards and magnets to take Portugal home."
     },
-    "foto": "cena-imanes",
+    "foto": "categoria-recordacoes",
     "cor": "#80B786"
   },
   {
