@@ -67,7 +67,7 @@ const inicio = () => `<section class="capa" style="${capaEstilo()}">
   </div>
   <div class="capa__texto">
     <p class="capa__sobre">Albufeira · Algarve</p>
-    <h1>${t('Portugal, para levar consigo.', 'Portugal, to take home.')}</h1>
+    <h1>${t('Leve Portugal consigo.', 'Take Portugal with you.')}</h1>
     <p class="capa__frase">${t('Cerâmica, azulejos, joias e sabores portugueses, das nossas lojas para a sua casa.', 'Portuguese ceramics, tiles, jewellery and flavours, from our shops to your home.')}</p>
     <div class="capa__botoes">
       <a class="botao" href="${url('/loja/')}">${t('Ver a loja', 'Shop now')}</a>
