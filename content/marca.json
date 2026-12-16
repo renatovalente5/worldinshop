@@ -118,5 +118,8 @@
       "morada": true
     }
   ],
-  "prazoEnvio": null
+  "prazoEnvio": {
+    "pt": "2 a 5 dias úteis",
+    "en": "3 to 5 business days"
+  }
 }
