@@ -120,10 +120,11 @@ ${entradas.join('\n')}
 // a posse no Bing Webmaster Tools (por ficheiro: a meta falhava com o noindex, noutro site) e a chave do IndexNow
 writeFileSync(join(saida, 'BingSiteAuth.xml'), `<?xml version="1.0"?>\n<users>\n\t<user>${VERIFICACOES['msvalidate.01']}</user>\n</users>\n`);
 writeFileSync(join(saida, `${INDEXNOW}.txt`), INDEXNOW);
-// as moradas antigas: as do site antigo dela (um WordPress que só mostrava «em manutenção», 16 dez 2026) e as da
-// pré-visualização (a B esteve em /propostas/b/), para a mesma página na raiz. As regras sem «*» primeiro.
+// as moradas antigas: as do site antigo dela (um WordPress que só mostrava «em manutenção»; o Search Console conhece
+// /index.php/maintenance/ e /index.php/about-us-3/, 16 dez 2026: o «sobre nós» vai para as lojas, o resto para a
+// inicial) e as da pré-visualização (a B esteve em /propostas/b/), para a mesma página na raiz. As regras sem «*» primeiro.
 writeFileSync(join(saida, '_redirects.antes'), [
-  '/index.php/maintenance/ / 301', '/index.php/maintenance / 301', '/index.php / 301',
-  '/propostas/b/* /:splat 301', '/propostas/b / 301',
+  '/index.php/about-us-3/ /lojas/ 301', '/index.php/about-us-3 /lojas/ 301', '/index.php / 301',
+  '/index.php/* / 301', '/propostas/b/* /:splat 301', '/propostas/b / 301',
 ].join('\n') + '\n');
 console.log(`site: ${n} páginas, ${Object.keys(IMAGENS).length} fotografias e o vídeo da capa em ${saida}${CFG.api ? ` (encomendas: ${CFG.api})` : ' (sem encomendas: pré-visualização)'}`);
