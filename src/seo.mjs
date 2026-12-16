@@ -26,6 +26,14 @@ const SCHEMA = 'https://schema.org';
 export const idDaLoja = () => `${CFG.site}/#loja`;
 const pagina = (caminho) => absoluto(url(caminho));
 const morada = (o = {}) => ({ '@type': 'PostalAddress', ...o, addressLocality: MARCA.concelho, addressRegion: 'Faro', addressCountry: 'PT' });
+/** Os 14 dias da livre resolução, pelo correio, como dizem os Termos (que não dizem quem paga os portes da devolução:
+ * por isso não há returnFees). Vai na loja e em cada oferta: o Google só lê a da própria página (16 dez 2026, o teste
+ * das fichas de comerciantes dava-a «em falta» nas peças). */
+const devolucoes = () => ({
+  '@type': 'MerchantReturnPolicy', applicableCountry: ['PT', ...Object.keys(PAISES_UE)], returnPolicyCountry: 'PT',
+  returnPolicyCategory: `${SCHEMA}/MerchantReturnFiniteReturnWindow`, merchantReturnDays: 14,
+  returnMethod: `${SCHEMA}/ReturnByMail`, merchantReturnLink: `${pagina('/termos/')}#livre-resolucao`,
+});
 
 /** A página inicial: o site e a loja (com a política de devoluções, que vale para todas as peças). */
 export function ldInicio() {
@@ -38,14 +46,7 @@ export function ldInicio() {
       '@context': SCHEMA, '@type': 'OnlineStore', '@id': idDaLoja(), name: MARCA.nome, url: pagina('/'),
       logo: absoluto(asset('marca/icone-512.png')), image: absoluto(asset('marca/partilha.jpg')),
       description: L(MARCA.descricao), slogan: L(MARCA.lema), email: MARCA.email, telephone: MARCA.telefoneIntl,
-      address: morada(), sameAs: [instagramUrl()],
-      // os 14 dias da livre resolução, pelo correio, como dizem os Termos (que não dizem quem paga os portes da
-      // devolução: por isso não há returnFees)
-      hasMerchantReturnPolicy: {
-        '@type': 'MerchantReturnPolicy', applicableCountry: ['PT', ...Object.keys(PAISES_UE)], returnPolicyCountry: 'PT',
-        returnPolicyCategory: `${SCHEMA}/MerchantReturnFiniteReturnWindow`, merchantReturnDays: 14,
-        returnMethod: `${SCHEMA}/ReturnByMail`, merchantReturnLink: `${pagina('/termos/')}#livre-resolucao`,
-      },
+      address: morada(), sameAs: [instagramUrl()], hasMerchantReturnPolicy: devolucoes(),
     },
   ];
 }
@@ -77,7 +78,7 @@ export function ldProduto(p, nome) {
   const caminho = `/produto/${p.id}/`;
   const ld = [migalhas([...migalhasDaCategoria(c), [nome, caminho]])];
   if (p.sobConsulta || !temPreco(p)) return ld;
-  const comum = { priceCurrency: 'EUR', availability: `${SCHEMA}/InStock`, itemCondition: `${SCHEMA}/NewCondition`, url: pagina(caminho), seller: { '@id': idDaLoja() } };
+  const comum = { priceCurrency: 'EUR', availability: `${SCHEMA}/InStock`, itemCondition: `${SCHEMA}/NewCondition`, url: pagina(caminho), seller: { '@id': idDaLoja() }, hasMerchantReturnPolicy: devolucoes() };
   const precos = (p.tamanhos || []).map((x) => x.preco);
   const offers = p.desde && precos.length
     ? { '@type': 'AggregateOffer', ...comum, lowPrice: Math.min(...precos).toFixed(2), highPrice: Math.max(...precos).toFixed(2), offerCount: precos.length * (p.opcoes?.valores.length || 1) }

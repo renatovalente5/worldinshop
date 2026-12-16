@@ -158,6 +158,7 @@ for (const p of paginas) {
       const certo = o['@type'] === 'AggregateOffer' ? Number(o.lowPrice) === baixo && Number(o.highPrice) === alto && baixo !== alto : Number(o.price) === baixo && baixo === alto;
       if (!certo) falha(`${rel}: o preço nos dados estruturados (${o.price ?? `${o.lowPrice}–${o.highPrice}`}) não é o do cesto (${baixo === alto ? baixo : `${baixo}–${alto}`})`);
       if (o.priceCurrency !== 'EUR') falha(`${rel}: a oferta devia ser em euros`);
+      if (o.hasMerchantReturnPolicy?.merchantReturnDays !== 14) falha(`${rel}: a oferta devia levar a política de devoluções (os 14 dias da livre resolução)`);
     }
   }
 }
