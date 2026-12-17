@@ -44,40 +44,29 @@
 .topo__nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transition: transform .2s; }
 .topo__nav a:hover::after, .topo__nav a[aria-current="page"]::after { transform: none; }
 .topo__acoes { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-/* a língua (o Renato, 17 dez 2026: «gosto mais de uma dropdown»): o botão mostra a de agora e abre a lista por baixo do
-   cabeçalho, à direita; no telemóvel, as línguas estão no menu */
+/* a língua: o botão de sempre (as letras da outra língua); um toque abre uma lista pequena mesmo por baixo, só com
+   «PT» e «EN», a de agora a verde (o Renato, 17 dez 2026: «ao clicar tem de dar o dropdown em vez de mudar logo de
+   lingua»; «não precisa de ocupar espaço desnecessário») */
 .lingua { position: relative; }
-.lingua__botao { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 9px 0 10px; border-radius: 999px; font-weight: 700; font-size: .875rem; letter-spacing: .02em; list-style: none; cursor: pointer; }
+.lingua__botao { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 999px; font-weight: 700; font-size: .875rem; list-style: none; cursor: pointer; }
 .lingua__botao::-webkit-details-marker { display: none; }
-.lingua__botao .icone { flex: none; width: 20px; height: 20px; }
-.lingua__botao .lingua__seta { width: 16px; height: 16px; transition: transform .2s; }
-.lingua[open] .lingua__seta { transform: rotate(180deg); }
-.lingua__lista { position: absolute; z-index: 2; top: calc(100% + 18px); right: 0; min-width: 190px; padding: 6px; border-radius: 16px; background: var(--fundo); color: var(--tinta); box-shadow: 0 18px 40px -12px rgba(28, 27, 23, .3), 0 1px 3px rgba(28, 27, 23, .12); }
-.lingua__opcao { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 0 12px 0 14px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+.lingua__lista { position: absolute; z-index: 2; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); display: grid; gap: 2px; padding: 4px; border-radius: 12px; background: var(--fundo); color: var(--tinta); box-shadow: 0 10px 28px -10px rgba(28, 27, 23, .35), 0 1px 3px rgba(28, 27, 23, .12); }
+.lingua__opcao { display: flex; align-items: center; justify-content: center; min-width: 52px; min-height: 40px; border-radius: 8px; font-weight: 700; font-size: .875rem; text-decoration: none; }
 .lingua__opcao:hover { background: var(--verde-claro); }
-.lingua__opcao[aria-current] { color: var(--acento); }
-.lingua__opcao .icone { flex: none; width: 20px; height: 20px; }
+.lingua__opcao[aria-current] { background: var(--salva); }
 .topo__cesto { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
 .topo__cesto__n { position: absolute; top: 2px; right: -1px; }
 .lingua__botao:hover, .lingua[open] > .lingua__botao, .topo__cesto:hover { background: rgba(59, 109, 68, .1); }
 .topo__menu { display: none; }
 @media (max-width: 899px) {
   .topo { height: 60px; gap: 8px; }
-  .topo__nav, .lingua { display: none; }
+  .topo__nav { display: none; }
   .topo__menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; color: inherit; cursor: pointer; }
   .topo__acoes { margin-right: -10px; }
   .topo__logo .logo { height: 36px; }
 }
 .gaveta__cats { padding-top: 16px; border-top: 1px solid var(--linha); }
 .gaveta__cats img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; }
-/* as línguas no menu do telemóvel: duas cápsulas, a de agora cheia */
-.gaveta__linguas { padding-top: 16px; border-top: 1px solid var(--linha); }
-.gaveta__titulo { margin: 0 0 10px; color: var(--suave); font-size: .875rem; font-weight: 600; }
-.gaveta__painel .gaveta__linguas ul { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; } /* uma por linha onde «Português ✓» não cabe em meia */
-.gaveta__painel .gaveta__lingua { justify-content: center; gap: 6px; min-height: 46px; padding: 0 10px; border: 1.5px solid var(--salva); border-radius: 999px; font-weight: 600; font-size: 1rem; }
-.gaveta__painel .gaveta__lingua[aria-current] { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); }
-.gaveta__lingua .icone { flex: none; width: 18px; height: 18px; }
-
 /* ——— capa: UM vídeo da loja (content/capa.json), a imagem parada por baixo; o enquadramento (foco e zoom) é um no
    telemóvel e outro a partir de 900 px, e vem no style da .capa (--tl-*, --pc-*) ——— */
 .capa { --fx: var(--tl-x, 50%); --fy: var(--tl-y, 50%); --fz: var(--tl-z, 1); position: relative; display: grid; height: 100svh; min-height: 560px; max-height: 940px; overflow: hidden; background: #1c1b17; color: #fff; }

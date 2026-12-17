@@ -661,8 +661,8 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gaveta.hidden) fechar(); });
   }
 
-  // ——— a lista das línguas (computador): é um <details> e abre sem JS. Aqui fecha: com Escape (o foco volta ao botão),
-  // com um toque fora, quando o foco sai dela e quando o ecrã passa a telemóvel (aí as línguas estão no menu). ———
+  // ——— a lista das línguas: é um <details> e abre sem JS. Aqui fecha: com Escape (o foco volta ao botão), com um toque
+  // fora e quando o foco sai dela. ———
   const escolha = $('[data-lingua-escolha]');
   if (escolha) {
     const fecharLingua = (focar) => {
@@ -673,7 +673,6 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharLingua(true); });
     document.addEventListener('pointerdown', (e) => { if (!escolha.contains(e.target)) fecharLingua(); });
     escolha.addEventListener('focusout', (e) => { if (e.relatedTarget && !escolha.contains(e.relatedTarget)) fecharLingua(); });
-    matchMedia('(max-width: 899px)').addEventListener?.('change', () => fecharLingua());
   }
 
   // ——— o cabeçalho ao descer (.rolado; na A, .preso quando só ficam as categorias) ———

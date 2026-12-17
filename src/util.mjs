@@ -206,7 +206,6 @@ const ICONES = {
   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   'seta-esq': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   divisa: '<path d="m9 6 6 6-6 6"/>',
-  baixo: '<path d="m6 9 6 6 6-6"/>',
   'divisa-esq': '<path d="m15 6-6 6 6 6"/>',
   mais: '<path d="M12 5v14M5 12h14"/>',
   partilhar: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2"/>',

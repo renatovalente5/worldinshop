@@ -14,24 +14,21 @@ export const NAV = () => [
   ...CATEGORIAS.map((c) => ({ href: url(`/loja/${c.id}/`), t: L(c.nome), id: c.id })),
 ];
 export const textoBotaoEncomenda = () => t(BOTAO_ENCOMENDA, 'Order and pay');
-// ——— a língua (o Renato, 17 dez 2026: «gosto mais de uma dropdown»). No computador, um botão no cabeçalho mostra a de
-// agora (o globo, «PT» e a seta) e abre a lista; no telemóvel, as duas estão no menu. As duas ligações levam à mesma
-// página na outra língua; a de agora fica marcada. ———
+// ——— a língua no cabeçalho (o Renato, 17 dez 2026): o botão de sempre, com as letras da outra língua («EN» nas páginas
+// em português), mas um toque abre uma lista pequena em vez de trocar logo («Estava bem como estava antes, mas ao clicar
+// tem de dar o dropdown em vez de mudar logo de lingua»; «não precisa de ocupar espaço desnecessário»). A lista tem só
+// «PT» e «EN», cada uma para a mesma página nessa língua; a de agora fica marcada. Abre e fecha sem JS (<details>); o
+// site.js fecha-a com Escape e com um toque fora. ———
 const NOME_LINGUA = { pt: 'Português', en: 'English' };
-const linguas = (pg, classe) => {
+export const escolhaLingua = (pg) => {
   const agora = emIngles() ? 'en' : 'pt';
-  return LINGUAS.map((l) => `<li><a class="${classe}" href="${urlNa(pg.caminho, l)}" hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}" data-lingua="${l}"${l === agora ? ' aria-current="true"' : ''}>${NOME_LINGUA[l]}${l === agora ? icone('visto') : ''}</a></li>`).join('');
-};
-/** A lista do cabeçalho: abre e fecha sem JS (<details>); o site.js fecha-a com Escape e com um toque fora. */
-export const escolhaLingua = (pg) => `<details class="lingua" data-lingua-escolha>
-      <summary class="lingua__botao">${icone('globo')}<span class="sr">${t('Linguagem', 'Language')}: </span><span class="lingua__codigo">${emIngles() ? 'EN' : 'PT'}</span>${icone('baixo', 'icone lingua__seta')}</summary>
-      <ul class="lingua__lista">${linguas(pg, 'lingua__opcao')}</ul>
+  const outra = agora === 'en' ? 'pt' : 'en';
+  const opcoes = LINGUAS.map((l) => `<li><a class="lingua__opcao" href="${urlNa(pg.caminho, l)}" hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}" data-lingua="${l}"${l === agora ? ' aria-current="true"' : ''}>${l.toUpperCase()}<span class="sr"> ${NOME_LINGUA[l]}</span></a></li>`).join('');
+  return `<details class="lingua" data-lingua-escolha>
+      <summary class="lingua__botao"><span class="sr">${t('Linguagem', 'Language')}: </span><span lang="${HTML_LANG[outra]}">${outra.toUpperCase()}</span></summary>
+      <ul class="lingua__lista">${opcoes}</ul>
     </details>`;
-/** As línguas no menu do telemóvel: duas cápsulas, a de agora cheia. */
-export const linguasGaveta = (pg) => `<div class="gaveta__linguas">
-      <p class="gaveta__titulo" id="gaveta-linguagem">${t('Linguagem', 'Language')}</p>
-      <ul aria-labelledby="gaveta-linguagem">${linguas(pg, 'gaveta__lingua')}</ul>
-    </div>`;
+};
 /** O botão do cesto, com o contador (o site.js põe o número). */
 export const botaoCesto = (classe = 'cesto-botao', { texto = true } = {}) =>
   `<a class="${classe}" href="${url('/cesto/')}" aria-label="${t('Cesto', 'Bag')}">${icone('cesto')}${texto ? `<span class="${classe}__texto">${t('Cesto', 'Bag')}</span>` : ''}<span class="${classe}__n" data-cesto-n hidden>0</span></a>`;

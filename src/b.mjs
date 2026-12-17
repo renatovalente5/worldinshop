@@ -27,7 +27,7 @@ const capaMedia = () => {
 };
 const capaEstilo = () => `--pc-x: ${PC.x}%; --pc-y: ${PC.y}%; --pc-z: ${PC.zoom}; --tl-x: ${TL.x}%; --tl-y: ${TL.y}%; --tl-z: ${TL.zoom}`;
 import {
-  escolhaLingua, linguasGaveta, botaoCesto, cartao, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
+  escolhaLingua, botaoCesto, cartao, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
 } from './partes.mjs';
 
 const navPrincipal = (pg) => {
@@ -55,7 +55,6 @@ const cabecalho = (pg) => `<header class="topo${pg.caminho === '/' ? ' topo--sob
   <div class="gaveta__painel" role="dialog" aria-modal="true" aria-label="Menu">
     <button class="gaveta__fechar" type="button" data-menu-fechar aria-label="${t('Fechar', 'Close')}">${icone('fechar')}</button>
     <nav aria-label="${t('Principal', 'Main')}">${navPrincipal(pg)}</nav>
-    ${linguasGaveta(pg)}
     <ul class="gaveta__cats">
       ${CATEGORIAS.map((c) => `<li><a href="${url(`/loja/${c.id}/`)}">${foto(c.foto, { alt: '', sizes: '56px' })}<span>${esc(L(c.nome))}</span></a></li>`).join('\n      ')}
     </ul>
