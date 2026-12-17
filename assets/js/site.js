@@ -661,10 +661,27 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gaveta.hidden) fechar(); });
   }
 
+  // ——— a lista das línguas (computador): é um <details> e abre sem JS. Aqui fecha: com Escape (o foco volta ao botão),
+  // com um toque fora, quando o foco sai dela e quando o ecrã passa a telemóvel (aí as línguas estão no menu). ———
+  const escolha = $('[data-lingua-escolha]');
+  if (escolha) {
+    const fecharLingua = (focar) => {
+      if (!escolha.open) return;
+      escolha.open = false;
+      if (focar) $('summary', escolha).focus();
+    };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharLingua(true); });
+    document.addEventListener('pointerdown', (e) => { if (!escolha.contains(e.target)) fecharLingua(); });
+    escolha.addEventListener('focusout', (e) => { if (e.relatedTarget && !escolha.contains(e.relatedTarget)) fecharLingua(); });
+    matchMedia('(max-width: 899px)').addEventListener?.('change', () => fecharLingua());
+  }
+
   // ——— o cabeçalho ao descer (.rolado; na A, .preso quando só ficam as categorias) ———
+  // Fica verde depois de 32 px e só volta a transparente abaixo de 16 px: com um limite só, um dedo parado à volta dele
+  // fazia o verde entrar e sair.
   const topo = $('[data-topo]');
   const aoRolar = () => {
-    raiz.classList.toggle('rolado', scrollY > 24);
+    raiz.classList.toggle('rolado', raiz.classList.contains('rolado') ? scrollY > 16 : scrollY > 32);
     if (topo) {
       const preso = parseFloat(getComputedStyle(topo).getPropertyValue('--preso')) || 0;
       raiz.classList.toggle('preso', preso > 0 && scrollY >= preso);
@@ -742,9 +759,9 @@
       if (!novos.length) throw new Error('sem zonas');
       novos.forEach((n) => { const v = $(`[data-troca="${n.dataset.troca}"]`); if (v) v.replaceWith(document.importNode(n, true)); });
       $$('[data-separadores] a').forEach((a) => (a.href === new URL(href, location.href).href ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-      // a outra língua passa a apontar para a página nova
-      const lingua = $('[data-lingua]', doc)?.getAttribute('href');
-      if (lingua) $$('[data-lingua]').forEach((a) => a.setAttribute('href', lingua));
+      // as línguas (no cabeçalho e no menu) passam a apontar para a página nova
+      const linguas = new Map($$('[data-lingua]', doc).map((a) => [a.dataset.lingua, a.getAttribute('href')]));
+      $$('[data-lingua]').forEach((a) => { const h = linguas.get(a.dataset.lingua); if (h) a.setAttribute('href', h); });
       document.title = doc.title;
       marcarCartoes();
       if (empurrar) history.pushState({ loja: true }, '', href);
