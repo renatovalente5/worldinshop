@@ -9,6 +9,19 @@
   const raiz = document.documentElement;
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // ——— a contagem das visitas (docs/ENCOMENDAS.md, §11): só no site a sério (o <body> traz data-contar, o /visita do
+  // Worker das encomendas). Uma vez por página carregada, o caminho e o nome do sítio de onde a pessoa veio ('' sem
+  // referrer); sem cookies e sem nada guardado no browser. Os browsers comandados por programas (navigator.webdriver) não
+  // contam. Vem antes do resto, e nunca estraga a página. ———
+  try {
+    const contarEm = document.body && document.body.dataset.contar;
+    if (contarEm && navigator.sendBeacon && !navigator.webdriver) {
+      let veioDe = '';
+      try { veioDe = document.referrer ? new URL(document.referrer).hostname : ''; } catch { veioDe = ''; }
+      navigator.sendBeacon(contarEm, new Blob([JSON.stringify({ c: location.pathname, o: veioDe })], { type: 'text/plain' }));
+    }
+  } catch { /* a contagem nunca estraga a página */ }
+
   // ——— dinheiro ———
   const euros = (n) => {
     const v = Number(n).toFixed(2);

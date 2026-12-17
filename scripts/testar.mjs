@@ -2,7 +2,9 @@
 // - cada ligação e cada ficheiro interno (href, src, srcset, poster, data-*) existe em _site;
 // - cada página tem <title>, um só <h1> e o lang certo; noindex em todas enquanto o robots.txt fechar o site;
 // - o catálogo do cesto (cada língua) e o do Worker das encomendas leem-se e apontam para o que existe;
-// - nenhuma página traz texto por traduzir na versão inglesa (palavras portuguesas frequentes nos textos visíveis).
+// - nenhuma página traz texto por traduzir na versão inglesa (palavras portuguesas frequentes nos textos visíveis);
+// - as visitas: no site a sério com o Worker das encomendas, o <body> de cada página leva data-contar com o /visita dele;
+//   na pré-visualização, nenhuma página conta.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -38,6 +40,16 @@ for (const p of paginas) {
   if (h1 !== 1) falha(`${rel}: ${h1} <h1> (devia ser 1)`);
   const ingles = /(^|\/)en\//.test(rel);
   if (!html.includes(`<html lang="${ingles ? 'en-GB' : 'pt-PT'}"`)) falha(`${rel}: lang errado`);
+  // as visitas (docs/ENCOMENDAS.md, §11): no site a sério com o Worker das encomendas (data-api), o <body> leva
+  // data-contar com o /visita dele, uma vez; na pré-visualização, ou sem o Worker, nenhuma página conta
+  const api = /<body\b[^>]*?\sdata-api="([^"]*)"/.exec(html)?.[1] || '';
+  const contar = [...html.matchAll(/\sdata-contar="([^"]*)"/g)].map((m) => m[1]);
+  const contarEsperado = !PREVIA && api ? `${api}/visita` : '';
+  if (!contarEsperado) {
+    if (contar.length) falha(`${rel}: ${PREVIA ? 'a pré-visualização' : 'sem o Worker das encomendas, o site'} não pode contar visitas (data-contar)`);
+  } else if (contar.length !== 1 || contar[0] !== contarEsperado || !/<body\b[^>]*?\sdata-contar="/.test(html)) {
+    falha(`${rel}: o <body> tem de levar data-contar="${contarEsperado}", uma vez`);
+  }
   const enderecos = [];
   for (const m of html.matchAll(/\s(?:href|src|poster|data-catalogo|data-cesto-url|data-encomenda-url|data-obrigado-url|data-regras|data-dados)="([^"]*)"/g)) enderecos.push(m[1]);
   for (const m of html.matchAll(/\simagesrcset="([^"]*)"/g)) enderecos.push(...m[1].split(',').map((s) => s.trim().split(/\s+/)[0]));

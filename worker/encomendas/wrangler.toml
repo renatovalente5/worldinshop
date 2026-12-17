@@ -60,7 +60,7 @@ tag = "v2"
 new_sqlite_classes = ["Stock"]
 
 # Os travões em todas as localizações da Cloudflare: 5 pedidos por minuto por IP no /checkout e na /revenda/…. O
-# namespace_id é um número inteiro único na conta (9101 e 9102 aqui, 9103 e 9104 no ensaio).
+# namespace_id é um número inteiro único na conta (9101, 9102 e 9105 aqui, 9103, 9104 e 9106 no ensaio).
 [[ratelimits]]
 name = "TRAVAO_CHECKOUT"
 namespace_id = "9101"
@@ -70,6 +70,22 @@ simple = { limit = 5, period = 60 }
 name = "TRAVAO_REVENDA"
 namespace_id = "9102"
 simple = { limit = 5, period = 60 }
+
+# O travão do /visita (a contagem das visitas do site): 60 pedidos por minuto por IP; quem passa dele não conta. O IP é
+# só a chave: nunca se guarda. Namespace 9105 aqui, 9106 no ensaio.
+[[ratelimits]]
+name = "TRAVAO_VISITAS"
+namespace_id = "9105"
+simple = { limit = 60, period = 60 }
+
+# As visitas do site (a D1 worldinshop-visitas, na Europa Ocidental, criada a 17 dez 2026): uma linha por dia, página,
+# origem e país, sem IP (visitas.js). A tabela está em migracoes/; numa base nova aplica-se com
+#   wrangler d1 migrations apply worldinshop-visitas --remote --config ./wrangler.toml --env=""
+[[d1_databases]]
+binding = "VISITAS"
+database_name = "worldinshop-visitas"
+database_id = "f75b222f-490d-40c7-9601-1ba61c245791"
+migrations_dir = "migracoes"
 
 # Os emails pela Cloudflare (Email Sending): só este remetente.
 [[send_email]]
@@ -153,6 +169,18 @@ simple = { limit = 5, period = 60 }
 name = "TRAVAO_REVENDA"
 namespace_id = "9104"
 simple = { limit = 5, period = 60 }
+
+[[env.ensaio.ratelimits]]
+name = "TRAVAO_VISITAS"
+namespace_id = "9106"
+simple = { limit = 60, period = 60 }
+
+# O ensaio conta numa base sua (worldinshop-visitas-ensaio), nunca nas visitas a sério.
+[[env.ensaio.d1_databases]]
+binding = "VISITAS"
+database_name = "worldinshop-visitas-ensaio"
+database_id = "67d52b5a-a399-44c7-9b29-5541e1aeb89f"
+migrations_dir = "migracoes"
 
 [[env.ensaio.send_email]]
 name = "EMAIL"

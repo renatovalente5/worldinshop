@@ -59,7 +59,7 @@ ${identificacao()}
   <li><strong>Pagamentos:</strong> são feitos na Stripe; nós não vemos os dados do cartão.</li>
   <li><strong>Revenda:</strong> o email de quem é revendedor, para lhe enviar o código de entrada e as encomendas de revenda (enquanto for revendedor).</li>
   <li><strong>Mensagens:</strong> o nome, o contacto e o que nos escreve por email, telefone ou Instagram, para responder (12 meses).</li>
-  <li><strong>Este site</strong> não usa cookies nem estatísticas. O cesto fica guardado só no seu browser (armazenamento local), para não se perder de página para página.</li>
+  <li><strong>Este site</strong> não usa cookies. Para saber quantas visitas tem, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo). O cesto fica guardado só no seu browser (armazenamento local), para não se perder de página para página.</li>
 </ul>
 <h2>A quem os damos</h2>
 ${destinatariosHtml({ alojamento: 'cloudflare', email: 'outro', pagamentos: ['stripe'], instagram: true }, { formato: 'lista' })}
@@ -132,7 +132,7 @@ ${identificacao()}
   <li><strong>Payments:</strong> they are made with Stripe; we never see your card details.</li>
   <li><strong>Wholesale:</strong> the email address of each reseller, to send the sign-in code and the wholesale orders (for as long as they are a reseller).</li>
   <li><strong>Messages:</strong> your name, your contact details and what you write to us by email, phone or Instagram, so that we can reply (12 months).</li>
-  <li><strong>This site</strong> doesn’t use cookies or analytics. Your bag is kept only in your browser (local storage), so that it isn’t lost between pages.</li>
+  <li><strong>This site</strong> doesn’t use cookies. To know how many visits it gets, we count the pages viewed on the site itself, without storing anything in your browser or keeping your IP address: only the page, where the visit came from (for example, Google) and the country (legitimate interest). Your bag is kept only in your browser (local storage), so that it isn’t lost between pages.</li>
 </ul>
 <h2>Who we share it with</h2>
 <ul class="destinatarios" lang="en">

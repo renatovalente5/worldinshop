@@ -72,6 +72,12 @@ const textosJs = () => JSON.stringify({
  *   foto?: string, tipo?: string, ld?: object[] }} pg  (foto: a fotografia da imagem das partilhas, para as medidas;
  *   ld: os dados estruturados da página, do src/seo.mjs)
  */
+/* A CONTAGEM DAS VISITAS (17 dez 2026: a Brenda quer ver as visitas do site no painel, como a Limas'Crafts). Só no site a
+ * sério (--previa=nao) e com o Worker das encomendas (CFG.api): o <body> leva data-contar com o endereço do /visita, e o
+ * site.js manda-lhe um beacon por página carregada (o caminho e de onde a pessoa veio), sem cookies, sem nada guardado
+ * no browser e sem o IP (docs/ENCOMENDAS.md, §11). A pré-visualização e o servidor de ensaio não contam. */
+const contarEm = () => (!CFG.previa && CFG.api ? ` data-contar="${esc(CFG.api + '/visita')}"` : '');
+
 export function documento(v, pg) {
   const inicio = pg.caminho === '/';
   const titulo = pg.titulo ? `${pg.titulo} — ${MARCA.nome}` : `${MARCA.nome} — ${t('Recordações e artesanato português em Albufeira', 'Portuguese souvenirs and crafts in Albufeira')}`;
@@ -123,7 +129,7 @@ ${v.precarregar ? v.precarregar(pg) : ''}
 <link rel="stylesheet" href="${asset(`css/${v.id}.css`)}?v=${CFG.versao}">
 <script src="${asset('js/site.js')}?v=${CFG.versao}" defer></script>
 ${ld}</head>
-<body class="pg-${pg.classe || 'pagina'}" data-catalogo="${CFG.base}${emIngles() ? '/en' : ''}/catalogo.json?v=${CFG.versao}" data-cesto-url="${url('/cesto/')}" data-encomenda-url="${url('/encomenda/')}" data-obrigado-url="${url('/encomenda/obrigado/')}" data-api="${esc(CFG.api)}" data-regras="${asset('js/regras.mjs')}?v=${CFG.versao}" data-dados="${asset('dados/catalogo.json')}?v=${CFG.versao}" data-whatsapp-url="${esc(whatsappUrl())}">
+<body class="pg-${pg.classe || 'pagina'}" data-catalogo="${CFG.base}${emIngles() ? '/en' : ''}/catalogo.json?v=${CFG.versao}" data-cesto-url="${url('/cesto/')}" data-encomenda-url="${url('/encomenda/')}" data-obrigado-url="${url('/encomenda/obrigado/')}" data-api="${esc(CFG.api)}" data-regras="${asset('js/regras.mjs')}?v=${CFG.versao}" data-dados="${asset('dados/catalogo.json')}?v=${CFG.versao}" data-whatsapp-url="${esc(whatsappUrl())}"${contarEm()}>
 <a class="saltar" href="#conteudo">${t('Saltar para o conteúdo', 'Skip to content')}</a>
 ${v.cabecalho(pg)}
 <main id="conteudo" tabindex="-1">

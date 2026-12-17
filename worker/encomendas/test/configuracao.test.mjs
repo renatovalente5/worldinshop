@@ -40,7 +40,11 @@ test('as ligações que o código usa existem nos dois ambientes (não passam de
     assert.deepEqual(de(`${p}kv_namespaces`).map((x) => x.binding), ['ORDERS'], qual);
     assert.deepEqual(de(`${p}durable_objects.bindings`).map((x) => [x.name, x.class_name]), [['ENCOMENDA', 'Encomenda'], ['CONTADOR', 'Contador'], ['STOCK', 'Stock']], qual);
     assert.deepEqual(de(`${p}migrations`).map((x) => [x.tag, x.new_sqlite_classes]), [['v1', ['Encomenda', 'Contador']], ['v2', ['Stock']]], qual);
-    assert.deepEqual(de(`${p}ratelimits`).map((x) => x.name), ['TRAVAO_CHECKOUT', 'TRAVAO_REVENDA'], qual);
+    assert.deepEqual(de(`${p}ratelimits`).map((x) => x.name), ['TRAVAO_CHECKOUT', 'TRAVAO_REVENDA', 'TRAVAO_VISITAS'], qual);
+    // as visitas: uma D1 em cada ambiente, com a migração de migracoes/ (o ensaio nunca conta nas visitas a sério)
+    assert.deepEqual(de(`${p}d1_databases`).map((x) => [x.binding, x.database_name, x.migrations_dir]),
+      [['VISITAS', p ? 'worldinshop-visitas-ensaio' : 'worldinshop-visitas', 'migracoes']], qual);
+    assert.match(de(`${p}d1_databases`)[0].database_id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, qual);
     const [email] = de(`${p}send_email`);
     assert.equal(email.name, 'EMAIL', qual);
     assert.deepEqual(email.allowed_sender_addresses, [de(`${p}vars`)[0].FROM_EMAIL], qual);
@@ -50,6 +54,9 @@ test('as ligações que o código usa existem nos dois ambientes (não passam de
   assert.equal(typeof worker.Encomenda, 'function');
   assert.equal(typeof worker.Contador, 'function');
   assert.equal(typeof worker.Stock, 'function');
+  assert.notEqual(de('d1_databases')[0].database_id, de('env.ensaio.d1_databases')[0].database_id, 'o ensaio tem a sua base');
+  const numeros = [...de('ratelimits'), ...de('env.ensaio.ratelimits')].map((x) => x.namespace_id);
+  assert.equal(new Set(numeros).size, numeros.length, 'cada travão com o seu número');
 });
 
 // Até o domínio mudar, o site a sério está na pré-visualização (o workers.dev do worldinshop-site); no lançamento,

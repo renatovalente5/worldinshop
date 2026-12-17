@@ -10,6 +10,8 @@
  *   POST /stripe/webhook      os eventos da Stripe (a fonte da verdade do pagamento).
  *   /revenda/…                a revenda: o código por email, a entrada, os preços e o pedido (revenda.js).
  *   GET  /stock               as linhas esgotadas (stock.js): o site diz «Esgotado» e não as junta ao cesto.
+ *   POST /visita              a contagem das visitas do site (o beacon das páginas do site a sério): responde sempre 204
+ *                             e conta na D1 VISITAS depois da resposta (visitas.js).
  *   /painel/…                 as rotas do painel, com o PAINEL_SEGREDO (painel.js).
  *
  * A base é o Worker de base (uma loja que já cobra pela Stripe): os objetos duráveis com escritas que conferem a
@@ -22,18 +24,19 @@
  * STRIPE_API_VERSION, ENSAIO. SEGREDOS (wrangler secret put, pelo stdin; nunca no repositório): STRIPE_SECRET_KEY,
  * STRIPE_WEBHOOK_SECRET, PAINEL_SEGREDO, STORE_EMAIL (o endereço da loja nunca vai para o repositório público),
  * REVENDA_SEGREDO e, no ensaio, também CATALOGO_URL. LIGAÇÕES: ORDERS (KV), ENCOMENDA, CONTADOR e STOCK (objetos
- * duráveis), TRAVAO_CHECKOUT e TRAVAO_REVENDA (rate limits) e EMAIL.
+ * duráveis), TRAVAO_CHECKOUT, TRAVAO_REVENDA e TRAVAO_VISITAS (rate limits), EMAIL e VISITAS (a D1 das visitas).
  */
 
 import { json, lerCorpoJson } from './http.js';
 import { lerCatalogo, siteUrl } from './catalogo.js';
-import { validarPedido, ErroDoPedido, hojeLisboa } from './validar.js';
+import { validarPedido, ErroDoPedido, hojeLisboa, chaveDoIp } from './validar.js';
 import { criarEncomenda, idLivre, novaChave, lerEncomenda, gravarEncomenda, alterarEncomenda, mudarEstado, vistaPublica, iguais, RE_ID, RE_CHAVE, TTL_ENCOMENDA, TTL_EVENTO, agoraISO, FEITAS } from './encomenda.js';
 import { criarSessao, stripeFetch, verificarAssinatura, aplicarEvento, idDoEvento, eDestaEncomenda, metodoDaCobranca, multibancoDe } from './stripe.js';
 import { avisar, falhou, juntarAvisos, podeAvisarCliente, devolverAviso } from './email.js';
 import { rotaPainel } from './painel.js';
 import { rotaRevenda, ROTAS_REVENDA } from './revenda.js';
 import { reservarStock, libertarStock, acertarStock, esgotados } from './stock.js';
+import { visita } from './visitas.js';
 import { erro } from '../../src/lib/regras.mjs';
 
 // Os objetos duráveis (objecto.js): cada encomenda e o contador (dos emails por endereço e dos códigos da revenda); e o
@@ -80,7 +83,7 @@ function travadoEmMemoria(chave, agora = Date.now()) {
   if (batidas.size > 5000) batidas.clear();
   return r.n > 10;
 }
-export const chaveDoIp = (ip) => (String(ip).includes(':') ? String(ip).toLowerCase().split(':').slice(0, 4).join(':') + '::/64' : String(ip));
+export { chaveDoIp };
 export async function travado(env, ip, qual = 'checkout') {
   const chave = `${qual}:${chaveDoIp(ip)}`;
   const binding = qual === 'revenda' ? env.TRAVAO_REVENDA : env.TRAVAO_CHECKOUT;
@@ -426,7 +429,7 @@ async function webhook(request, env) {
 
 /* ---------------------------------------------------------------- o encaminhador */
 
-const PUBLICAS = Object.freeze(['/checkout', '/encomenda', '/encomenda/desistir', '/stock', ...ROTAS_REVENDA]);
+const PUBLICAS = Object.freeze(['/checkout', '/encomenda', '/encomenda/desistir', '/stock', '/visita', ...ROTAS_REVENDA]);
 
 /* GET /stock: as linhas esgotadas, para o site (e para o build, sem Origin). Guarda-se 15 s no browser. Se o stock não
    responder, nada está esgotado (o /checkout confere outra vez). */
@@ -453,6 +456,7 @@ export default {
       if (caminho === '/encomenda') return request.method === 'GET' ? await encomenda(url, env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
       if (caminho === '/encomenda/desistir') return request.method === 'POST' ? await desistir(request, env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
       if (caminho === '/stock') return request.method === 'GET' ? await stockDoSite(env, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
+      if (caminho === '/visita') return request.method === 'POST' ? await visita(request, env, ctx, cors) : json({ erro: 'Método não permitido.' }, 405, cors);
       if (ROTAS_REVENDA.includes(caminho)) {
         const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
         if (await travado(env, ip, 'revenda')) return json({ erro: erro('travao', url.searchParams.get('lingua')) }, 429, cors);

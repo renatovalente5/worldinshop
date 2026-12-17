@@ -45,6 +45,10 @@ export function horaDeLisboa(d = new Date()) {
 }
 export const hojeLisboa = (d = new Date()) => horaDeLisboa(d).toISOString().slice(0, 10);
 
+/* A chave de um IP nos travões (o /checkout, a /revenda e o /visita): no IPv6, cada ligação tem uma rede /64 inteira, por
+   isso conta-se a rede, não o endereço. */
+export const chaveDoIp = (ip) => (String(ip).includes(':') ? String(ip).toLowerCase().split(':').slice(0, 4).join(':') + '::/64' : String(ip));
+
 /* ---------------------------------------------------------------- os textos do cliente */
 
 const ZWNJ = String.fromCodePoint(0x200c);

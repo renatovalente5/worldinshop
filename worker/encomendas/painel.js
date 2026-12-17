@@ -11,6 +11,7 @@
  *                                           webhook: charge.refunded → «reembolsada»)
  *   GET  /painel/revenda · PUT /painel/revenda/emails · PUT /painel/revenda/precos   (revenda.js)
  *   GET  /painel/stock · PUT /painel/stock { mudancas: [{ id, antes, depois }], por }   (stock.js, §10)
+ *   GET  /painel/visitas?dias=7|30|90   as visitas do site (visitas.js, §11)
  */
 
 import { json, lerCorpoJson } from './http.js';
@@ -21,6 +22,7 @@ import { avisar } from './email.js';
 import { limpar } from './validar.js';
 import { stripeFetch } from './stripe.js';
 import { rotaPainelStock, acertarStock } from './stock.js';
+import { rotaPainelVisitas } from './visitas.js';
 
 const POR_PAGINA = 200;
 /* As transições do painel que avisam o cliente (§7): «entregue» não manda nada (a pessoa levantou-a na loja). */
@@ -34,6 +36,7 @@ export async function rotaPainel(request, env, url, caminho) {
   const resto = caminho.slice('/painel'.length);
   if (resto === '/revenda' || resto.startsWith('/revenda/')) return rotaPainelRevenda(request, env, resto);
   if (resto === '/stock') return rotaPainelStock(request, env, (r) => lerCorpoJson(r));
+  if (resto === '/visitas') return rotaPainelVisitas(request, env, url, json);
   if (resto === '/saude') return request.method === 'GET' ? saude(env) : json({ erro: 'Método não permitido.' }, 405);
   if (resto === '/encomendas') return request.method === 'GET' ? listar(env, url) : json({ erro: 'Método não permitido.' }, 405);
   const r = /^\/encomendas\/([^/]+)(?:\/(estado|nota|reembolso))?$/.exec(resto);

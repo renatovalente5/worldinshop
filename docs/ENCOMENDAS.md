@@ -227,7 +227,8 @@ anular uma pendente fecha a sessão ou cancela a referência Multibanco.
 As rotas do Worker de base: `GET /painel/saude`, `GET /painel/encomendas?estado=&desde=&ate=&q=&pagina=`,
 `GET /painel/encomendas/<id>`, `POST /painel/encomendas/<id>/estado` `{ estado, nota?, por, avisar? }`,
 `POST /painel/encomendas/<id>/nota` `{ texto, por }`, `POST /painel/encomendas/<id>/reembolso` `{ por }`.
-O resumo da lista leva também `lingua`, `entrega` e `loja`. Mais as da revenda (§8).
+O resumo da lista leva também `lingua`, `entrega` e `loja`. Mais as da revenda (§8), as do stock (§10) e a das
+visitas (§11).
 
 ## 7. Emails (pela Cloudflare, o binding `EMAIL`)
 
@@ -280,7 +281,8 @@ antes, o workers.dev do `worldinshop-site`), `ALLOWED_ORIGINS` (os dois: a pré-
 seus próprios `PAINEL_SEGREDO` e `STORE_EMAIL` (a caixa de ensaio, nunca a da loja); `ENSAIO = "1"`.
 
 **Ligações:** KV `ORDERS`; o serviço `SITE` (o Worker `worldinshop-site`, para o catálogo); objetos duráveis `Encomenda`, `Contador` e `Stock` (SQLite, jurisdição UE; o `Stock` desde a migração `v2`); rate limits
-`TRAVAO_CHECKOUT` e `TRAVAO_REVENDA`; `send_email` `EMAIL` só com o `FROM_EMAIL`.
+`TRAVAO_CHECKOUT`, `TRAVAO_REVENDA` e `TRAVAO_VISITAS`; a D1 `VISITAS` (`worldinshop-visitas`; no ensaio,
+`worldinshop-visitas-ensaio`); `send_email` `EMAIL` só com o `FROM_EMAIL`.
 
 **Eventos do webhook:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
 `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.requires_action`,
@@ -316,3 +318,29 @@ a loja contou:** uma linha sem número vende-se sempre, como antes. A 0, a peça
   por }` → `{ contas, reservado, ajustadas }`. `antes` é o que o painel tinha lido; se entretanto mudou (uma venda), a
   mudança soma-se por cima (leu 5, escreveu 6, vendeu-se uma: ficam 5, e vem em `ajustadas`). `depois: null` deixa de
   contar a linha. `/painel/saude` diz `stock: true` com a ligação.
+
+## 11. As visitas (pedido da Brenda a 17 dez 2026)
+
+O mesmo contador da Limas'Crafts: números exatos, **sem cookies, sem nada guardado no browser e sem guardar o IP**.
+
+- **O site:** só no site a sério (o build com `--previa=nao` e com `--api`), o `<body>` leva
+  `data-contar="<api>/visita"`, e o `site.js` manda, uma vez por página carregada, um `navigator.sendBeacon` em
+  `text/plain` com `{ c, o }`: o caminho da página (`location.pathname`) e o nome do sítio de onde a pessoa veio (o
+  `hostname` do `document.referrer`; `''` sem ele). Nada com `navigator.webdriver`; nunca estraga a página. A
+  pré-visualização não conta.
+- **`POST /visita`** (CORS das `ALLOWED_ORIGINS`; `worker/encomendas/visitas.js`): responde **sempre 204**, depressa, e
+  conta depois da resposta (`ctx.waitUntil`). Não contam: os robôs (e os pedidos sem `User-Agent`), um corpo acima de
+  1 KiB ou que não é `{ c, o }`, um caminho com `?`, `#`, letras de fora ou mais de 150 caracteres, e quem passa do
+  travão `TRAVAO_VISITAS` (60 por minuto por IP; no IPv6, a rede /64). O IP é só a chave do travão: não se guarda nem
+  vai para o registo.
+- **A D1** (`VISITAS`; a tabela em `worker/encomendas/migracoes/0001_visitas.sql`): uma linha por **dia de Lisboa,
+  caminho, origem e país**, com `paginas` (cada página vista) e `visitas` (as páginas a que se chegou de fora). A
+  origem é o nome do sítio em minúsculas, sem `www.` (`direto` sem referrer; `outro` para um nome estranho). Quem vem
+  do próprio site (o `SITE_URL` e as `ALLOWED_ORIGINS`, com e sem `www.`) ou volta de uma página de pagamento (Stripe,
+  PayPal) está a andar pelo site: conta a página, não a visita, com a origem `''`. O país é o `request.cf.country`
+  (`XX` quando não se sabe).
+- **Painel:** `GET /painel/visitas?dias=7|30|90` → `{ dias, desde, ate, inicio, total: { visitas, paginas }, porDia:
+  [{ dia, visitas, paginas }], paginas: [{ caminho, paginas, visitas }], origens: [{ origem, visitas }], paises:
+  [{ pais, visitas }] }`: os últimos N dias até hoje (Lisboa), todos os dias com zeros; até 40 páginas (por páginas
+  vistas), 10 origens e 10 países (por visitas, sem a navegação interna). `inicio` é o primeiro dia contado (null sem
+  nada). Outros dias: 400; sem a D1 ou com ela em baixo: 503 («As visitas não estão disponíveis agora.»).

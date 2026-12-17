@@ -24,14 +24,18 @@ o levantamento nas duas lojas, os portes por peso (continente, ilhas e União Eu
 - `/revenda/codigo`, `/revenda/entrar`, `/revenda/precos`, `/revenda/pedido`: a revenda (§8).
 - `GET /stock`: as linhas esgotadas, para o site dizer «Esgotado» (§10). O `/checkout` reserva as peças contadas; o
   pagamento desconta-as; o que fica por pagar liberta-as; anulada ou reembolsada depois de paga, voltam.
+- `POST /visita`: a contagem das visitas do site (§11): o beacon de cada página do site a sério, sempre 204, contado
+  na D1 `VISITAS` depois da resposta (sem cookies e sem o IP).
 - `/painel/…` (`Authorization: Bearer <PAINEL_SEGREDO>`): a saúde, a lista, a ficha, mudar o estado, as notas, o
-  reembolso, a revenda (a lista dos emails, os preços e os pedidos) e o stock (ler e mudar as contas).
+  reembolso, a revenda (a lista dos emails, os preços e os pedidos), o stock (ler e mudar as contas) e as visitas
+  (os últimos 7, 30 ou 90 dias).
 
 A verdade de cada encomenda está num objeto durável na UE, com escritas que conferem a versão; o KV `ORDERS` é a cópia
 que serve a lista, e guarda a revenda. Os emails vão pela Cloudflare (Email Sending, binding `EMAIL`): ao cliente na
 língua da encomenda, à loja sempre em português.
 
-Ficheiros: `index.js` (as rotas, o CORS, os travões, o checkout, o webhook), `stock.js` (o stock e o objeto dele), `validar.js`, `catalogo.js`,
+Ficheiros: `index.js` (as rotas, o CORS, os travões, o checkout, o webhook), `stock.js` (o stock e o objeto dele),
+`visitas.js` (as visitas e a D1 delas; a tabela em `migracoes/`), `validar.js`, `catalogo.js`,
 `encomenda.js`, `objecto.js` (os objetos duráveis), `stripe.js`, `email.js` + `email-html.js`, `painel.js`,
 `revenda.js`, `http.js`. Sem dependências npm.
 
@@ -66,6 +70,10 @@ O pacote leva o `src/lib/regras.mjs` do site: publica-se de uma cópia em dia co
 **Antes do primeiro deploy**, os ids que estão a `POR-CRIAR` no `wrangler.toml`: o KV de cada ambiente
 (`$WR kv namespace create ORDERS --config ./wrangler.toml --env=""`, e o mesmo com `--env ensaio`) e os quatro
 `namespace_id` dos travões (números inteiros únicos na conta da Cloudflare: dois para cada ambiente).
+
+**A D1 das visitas** (`worldinshop-visitas` e `worldinshop-visitas-ensaio`, criadas a 17 dez 2026): numa base nova, a
+tabela aplica-se antes do deploy com `$WR d1 migrations apply <nome> --remote --config ./wrangler.toml --env=""` (ou
+`--env ensaio`).
 
 **O ensaio** é o mesmo Worker noutro nome (`worldinshop-encomendas-ensaio`), com outro KV e as chaves de teste da
 Stripe, para o site a correr no Mac (`http://127.0.0.1:8987`). O catálogo vem do `CATALOGO_URL` dele (um segredo: a
