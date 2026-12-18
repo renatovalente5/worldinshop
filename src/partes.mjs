@@ -42,8 +42,12 @@ export function cartao(p, { sizes = '(min-width: 1100px) 25vw, 50vw', classe = '
   // o «Esgotado» (stock, 16 dez 2026): o site.js mostra-o quando todas as linhas da peça estão esgotadas
   const vende = !p.sobConsulta && temPreco(p);
   const esgotado = vende ? `<span class="${classe}__esgotado" data-esgotado${esgotadaNoBuild(p) ? '' : ' hidden'}>${t('Esgotado', 'Sold out')}</span>` : '';
-  return `<a class="${classe}" href="${urlDe(p)}" style="--cor:${cat.cor}"${vende ? ` data-peca="${p.id}"` : ''}>
-  <span class="${classe}__foto">${foto(p.fotos[0], { alt: '', sizes, eager })}${esgotado}</span>
+  // a fotografia seguinte (a Brenda, 18 dez 2026, com o pedegalo.shop: «quando se passa pelas fotos dos produtos aquilo
+  // vai mostrando a fotografia seguinte»): a 2.ª fotografia da peça, escondida por cima da 1.ª; aparece com o rato por
+  // cima do cartão (o CSS) ou enquanto o dedo está nele (o site.js)
+  const seguinte = p.fotos[1] ? foto(p.fotos[1], { alt: '', sizes, classe: `${classe}__seguinte`, prioridade: 'baixa' }) : '';
+  return `<a class="${classe}" href="${urlDe(p)}" style="--cor:${cat.cor}"${vende ? ` data-peca="${p.id}"` : ''}${seguinte ? ' data-seguinte' : ''}>
+  <span class="${classe}__foto">${foto(p.fotos[0], { alt: '', sizes, eager })}${seguinte}${esgotado}</span>
   <span class="${classe}__texto">
     <span class="${classe}__nome">${esc(nomeDe(p))}</span>
     ${p.marca ? `<span class="${classe}__marca">${esc(p.marca)}</span>` : ''}
@@ -339,12 +343,13 @@ ${AJUDA().seccoes.map((s) => `  <section class="ajuda__seccao" id="${s.id}">
 </div>`;
 
 // ——— o rodapé (o mesmo conteúdo nas duas; cada proposta arruma-o e pinta-o à sua maneira) ———
-// A marca (logótipo, frase, Instagram) e três colunas curtas: a Loja, a Ajuda e «Lojas e envios» (onde estão as lojas,
+// A marca (logótipo, frase, e os ícones do email, do Instagram e do WhatsApp: o envelope à esquerda, onde a Brenda o
+// marcou a 18 dez 2026, «como no site da Clarisa») e três colunas curtas: a Loja, a Ajuda e «Lojas e envios» (onde estão as lojas,
 // como se envia e como se paga). Sem morada inteira, horário, telefone nem NIF: vivem nas páginas das lojas e nos termos.
 export const rodapeMarca = () => `<div class="rodape__marca">
     <a class="rodape__logo" href="${url('/')}" aria-label="World In Shop, ${t('página inicial', 'home page')}">${logotipo({ eager: false })}</a>
     <p>${t('Recordações e artesanato português, em Albufeira.', 'Portuguese souvenirs and crafts, in Albufeira.')}</p>
-    <p class="rodape__redes"><a href="${instagramUrl()}" target="_blank" rel="noopener" aria-label="Instagram @${MARCA.instagram} ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('instagram')}</a><a href="${whatsappUrl()}" target="_blank" rel="noopener" aria-label="WhatsApp ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('whatsapp')}</a></p>
+    <p class="rodape__redes">${MARCA.email ? `<a href="mailto:${esc(MARCA.email)}" aria-label="Email ${esc(MARCA.email)}">${icone('email')}</a>` : ''}<a href="${instagramUrl()}" target="_blank" rel="noopener" aria-label="Instagram @${MARCA.instagram} ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('instagram')}</a><a href="${whatsappUrl()}" target="_blank" rel="noopener" aria-label="WhatsApp ${t('(abre numa nova janela)', '(opens in a new window)')}">${icone('whatsapp')}</a></p>
   </div>`;
 export const rodapeColunas = () => `<nav class="rodape__col rodape__col--loja" aria-label="${t('Loja', 'Shop')}">
     <h2>${t('Loja', 'Shop')}</h2>

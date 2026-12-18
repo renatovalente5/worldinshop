@@ -678,17 +678,38 @@
   // ——— o cabeçalho ao descer (.rolado; na A, .preso quando só ficam as categorias) ———
   // Fica verde depois de 32 px e só volta a transparente abaixo de 16 px: com um limite só, um dedo parado à volta dele
   // fazia o verde entrar e sair.
+  // E o logótipo, maior no topo e a encolher ao descer, a acompanhar o dedo (o Renato, 18 dez 2026: «o logo maior quando
+  // a página está no topo, e diminuis quando se começa a descer na página, tem de ser de forma fluida e suave»): --p vai
+  // de 0 (no topo) a 1 (depois de descer a diferença entre a altura grande e a pequena do cabeçalho, --topo-max e
+  // --topo-min no CSS), e o CSS faz as alturas a partir dele. As medidas leem-se ao abrir e quando o ecrã muda, e não a
+  // cada fotograma.
   const topo = $('[data-topo]');
+  let preso = 0;
+  let encolher = 0;
+  let pAgora = -1;
+  const medirTopo = () => {
+    if (!topo) return;
+    const cs = getComputedStyle(topo);
+    preso = parseFloat(cs.getPropertyValue('--preso')) || 0;
+    encolher = Math.max(0, (parseFloat(cs.getPropertyValue('--topo-max')) || 0) - (parseFloat(cs.getPropertyValue('--topo-min')) || 0));
+  };
   const aoRolar = () => {
     raiz.classList.toggle('rolado', raiz.classList.contains('rolado') ? scrollY > 16 : scrollY > 32);
-    if (topo) {
-      const preso = parseFloat(getComputedStyle(topo).getPropertyValue('--preso')) || 0;
-      raiz.classList.toggle('preso', preso > 0 && scrollY >= preso);
-    }
+    if (!topo) return;
+    // sem medidas, volta a medir: o Safari pode correr o script antes de o CSS chegar
+    if (!encolher) medirTopo();
+    raiz.classList.toggle('preso', preso > 0 && scrollY >= preso);
+    // sem diferença entre as alturas (com «reduzir movimento», ou ainda sem CSS), fica o --p do CSS
+    if (!encolher) return;
+    const p = Math.round(Math.min(1, Math.max(0, scrollY / encolher)) * 1000) / 1000;
+    if (p !== pAgora) { pAgora = p; topo.style.setProperty('--p', String(p)); }
   };
+  const remedir = () => { medirTopo(); aoRolar(); };
   addEventListener('scroll', aoRolar, { passive: true });
-  addEventListener('resize', aoRolar, { passive: true });
-  aoRolar();
+  addEventListener('resize', remedir, { passive: true });
+  addEventListener('load', remedir);
+  reduzir.addEventListener?.('change', remedir);
+  remedir();
 
   // ——— as filas com setas ———
   $$('[data-fila]').forEach((fila) => {
@@ -779,6 +800,57 @@
   const base = $('.rodape__base');
   if (whatsapp && base && 'IntersectionObserver' in window) {
     new IntersectionObserver((es) => whatsapp.classList.toggle('whatsapp--fora', es[0].isIntersecting)).observe(base);
+  }
+
+  // ——— a fotografia seguinte com o dedo (a Brenda, 18 dez 2026, com o pedegalo.shop: «quando se passa pelas fotos dos
+  // produtos aquilo vai mostrando a fotografia seguinte»): enquanto o dedo está num cartão com 2.ª fotografia, ela
+  // aparece; ao levantar o dedo, volta a 1.ª. Com o rato é o :hover do CSS. São toques passivos: o rolar não espera. ———
+  let tocado = null;
+  const largarCartao = () => { if (tocado) tocado.classList.remove('cartao--seguinte'); tocado = null; };
+  document.addEventListener('touchstart', (e) => {
+    const c = e.target instanceof Element ? e.target.closest('.cartao[data-seguinte]') : null;
+    if (c === tocado) return;
+    largarCartao();
+    if (c) { tocado = c; c.classList.add('cartao--seguinte'); }
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => { if (!e.touches.length) largarCartao(); }, { passive: true });
+  document.addEventListener('touchcancel', largarCartao, { passive: true });
+
+  // ——— as coisas aparecem ao descer (o Renato, 18 dez 2026: «que o site seja mais animado e as coisas apareçam quando
+  // se desce na página»): o que está abaixo do ecrã ao abrir a página fica escondido (.revelar) e entra a subir e a
+  // aparecer quando chega ao ecrã. Os cartões de uma fila entram um a seguir ao outro quando a fila chega; os de uma
+  // grelha, cada um quando chega (os da mesma linha, em escada). O que já se vê ao abrir nunca se esconde (nada pisca nem
+  // espera pelo JavaScript), com «reduzir movimento» nada se mexe, e quando acaba de entrar fica sem classe nenhuma. ———
+  if (!reduzir.matches && 'IntersectionObserver' in window) {
+    const SOZINHOS = '.bloco__cabeca, .bloco__mais, .revenda-inicio__texto, .lojas__extra, .ajuda__seccao, .revenda__portas';
+    const FILAS = '.categorias, .fila, .revenda-inicio__fotos, .lojas, .revenda__faixa';
+    const UM_A_UM = '.grelha > li';
+    const ESCADA = 90; // ms entre um cartão e o seguinte
+    const abaixo = (el) => el.getBoundingClientRect().top > innerHeight * 0.92;
+    const mostrar = (el, atraso = 0) => {
+      if (atraso) el.style.setProperty('--atraso', `${atraso}ms`);
+      el.classList.add('revelado');
+      const fim = (e) => {
+        if (e && (e.target !== el || e.propertyName !== 'transform')) return;
+        el.removeEventListener('transitionend', fim);
+        el.classList.remove('revelar', 'revelado');
+        el.style.removeProperty('--atraso');
+      };
+      el.addEventListener('transitionend', fim);
+      setTimeout(fim, 1600 + atraso); // se o transitionend não vier (separador escondido), fica limpo na mesma
+    };
+    const io = new IntersectionObserver((entradas) => {
+      const chegaram = entradas.filter((en) => en.isIntersecting).map((en) => en.target);
+      chegaram.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      let n = 0;
+      chegaram.forEach((el) => {
+        io.unobserve(el);
+        if (el.matches(FILAS)) [...el.children].forEach((f, i) => mostrar(f, Math.min(i, 6) * ESCADA));
+        else mostrar(el, el.matches(UM_A_UM) ? Math.min(n++, 4) * ESCADA : 0);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $$(`${SOZINHOS}, ${UM_A_UM}`).filter(abaixo).forEach((el) => { el.classList.add('revelar'); io.observe(el); });
+    $$(FILAS).filter(abaixo).forEach((fila) => { [...fila.children].forEach((f) => f.classList.add('revelar')); io.observe(fila); });
   }
 
   // ——— os vídeos da capa: só depois do «load», só os que se veem, e nunca com «reduzir movimento» ———

@@ -171,15 +171,17 @@ export const pagamentosTexto = () => {
 
 // ——— imagens ———
 /**
- * Uma fotografia de media/fotos/ em versões web (.cache/imagens/manifesto.json).
+ * Uma fotografia de media/fotos/ em versões web (.cache/imagens/manifesto.json). `prioridade`: true (a primeira do
+ * ecrã, fetchpriority high) ou 'baixa' (uma que só se vê depois, fetchpriority low).
  * @param {string} nome
- * @param {{ alt?: string, sizes?: string, classe?: string, eager?: boolean, prioridade?: boolean }} o
+ * @param {{ alt?: string, sizes?: string, classe?: string, eager?: boolean, prioridade?: boolean | 'baixa' }} o
  */
 export function foto(nome, { alt = '', sizes = '100vw', classe = '', eager = false, prioridade = false } = {}) {
   const im = IMAGENS[nome];
   if (!im) throw new Error(`Fotografia que não existe: ${nome} (correr python3 scripts/imagens.py)`);
   const meio = im.larguras.find((w) => w >= 720) || im.larguras.at(-1);
-  return `<img src="${imgUrl(nome, meio)}" srcset="${srcset(nome)}" sizes="${esc(sizes)}" width="${im.w}" height="${im.h}" alt="${esc(alt)}"${classe ? ` class="${classe}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async"${prioridade ? ' fetchpriority="high"' : ''}>`;
+  const pede = prioridade === 'baixa' ? ' fetchpriority="low"' : prioridade ? ' fetchpriority="high"' : '';
+  return `<img src="${imgUrl(nome, meio)}" srcset="${srcset(nome)}" sizes="${esc(sizes)}" width="${im.w}" height="${im.h}" alt="${esc(alt)}"${classe ? ` class="${classe}"` : ''} loading="${eager ? 'eager' : 'lazy'}" decoding="async"${pede}>`;
 }
 /** O endereço de uma versão de uma fotografia (o nome leva o resumo do original: uma foto trocada muda de endereço). */
 export const imgUrl = (nome, w, ext = 'webp') => asset(`img/${nome}-${IMAGENS[nome].resumo}-${w}.${ext}`);

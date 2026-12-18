@@ -81,11 +81,24 @@ main { display: block; outline: none; }
 /* ——— o cartão de uma peça (cada proposta pinta o seu) ——— */
 .cartao { display: grid; grid-template-columns: minmax(0, 1fr); text-decoration: none; color: inherit; min-width: 0; }
 .cartao__foto { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--fundo-2); border-radius: var(--raio); }
-.cartao__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.cartao__foto img { width: 100%; height: 100%; object-fit: cover; opacity: var(--foto-o, 1); transition: transform .5s ease; }
 .cartao:hover .cartao__foto img { transform: scale(1.035); }
+/* a fotografia seguinte (a Brenda, 18 dez 2026: «quando se passa pelas fotos dos produtos aquilo vai mostrando a
+   fotografia seguinte», como no pedegalo.shop): a 2.ª fotografia da peça, escondida por cima da 1.ª. Aparece com o rato
+   por cima (só nos aparelhos com rato: num toque, o iPhone não fica com um :hover preso) ou enquanto o dedo está no
+   cartão (o site.js põe .cartao--seguinte). Entra a esbater-se e só depois sai a 1.ª; ao voltar, a 1.ª já está por
+   baixo: o fundo nunca se vê pelo meio. Escondida a 0,1 % e não a 0: não muda um ponto do ecrã, mas o browser
+   desenha-a; a 0, o Chrome nunca a desenhava e, da primeira vez, trocava de repente, sem esbater. */
+.cartao__foto .cartao__seguinte { position: absolute; inset: 0; opacity: .001; transition: transform .5s ease, opacity .4s ease; }
+.cartao--seguinte[data-seguinte] .cartao__foto img:first-child { opacity: 0; transition: transform .5s ease, opacity 0s linear .4s; }
+.cartao--seguinte[data-seguinte] .cartao__foto .cartao__seguinte { opacity: var(--foto-o, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .cartao[data-seguinte]:hover .cartao__foto img:first-child { opacity: 0; transition: transform .5s ease, opacity 0s linear .4s; }
+  .cartao[data-seguinte]:hover .cartao__foto .cartao__seguinte { opacity: var(--foto-o, 1); }
+}
 /* esgotada (o stock): a etiqueta por cima da fotografia, e a fotografia mais apagada */
 .cartao__esgotado { position: absolute; left: 10px; top: 10px; padding: 4px 10px; background: var(--fundo); color: var(--tinta); font-size: .8125rem; font-weight: 700; line-height: 1.3; border-radius: 999px; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-.cartao:has(.cartao__esgotado:not([hidden])) .cartao__foto img { opacity: .6; }
+.cartao:has(.cartao__esgotado:not([hidden])) .cartao__foto { --foto-o: .6; }
 .cartao__texto { display: grid; gap: 2px; padding-top: 10px; min-width: 0; }
 .cartao__nome { font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
 .cartao__marca { font-size: .8125rem; color: var(--suave); }
@@ -423,6 +436,14 @@ main { display: block; outline: none; }
 .aviso--visivel { opacity: 1; transform: translate(-50%, 0); }
 .aviso a { color: #fff; font-weight: 700; }
 .aviso .por-confirmar { color: #5c4400; }
+
+/* ——— as coisas aparecem ao descer (o Renato, 18 dez 2026: «que o site seja mais animado e as coisas apareçam quando
+   se desce na página»): o site.js põe .revelar no que está abaixo do ecrã ao abrir a página, e .revelado quando chega
+   ao ecrã; entra a subir 32 px e a aparecer, devagar e a abrandar no fim (--atraso: a escada dos cartões). Sem
+   JavaScript ou com «reduzir movimento», nada se esconde. ——— */
+.revelar { opacity: 0; transform: translateY(32px); }
+.revelar.revelado { opacity: 1; transform: none; transition: opacity .9s cubic-bezier(.2, .65, .3, 1) var(--atraso, 0s), transform .9s cubic-bezier(.2, .65, .3, 1) var(--atraso, 0s); }
+@media print { .revelar { opacity: 1 !important; transform: none !important; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
