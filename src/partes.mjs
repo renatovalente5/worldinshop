@@ -212,6 +212,9 @@ export const obrigadoCorpo = () => `<div class="obrigado" data-obrigado>
   <p class="obrigado__voltar"><a class="botao" href="${url('/loja/')}">${t('Voltar à loja', 'Back to the shop')}</a></p>
 </div>`;
 
+/* O custo da chamada junto de CADA número que se vê (DL 59/2021, art. 3.º), na língua da página. */
+const notaDaChamada = () => `<small>(${t('chamada para a rede móvel nacional', 'call to a Portuguese mobile number')})</small>`;
+
 // ——— a revenda ———
 export function revendaCorpo() {
   const pecas = REVENDA.pecas.map((r) => `<li class="revenda__peca" data-revenda-peca="${r.id}">
@@ -225,7 +228,7 @@ export function revendaCorpo() {
         <label class="revenda__q"><span>${t('Quantidade', 'Quantity')}</span><input type="number" min="0" max="999" value="0" inputmode="numeric" name="${r.id}" data-minimo="${r.minimo}" data-nome="${esc(L(r.nome))}"></label>
       </li>`).join('\n      ');
   const contactos = `<ul class="revenda__contactos">
-        <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a></li>
+        <li>${icone('telefone')}<span class="revenda__telefone"><a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a> ${notaDaChamada()}</span></li>
         <li>${icone('instagram')}${fora(instagramUrl(REVENDA.instagram), '@' + esc(REVENDA.instagram))}</li>
         <li>${icone('email')}${emailHtml()}</li>
       </ul>`;
@@ -284,7 +287,7 @@ export const lojasCorpo = () => `<div class="lojas">
   ${MARCA.lojas.map((l) => loja(l)).join('\n  ')}
 </div>
 <ul class="lojas__extra">
-  <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a> <small>(${t('chamada para a rede móvel nacional', 'call to a Portuguese mobile number')})</small></li>
+  <li>${icone('telefone')}<a href="${telefoneUrl()}">${esc(MARCA.telefone)}</a> ${notaDaChamada()}</li>
   ${MARCA.email ? `<li>${icone('email')}${emailHtml()}</li>
   ` : ''}<li>${icone('instagram')}${fora(instagramUrl(), '@' + esc(MARCA.instagram))}</li>
   <li>${icone('ver')}${fora(MARCA.tourVirtual, t('Visita virtual a uma das lojas', 'Virtual tour of one of our shops'))}</li>

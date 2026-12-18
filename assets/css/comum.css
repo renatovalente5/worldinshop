@@ -261,6 +261,10 @@ main { display: block; outline: none; }
 .revenda__demo { font-size: .875rem; background: #fff3c4; color: #5c4400; padding: 8px 12px; border-radius: 3px; }
 .revenda__contactos { display: grid; gap: 10px; }
 .revenda__contactos li { display: flex; gap: 10px; align-items: center; }
+/* o número e o custo da chamada: lado a lado, e no telemóvel a nota desce para debaixo do número (nunca o parte) */
+.revenda__telefone { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+.revenda__telefone a { white-space: nowrap; }
+.revenda__telefone small { color: var(--suave); }
 .revenda__catalogo { display: grid; gap: 20px; }
 .revenda__ola { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 18px; background: var(--fundo-2); border-radius: var(--raio); }
 .revenda__lista { display: grid; gap: 0; }

@@ -3,12 +3,15 @@
 // - cada página tem <title>, um só <h1> e o lang certo; noindex em todas enquanto o robots.txt fechar o site;
 // - o catálogo do cesto (cada língua) e o do Worker das encomendas leem-se e apontam para o que existe;
 // - nenhuma página traz texto por traduzir na versão inglesa (palavras portuguesas frequentes nos textos visíveis);
+// - o custo da chamada (DL 59/2021, art. 3.º) junto de CADA número que se vê e de cada ligação tel:;
 // - as visitas: no site a sério com o Worker das encomendas, o <body> de cada página leva data-contar com o /visita dele;
 //   na pré-visualização, nenhuma página conta.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const SAIDA = process.argv[2] || '_site';
+const TELEFONE_DA_MARCA = String(JSON.parse(readFileSync(new URL('../content/marca.json', import.meta.url), 'utf8')).telefone || '').replace(/\D/g, '').replace(/^351(?=\d{9}$)/, '');
+const NOTA_DA_CHAMADA = /\((chamada para a rede (móvel|fixa) nacional|call to a Portuguese (mobile number|landline))\)/i;
 const BASE = process.argv[3] || '';
 const falhas = [];
 const falha = (m) => falhas.push(m);
@@ -40,6 +43,18 @@ for (const p of paginas) {
   if (h1 !== 1) falha(`${rel}: ${h1} <h1> (devia ser 1)`);
   const ingles = /(^|\/)en\//.test(rel);
   if (!html.includes(`<html lang="${ingles ? 'en-GB' : 'pt-PT'}"`)) falha(`${rel}: lang errado`);
+  // o custo da chamada: depois de cada ligação tel: e de cada vez que o número da marca se lê na página, a nota vem logo a seguir
+  const semScripts = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
+  for (const m of semScripts.matchAll(/<a\b[^>]*\shref="tel:[^"]*"[^>]*>[\s\S]*?<\/a>/g)) {
+    if (!NOTA_DA_CHAMADA.test(semScripts.slice(m.index + m[0].length, m.index + m[0].length + 120)) && !NOTA_DA_CHAMADA.test(m[0])) falha(`${rel}: a ligação para o telefone não tem o custo da chamada junto (${m[0].replace(/<[^>]+>/g, '').trim().slice(0, 40)})`);
+  }
+  if (TELEFONE_DA_MARCA.length === 9) {
+    const numero = new RegExp(`(?<![\\d])${TELEFONE_DA_MARCA.split('').join('[ .]?')}(?![\\d])`, 'g');
+    for (const m of semScripts.matchAll(numero)) {
+      if (semScripts.lastIndexOf('<', m.index) > semScripts.lastIndexOf('>', m.index)) continue; // dentro de uma etiqueta (um atributo), não se lê
+      if (!NOTA_DA_CHAMADA.test(semScripts.slice(m.index, m.index + m[0].length + 150))) falha(`${rel}: o número ${m[0]} lê-se sem o custo da chamada junto`);
+    }
+  }
   // as visitas (docs/ENCOMENDAS.md, §11): no site a sério com o Worker das encomendas (data-api), o <body> leva
   // data-contar com o /visita dele, uma vez; na pré-visualização, ou sem o Worker, nenhuma página conta
   const api = /<body\b[^>]*?\sdata-api="([^"]*)"/.exec(html)?.[1] || '';
