@@ -26,8 +26,10 @@
    a altura do cabeçalho e a do logótipo saem dele (alturas a sério, e não um scale(): o logótipo fica sempre nítido).
    Nas outras páginas, o cabeçalho tem sempre a altura grande e cola-se ao topo com ela a sair por cima (top negativo):
    a barra encurta exatamente com a página, sem empurrar nada; o padding-top (a parte já fora do ecrã) mantém a fila ao
-   meio do que se vê. No início, é fixo por cima do vídeo e é a altura que encolhe. */
-.topo { --topo-min: 72px; --topo-max: 112px; --logo-min: 46px; --logo-max: 76px; --p: 0; position: sticky; top: calc(var(--topo-min) - var(--topo-max)); z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; height: var(--topo-max); padding: calc((var(--topo-max) - var(--topo-min)) * var(--p)) var(--margem) 0; background: var(--salva); border-bottom: 1px solid transparent; transition: background-color .25s, color .25s, border-color .25s; }
+   meio do que se vê. No início, é fixo por cima do vídeo e é a altura que encolhe.
+   No topo, um terço maior do que pequeno, e não mais (o Renato, 19 dez 2026: «Quando o logo está grande, no topo da
+   página, não precisa de ficar tão grande»): 62 px no computador (era 76) e 46 px no telemóvel (era 58). */
+.topo { --topo-min: 72px; --topo-max: 100px; --logo-min: 46px; --logo-max: 62px; --p: 0; position: sticky; top: calc(var(--topo-min) - var(--topo-max)); z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; height: var(--topo-max); padding: calc((var(--topo-max) - var(--topo-min)) * var(--p)) var(--margem) 0; background: var(--salva); border-bottom: 1px solid transparent; transition: background-color .25s, color .25s, border-color .25s; }
 /* No início, o verde ao descer é um ::before que se esbate, pintado como imagem (um degradê de uma só cor) e não como cor
    de fundo. O Safari do iPhone pinta a faixa da hora com a cor de fundo do cabeçalho e nem sempre a relê: com o verde
    na cor de fundo, a faixa ficava verde no topo e, com o esbatimento, piscava (o Renato, 17 dez 2026: «a Navbar pisca
@@ -66,13 +68,13 @@
 .lingua__botao:hover, .lingua[open] > .lingua__botao, .topo__cesto:hover { background: rgba(59, 109, 68, .1); }
 .topo__menu { display: none; }
 @media (max-width: 899px) {
-  .topo { --topo-min: 60px; --topo-max: 88px; --logo-min: 36px; --logo-max: 58px; gap: 8px; }
+  .topo { --topo-min: 60px; --topo-max: 80px; --logo-min: 36px; --logo-max: 46px; gap: 8px; }
   .topo__nav { display: none; }
   .topo__menu { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; color: inherit; cursor: pointer; }
   .topo__acoes { margin-right: -10px; }
 }
 /* nos ecrãs muito estreitos, o logótipo grande não cabe entre o menu e a língua com o cesto */
-@media (max-width: 359px) { .topo { --topo-max: 76px; --logo-max: 44px; } }
+@media (max-width: 359px) { .topo { --topo-max: 72px; --logo-max: 42px; } }
 /* com «reduzir movimento», o cabeçalho fica sempre pequeno, como antes */
 @media (prefers-reduced-motion: reduce) { .topo { --topo-max: var(--topo-min); --logo-max: var(--logo-min); } }
 .gaveta__cats { padding-top: 16px; border-top: 1px solid var(--linha); }
