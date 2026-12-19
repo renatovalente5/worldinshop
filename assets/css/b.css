@@ -48,6 +48,12 @@
    do vídeo e que o Safari lê como branco: a faixa fica sempre branca, como ao abrir a página. */
 .topo--sobre { margin-bottom: calc(-1 * var(--topo-max)); color: #fff; background: rgba(255, 255, 255, .01); border-bottom-color: transparent; }
 .topo--sobre::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--salva), var(--salva)); opacity: 0; transition: opacity .25s; }
+/* a faixa da hora do Safari do iPhone fica sempre branca (17 dez). O Safari pinta-a com a background-color de um elemento
+   FIXO no topo (por isso o fundo do cabeçalho é sempre branco a 1 % e o verde vem do ::before). Desde 19 dez o cabeçalho
+   é «sticky», para não saltar ao subir depressa; sem um fixo, o Safari passou a pintar a faixa com o verde do cabeçalho
+   e, a subir depressa até ao topo, ficava preso nele uns 2 s por cima do vídeo. Esta camada fixa, invisível (branco a
+   1 %) e que deixa passar os toques, devolve-lhe o branco. */
+.topo--sobre::after { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--topo-min); background-color: rgba(255, 255, 255, .01); pointer-events: none; }
 .rolado .topo--sobre { color: var(--tinta); }
 .rolado .topo--sobre::before { opacity: 1; }
 .topo .icone { width: 24px; height: 24px; stroke-width: 1.5; }
