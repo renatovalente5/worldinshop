@@ -826,7 +826,8 @@
     const FILAS = '.categorias, .fila, .revenda-inicio__fotos, .lojas, .revenda__faixa';
     const UM_A_UM = '.grelha > li';
     const ESCADA = 90; // ms entre um cartão e o seguinte
-    const abaixo = (el) => el.getBoundingClientRect().top > innerHeight * 0.92;
+    // só o que está todo abaixo do ecrã (nem uma ponta à vista) se esconde à espera
+    const abaixo = (el) => el.getBoundingClientRect().top >= innerHeight;
     const mostrar = (el, atraso = 0) => {
       if (atraso) el.style.setProperty('--atraso', `${atraso}ms`);
       el.classList.add('revelado');
@@ -849,8 +850,15 @@
         else mostrar(el, el.matches(UM_A_UM) ? Math.min(n++, 4) * ESCADA : 0);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    $$(`${SOZINHOS}, ${UM_A_UM}`).filter(abaixo).forEach((el) => { el.classList.add('revelar'); io.observe(el); });
-    $$(FILAS).filter(abaixo).forEach((fila) => { [...fila.children].forEach((f) => f.classList.add('revelar')); io.observe(fila); });
+    const preparar = () => {
+      $$(`${SOZINHOS}, ${UM_A_UM}`).filter(abaixo).forEach((el) => { el.classList.add('revelar'); io.observe(el); });
+      $$(FILAS).filter(abaixo).forEach((fila) => { [...fila.children].forEach((f) => f.classList.add('revelar')); io.observe(fila); });
+    };
+    // as medidas só contam com o CSS: o Safari pode correr este script antes de o CSS chegar, e numa página sem ele as
+    // fotografias têm o tamanho do ficheiro e o que vai ficar no primeiro ecrã parece estar muito abaixo (escondia-se e
+    // entrava logo ao abrir); então espera pelo «load», quando o CSS já chegou
+    if ($$('link[rel="stylesheet"]').every((l) => !!l.sheet)) preparar();
+    else addEventListener('load', preparar);
   }
 
   // ——— os vídeos da capa: só depois do «load», só os que se veem, e nunca com «reduzir movimento» ———
