@@ -681,8 +681,9 @@
   // E o logótipo, maior no topo e a encolher ao descer, a acompanhar o dedo (o Renato, 18 dez 2026: «o logo maior quando
   // a página está no topo, e diminuis quando se começa a descer na página, tem de ser de forma fluida e suave»): --p vai
   // de 0 (no topo) a 1 (depois de descer a diferença entre a altura grande e a pequena do cabeçalho, --topo-max e
-  // --topo-min no CSS), e o CSS faz as alturas a partir dele. As medidas leem-se ao abrir e quando o ecrã muda, e não a
-  // cada fotograma.
+  // --topo-min no CSS), e o CSS faz com ele SÓ o tamanho do logótipo. A posição da fila é toda do CSS (dois «sticky»): se
+  // dependesse daqui, a subir depressa chegava um fotograma atrasada e saltava (19 dez 2026). As medidas leem-se ao abrir
+  // e quando o ecrã muda, e não a cada fotograma.
   const topo = $('[data-topo]');
   let preso = 0;
   let encolher = 0;

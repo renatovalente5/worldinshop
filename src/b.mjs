@@ -41,14 +41,16 @@ const navPrincipal = (pg) => {
 };
 
 const cabecalho = (pg) => `<header class="topo${pg.caminho === '/' ? ' topo--sobre' : ''}" data-topo>
-  <div class="topo__esq">
-    <button class="topo__menu" type="button" data-menu-abrir aria-expanded="false" aria-controls="gaveta">${icone('menu')}<span class="sr">Menu</span></button>
-    <nav class="topo__nav" aria-label="${t('Principal', 'Main')}">${navPrincipal(pg)}</nav>
-  </div>
-  <a class="topo__logo" href="${url('/')}" aria-label="World In Shop, ${t('página inicial', 'home page')}">${logotipo({ classe: 'logo logo--tinta' })}${pg.caminho === '/' ? logotipo({ cor: 'branco', classe: 'logo logo--branco' }) : ''}</a>
-  <div class="topo__acoes">
-    ${escolhaLingua(pg)}
-    ${botaoCesto('topo__cesto', { texto: false })}
+  <div class="topo__barra">
+    <div class="topo__esq">
+      <button class="topo__menu" type="button" data-menu-abrir aria-expanded="false" aria-controls="gaveta">${icone('menu')}<span class="sr">Menu</span></button>
+      <nav class="topo__nav" aria-label="${t('Principal', 'Main')}">${navPrincipal(pg)}</nav>
+    </div>
+    <a class="topo__logo" href="${url('/')}" aria-label="World In Shop, ${t('página inicial', 'home page')}">${logotipo({ classe: 'logo logo--tinta' })}${pg.caminho === '/' ? logotipo({ cor: 'branco', classe: 'logo logo--branco' }) : ''}</a>
+    <div class="topo__acoes">
+      ${escolhaLingua(pg)}
+      ${botaoCesto('topo__cesto', { texto: false })}
+    </div>
   </div>
 </header>
 <div class="gaveta" id="gaveta" data-gaveta hidden>
