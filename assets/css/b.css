@@ -36,6 +36,11 @@
 /* a fila: a altura pequena menos a linha de baixo (1 px), para caber certa no cabeçalho preso, ao centro da parte de cima.
    O cabeçalho é flow-root: senão a margem de cima da fila saía por cima dele e empurrava-o (e a capa) para baixo. */
 .topo__barra { position: sticky; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; height: calc(var(--topo-min) - 1px); margin-top: calc(var(--delta) / 2); padding: 0 var(--margem); }
+/* o foco num botão da barra não faz a página subir (19 dez). A barra está sempre à vista, presa no cimo, mas fica dentro dos
+   140 px do scroll-padding-top do <html> (o das âncoras) e os navegadores rolavam para a «mostrar» (com o Tab a meio da
+   página, o Chrome subia ~480 px e o Safari ~120). Esta margem desce essa zona só nos botões da barra; a gaveta fica de
+   fora. Prova: _ferramentas/aparecer-ao-descer/foco-no-cabecalho.mjs */
+.topo__barra :is(a, button, summary) { scroll-margin: -140px 0 140px; }
 /* No início, o verde ao descer é um ::before que se esbate, pintado como imagem (um degradê de uma só cor) e não como cor
    de fundo. O Safari do iPhone pinta a faixa da hora com a cor de fundo do cabeçalho e nem sempre a relê: com o verde
    na cor de fundo, a faixa ficava verde no topo e, com o esbatimento, piscava (o Renato, 17 dez 2026: «a Navbar pisca
