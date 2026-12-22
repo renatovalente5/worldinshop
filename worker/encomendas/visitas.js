@@ -48,13 +48,13 @@ export function caminhoDe(c) {
 }
 
 /* Os nomes do próprio site: o do SITE_URL e os das ALLOWED_ORIGINS (a pré-visualização no workers.dev), com e sem
-   «www.». Quem vem deles está a andar pelo site. */
+   «www.», e o do painel (backoffice.<domínio>). Quem vem deles está a andar pelo site, ou abriu-o a partir do painel. */
 export function nomesDoSite(env) {
   const nomes = new Set();
   const juntar = (u) => {
     try {
       const nome = new URL(String(u).trim()).hostname.toLowerCase().replace(/^www\./, '');
-      if (nome) { nomes.add(nome); nomes.add(`www.${nome}`); }
+      if (nome) for (const n of [nome, `www.${nome}`, `backoffice.${nome}`]) nomes.add(n);
     } catch { /* um endereço que não se lê não entra */ }
   };
   juntar(env.SITE_URL || 'https://worldinshop.pt');

@@ -97,7 +97,7 @@ test('a navegação dentro do site conta a página e não a visita (o SITE_URL e
   relogio(t);
   const env = cenario();
   const site = new URL(ORIGEM).hostname;
-  assert.deepEqual([...nomesDoSite(env)].sort(), [site, new URL(PREVIA).hostname, `www.${site}`, `www.${new URL(PREVIA).hostname}`].sort());
+  assert.deepEqual([...nomesDoSite(env)].sort(), [site, new URL(PREVIA).hostname].flatMap((n) => [n, `www.${n}`, `backoffice.${n}`]).sort());
   for (const o of [site, `www.${site}`, site.toUpperCase(), new URL(PREVIA).hostname]) assert.equal((await beacon(env, { c: '/loja/', o })).status, 204);
   assert.deepEqual(env.VISITAS.linhas(), [linha({ caminho: '/loja/', origem: '', paginas: 4, visitas: 0 })]);
   // e a mesma página, vinda de fora, é outra linha (com visita)
@@ -108,6 +108,20 @@ test('a navegação dentro do site conta a página e não a visita (o SITE_URL e
   ]);
   // sem SITE_URL, o site é o worldinshop.pt
   assert.ok(nomesDoSite({}).has('worldinshop.pt') && nomesDoSite({}).has('www.worldinshop.pt'));
+});
+
+test('quem abre o site a partir do painel (backoffice.<domínio>) conta a página e não a visita', async (t) => {
+  relogio(t);
+  const env = cenario();
+  const backoffice = `backoffice.${new URL(ORIGEM).hostname}`;
+  for (const o of [backoffice, backoffice.toUpperCase()]) await beacon(env, { c: '/produto/taca/', o });
+  // o de outro sítio é uma visita como as outras
+  await beacon(env, { c: '/', o: 'backoffice.outraloja.exemplo' });
+  assert.deepEqual(env.VISITAS.linhas(), [
+    linha({ caminho: '/', origem: 'backoffice.outraloja.exemplo' }),
+    linha({ caminho: '/produto/taca/', origem: '', paginas: 2, visitas: 0 }),
+  ]);
+  assert.ok(nomesDoSite({}).has('backoffice.worldinshop.pt'));
 });
 
 test('quem volta da página de pagamento (Stripe ou PayPal) conta a página e não uma visita nova', async (t) => {
