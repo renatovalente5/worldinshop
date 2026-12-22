@@ -21,7 +21,8 @@
         "en": "Small"
       },
       "preco": 10,
-      "foto": "base-panelas-pequena"
+      "foto": "base-panelas-pequena",
+      "peso": 200
     },
     {
       "id": "grande",
@@ -30,7 +31,8 @@
         "en": "Large"
       },
       "preco": 15,
-      "foto": "base-panelas-grande"
+      "foto": "base-panelas-grande",
+      "peso": 400
     }
   ],
   "sobConsulta": false,
