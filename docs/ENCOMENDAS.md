@@ -348,8 +348,9 @@ O mesmo contador da Limas'Crafts: números exatos, **sem cookies, sem nada guard
   caminho, origem e país**, com `paginas` (cada página vista) e `visitas` (as páginas a que se chegou de fora). A
   origem é o nome do sítio em minúsculas, sem `www.` (`direto` sem referrer; `outro` para um nome estranho). Quem vem
   do próprio site (o `SITE_URL` e as `ALLOWED_ORIGINS`, com e sem `www.`), o abre a partir do painel
-  (`backoffice.<domínio>`) ou volta de uma página de pagamento (Stripe, PayPal) está a andar pelo site: conta a página,
-  não a visita, com a origem `''`. O país é o `request.cf.country` (`XX` quando não se sabe).
+  (`backoffice.<domínio>`) ou do da R-Digital (`painel.r-digital.pt`), ou volta de uma página de pagamento (Stripe,
+  PayPal) está a andar pelo site: conta a página, não a visita, com a origem `''`. O país é o `request.cf.country`
+  (`XX` quando não se sabe).
 - **Painel:** `GET /painel/visitas?dias=7|30|90` → `{ dias, desde, ate, inicio, total: { visitas, paginas }, porDia:
   [{ dia, visitas, paginas }], paginas: [{ caminho, paginas, visitas }], origens: [{ origem, visitas }], paises:
   [{ pais, visitas }] }`: os últimos N dias até hoje (Lisboa), todos os dias com zeros; até 40 páginas (por páginas

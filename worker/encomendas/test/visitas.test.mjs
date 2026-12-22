@@ -124,6 +124,19 @@ test('quem abre o site a partir do painel (backoffice.<domínio>) conta a págin
   assert.ok(nomesDoSite({}).has('backoffice.worldinshop.pt'));
 });
 
+test('quem abre o site a partir do painel da R-Digital (painel.r-digital.pt) conta a página e não a visita', async (t) => {
+  relogio(t);
+  const env = cenario();
+  for (const o of ['painel.r-digital.pt', 'Painel.R-Digital.PT']) await beacon(env, { c: '/', o });
+  // um nome parecido é uma visita como as outras
+  for (const o of ['r-digital.pt', 'naopainel.r-digital.pt']) await beacon(env, { c: '/loja/', o });
+  assert.deepEqual(env.VISITAS.linhas(), [
+    linha({ caminho: '/', origem: '', paginas: 2, visitas: 0 }),
+    linha({ caminho: '/loja/', origem: 'naopainel.r-digital.pt' }),
+    linha({ caminho: '/loja/', origem: 'r-digital.pt' }),
+  ]);
+});
+
 test('quem volta da página de pagamento (Stripe ou PayPal) conta a página e não uma visita nova', async (t) => {
   relogio(t);
   const env = cenario();
