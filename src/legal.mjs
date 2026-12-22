@@ -3,12 +3,14 @@
 // O que faltar na content/marca.json (firma, NIF, morada da sede, email, prazo de envio) aparece «[por confirmar: …]».
 // QUANDO O PORTUGUÊS MUDAR (uma legal-comum nova), rever o inglês.
 import {
-  COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, textoGarantia,
+  COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, formularioLivreResolucao, textoGarantia,
   ralHtml, destinatariosHtml, direitosHtml, LIVRO_URL, CNPD_URL,
 } from '../legal-comum/index.mjs';
 import { MARCA, esc, url, euros, porConfirmar, pagamentosTexto, todosPagamentos, t, L, emIngles } from './util.mjs';
 
 const e = MARCA.empresa;
+// quem vende, para o formulário de livre resolução; enquanto faltar algum destes dados, sai o modelo por preencher
+const vendedor = e.nome && e.morada && MARCA.email ? { nome: e.nome, morada: e.morada, email: MARCA.email } : null;
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 export const emailHtml = () => (MARCA.email ? `<a href="mailto:${esc(MARCA.email)}">${esc(MARCA.email)}</a>` : porConfirmar(t('email da loja', 'shop email')));
 // o prazo de envio (content/marca.json, «prazoEnvio»): o mesmo que os emails das encomendas dizem
@@ -44,7 +46,7 @@ ${COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: todosPagamentos(), lingua
 <p>${esc(LIVRE_RESOLUCAO)}</p>
 <p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>
 <p>Pode dizer-nos por email para ${emailHtml()} ou usar este formulário:</p>
-<pre>${esc(FORMULARIO_LIVRE_RESOLUCAO)}</pre>
+<pre>${esc(vendedor ? formularioLivreResolucao(vendedor) : FORMULARIO_LIVRE_RESOLUCAO)}</pre>
 <h2>6. Garantia</h2>
 ${paragrafos(textoGarantia({ feitoAMao: true }))}
 <p>Se a peça chegar partida ou com defeito, diga-nos, com uma fotografia se puder, e resolvemos sem custos para si.</p>
@@ -64,7 +66,7 @@ ${identificacao()}
   <li><strong>Este site</strong> não usa cookies. Para saber quantas visitas tem, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo). O cesto fica guardado só no seu browser (armazenamento local), para não se perder de página para página.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'cloudflare', email: 'outro', pagamentos: ['stripe'], instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', email: 'google', pagamentos: ['stripe'], instagram: true }, { formato: 'lista' })}
 <p>Nas entregas por CTT, o nome, a morada e o telemóvel seguem para os CTT — Correios de Portugal.</p>
 <h2>Os seus direitos</h2>
 ${MARCA.email ? direitosHtml({ email: MARCA.email }) : `<p>Pode exercer os seus direitos (acesso, retificação, apagamento, limitação, portabilidade e oposição) por email para ${emailHtml()}. Se achar que o tratamento não cumpre a lei, pode apresentar queixa à <a href="${CNPD_URL}" target="_blank" rel="noopener">Comissão Nacional de Proteção de Dados</a>.</p>`}`;
@@ -82,7 +84,7 @@ const RAL_EN = {
 const FORMULARIO_EN = `Withdrawal form
 (complete and return this form only if you wish to withdraw from the contract)
 
-— To World In Shop, [address to be confirmed]:
+— To ${vendedor ? `${vendedor.nome}, ${vendedor.morada}, ${vendedor.email}` : 'World In Shop, [address to be confirmed]'}:
 — I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),
 — Ordered on (*)/received on (*),
 — Name of consumer(s),
@@ -138,8 +140,8 @@ ${identificacao()}
 </ul>
 <h2>Who we share it with</h2>
 <ul class="destinatarios" lang="en">
-<li><strong>GitHub, Inc.</strong> (USA) — hosting of the site and its files; technical access logs. ${DPF}</li>
-<li><strong>Email provider</strong> ${porConfirmar('which one')} — mailbox: the emails you send us and our replies.</li>
+<li><strong>Cloudflare, Inc.</strong> (USA) — hosting and delivery of the site (Pages/Workers); technical access logs. ${DPF}</li>
+<li><strong>Google LLC (EU contracting entity: Google Ireland Ltd.)</strong> (USA / Ireland) — mailbox (Gmail): the emails you send us and our replies. ${DPF}</li>
 <li><strong>Stripe Payments Europe, Ltd. (Ireland) and Stripe, LLC (USA)</strong> — online payments (payment details go directly to Stripe). ${DPF}</li>
 <li><strong>Meta Platforms, Inc. (EU contracting party: Meta Platforms Ireland Ltd.)</strong> (USA / Ireland) — Instagram profile and its statistics (joint controllership for “Page Insights”). ${DPF}</li>
 </ul>
