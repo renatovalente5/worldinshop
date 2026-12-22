@@ -117,6 +117,8 @@ STRIPE_API_VERSION = "2026-08-26.dahlia"
 #                          repositório público. Sem ele, o Worker a sério usa o loja.empresa.email do catálogo publicado.
 #   REVENDA_SEGREDO        assina os tokens da revenda (HMAC-SHA256); sem ele, a revenda responde 503. Mudá-lo faz
 #                          sair toda a gente da revenda.
+#   ENCOMENDAS_DE_TESTE    só se houver: os números das compras de teste, separados por vírgulas, que não contam no resumo
+#                          para o painel da R-Digital (resumo.js).
 # ---------------------------------------------------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------------------------------------------------
