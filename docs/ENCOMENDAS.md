@@ -284,6 +284,10 @@ seus próprios `PAINEL_SEGREDO` e `STORE_EMAIL` (a caixa de ensaio, nunca a da l
 `TRAVAO_CHECKOUT`, `TRAVAO_REVENDA` e `TRAVAO_VISITAS`; a D1 `VISITAS` (`worldinshop-visitas`; no ensaio,
 `worldinshop-visitas-ensaio`); `send_email` `EMAIL` só com o `FROM_EMAIL`.
 
+**Endereços:** o workers.dev (`workers_dev = true`: o `--api` do site e o webhook da Stripe) e a rota
+`worldinshop.pt/visita`, só para a contagem das visitas (§11). **Registos:** só as linhas do código (`console.*`), sem a
+de cada pedido (`invocation_logs = false`, §11).
+
 **Eventos do webhook:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
 `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.requires_action`,
 `charge.refunded`.
@@ -323,16 +327,23 @@ a loja contou:** uma linha sem número vende-se sempre, como antes. A 0, a peça
 
 O mesmo contador da Limas'Crafts: números exatos, **sem cookies, sem nada guardado no browser e sem guardar o IP**.
 
-- **O site:** só no site a sério (o build com `--previa=nao` e com `--api`), o `<body>` leva
-  `data-contar="<api>/visita"`, e o `site.js` manda, uma vez por página carregada, um `navigator.sendBeacon` em
-  `text/plain` com `{ c, o }`: o caminho da página (`location.pathname`) e o nome do sítio de onde a pessoa veio (o
-  `hostname` do `document.referrer`; `''` sem ele). Nada com `navigator.webdriver`; nunca estraga a página. A
-  pré-visualização não conta.
+- **O site:** só no site a sério (o build com `--previa=nao` e com `--api`), o `<body>` leva `data-contar="/visita"`,
+  e o `site.js` manda, uma vez por página carregada, um `navigator.sendBeacon` em `text/plain` com `{ c, o }`: o
+  caminho da página (`location.pathname`) e o nome do sítio de onde a pessoa veio (o `hostname` do
+  `document.referrer`; `''` sem ele). Nada com `navigator.webdriver`; nunca estraga a página. A pré-visualização não
+  conta.
+- **O endereço** (desde 22 dez 2026): `https://worldinshop.pt/visita`, no próprio domínio, por uma rota do Worker das
+  encomendas (`[[routes]]` no `wrangler.toml`; ganha à `worldinshop.pt/*` do `worldinshop-site` por ser mais
+  específica). Antes ia para o workers.dev, que é outro domínio, e os bloqueadores de anúncios travavam-no (a regra
+  `$ping,third-party` da EasyPrivacy, no uBlock e no Brave): essas visitas não contavam. Com uma rota no ficheiro, o
+  `workers_dev = true` tem de estar escrito, ou o wrangler desliga o endereço do checkout e do webhook.
 - **`POST /visita`** (CORS das `ALLOWED_ORIGINS`; `worker/encomendas/visitas.js`): responde **sempre 204**, depressa, e
   conta depois da resposta (`ctx.waitUntil`). Não contam: os robôs (e os pedidos sem `User-Agent`), um corpo acima de
   1 KiB ou que não é `{ c, o }`, um caminho com `?`, `#`, letras de fora ou mais de 150 caracteres, e quem passa do
   travão `TRAVAO_VISITAS` (60 por minuto por IP; no IPv6, a rede /64). O IP é só a chave do travão: não se guarda nem
-  vai para o registo.
+  vai para os registos. O `wrangler.toml` tem `[observability.logs]` com `invocation_logs = false`: sem isso, a
+  Cloudflare guardava até 7 dias uma linha por pedido, com os cabeçalhos e o IP (`cf-connecting-ip`). Ficam as linhas do
+  código (`console.*`), que levam a rota e nunca os cabeçalhos.
 - **A D1** (`VISITAS`; a tabela em `worker/encomendas/migracoes/0001_visitas.sql`): uma linha por **dia de Lisboa,
   caminho, origem e país**, com `paginas` (cada página vista) e `visitas` (as páginas a que se chegou de fora). A
   origem é o nome do sítio em minúsculas, sem `www.` (`direto` sem referrer; `outro` para um nome estranho). Quem vem

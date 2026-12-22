@@ -4,8 +4,8 @@
 // - o catálogo do cesto (cada língua) e o do Worker das encomendas leem-se e apontam para o que existe;
 // - nenhuma página traz texto por traduzir na versão inglesa (palavras portuguesas frequentes nos textos visíveis);
 // - o custo da chamada (DL 59/2021, art. 3.º) junto de CADA número que se vê e de cada ligação tel:;
-// - as visitas: no site a sério com o Worker das encomendas, o <body> de cada página leva data-contar com o /visita dele;
-//   na pré-visualização, nenhuma página conta.
+// - as visitas: no site a sério com o Worker das encomendas, o <body> de cada página leva data-contar com o /visita do
+//   próprio domínio; na pré-visualização, nenhuma página conta.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -56,10 +56,11 @@ for (const p of paginas) {
     }
   }
   // as visitas (docs/ENCOMENDAS.md, §11): no site a sério com o Worker das encomendas (data-api), o <body> leva
-  // data-contar com o /visita dele, uma vez; na pré-visualização, ou sem o Worker, nenhuma página conta
+  // data-contar="/visita", uma vez, sempre no próprio domínio (os bloqueadores travam a contagem para outro); na
+  // pré-visualização, ou sem o Worker, nenhuma página conta
   const api = /<body\b[^>]*?\sdata-api="([^"]*)"/.exec(html)?.[1] || '';
   const contar = [...html.matchAll(/\sdata-contar="([^"]*)"/g)].map((m) => m[1]);
-  const contarEsperado = !PREVIA && api ? `${api}/visita` : '';
+  const contarEsperado = !PREVIA && api ? '/visita' : '';
   if (!contarEsperado) {
     if (contar.length) falha(`${rel}: ${PREVIA ? 'a pré-visualização' : 'sem o Worker das encomendas, o site'} não pode contar visitas (data-contar)`);
   } else if (contar.length !== 1 || contar[0] !== contarEsperado || !/<body\b[^>]*?\sdata-contar="/.test(html)) {

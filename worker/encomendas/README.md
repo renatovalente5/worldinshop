@@ -25,7 +25,8 @@ o levantamento nas duas lojas, os portes por peso (continente, ilhas e União Eu
 - `GET /stock`: as linhas esgotadas, para o site dizer «Esgotado» (§10). O `/checkout` reserva as peças contadas; o
   pagamento desconta-as; o que fica por pagar liberta-as; anulada ou reembolsada depois de paga, voltam.
 - `POST /visita`: a contagem das visitas do site (§11): o beacon de cada página do site a sério, sempre 204, contado
-  na D1 `VISITAS` depois da resposta (sem cookies e sem o IP).
+  na D1 `VISITAS` depois da resposta (sem cookies e sem o IP). Chega por `worldinshop.pt/visita`, uma rota deste Worker
+  no domínio do site; tudo o resto vem pelo workers.dev.
 - `/painel/…` (`Authorization: Bearer <PAINEL_SEGREDO>`): a saúde, a lista, a ficha, mudar o estado, as notas, o
   reembolso, a revenda (a lista dos emails, os preços e os pedidos), o stock (ler e mudar as contas) e as visitas
   (os últimos 7, 30 ou 90 dias).

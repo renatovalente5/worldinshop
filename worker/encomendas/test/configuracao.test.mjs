@@ -35,6 +35,20 @@ test('os nomes: worldinshop-encomendas e worldinshop-encomendas-ensaio, com o in
   assert.equal(de('env.ensaio')[0].name, 'worldinshop-encomendas-ensaio');
 });
 
+test('os registos: só as linhas que o código escreve, sem a de cada pedido (guardava o IP de quem visita o site)', () => {
+  assert.deepEqual(de('observability.logs'), [{ enabled: 'true', invocation_logs: 'false' }]);
+  // mais nada mexe nos registos: nem um [observability] à parte, nem os traços, nem outra escolha no ensaio (herda esta)
+  assert.deepEqual(BLOCOS.map((b) => b.cab).filter((c) => c.includes('observability')), ['observability.logs']);
+});
+
+test('as visitas no próprio domínio: a rota worldinshop.pt/visita, com o workers.dev ligado (o checkout e o webhook)', () => {
+  assert.deepEqual(de('routes'), [{ pattern: 'worldinshop.pt/visita', zone_name: 'worldinshop.pt' }]);
+  assert.equal(de('')[0].workers_dev, 'true', 'com uma rota e sem isto escrito, o wrangler desliga o workers.dev');
+  const [ensaio] = de('env.ensaio');
+  assert.deepEqual(ensaio.routes, [], 'o ensaio não herda a rota (tirava-a ao Worker a sério)');
+  assert.equal(ensaio.workers_dev, 'true');
+});
+
 test('as ligações que o código usa existem nos dois ambientes (não passam de cima para o ensaio)', () => {
   for (const [qual, p] of AMBIENTES) {
     assert.deepEqual(de(`${p}kv_namespaces`).map((x) => x.binding), ['ORDERS'], qual);

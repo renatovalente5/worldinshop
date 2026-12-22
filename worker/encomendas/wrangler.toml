@@ -16,9 +16,23 @@
 name = "worldinshop-encomendas"
 main = "index.js"
 compatibility_date = "2026-09-01"
+# O endereço workers.dev é o do checkout (o data-api do site) e o do webhook da Stripe. Tem de estar escrito: com uma
+# rota no ficheiro e sem isto, o wrangler desligava-o.
+workers_dev = true
 
-[observability]
+# A contagem das visitas no próprio domínio (22 dez 2026): os bloqueadores de anúncios (a regra «$ping,third-party» da
+# EasyPrivacy, no uBlock e no Brave) travam um sendBeacon para outro domínio, e as visitas não contavam. Só este
+# caminho: o resto de worldinshop.pt é do worldinshop-site (a rota worldinshop.pt/*), e a mais específica ganha.
+[[routes]]
+pattern = "worldinshop.pt/visita"
+zone_name = "worldinshop.pt"
+
+# Os registos: só as linhas que o código escreve (console.*), com a rota e sem os cabeçalhos. Sem a linha de cada pedido
+# (invocation_logs), que guardava até 7 dias o IP de quem visita o site: a política de privacidade diz que não se
+# guarda. As encomendas veem-se no painel, e os pagamentos e as entregas do webhook na Stripe.
+[observability.logs]
 enabled = true
+invocation_logs = false
 
 # As encomendas e a revenda (encomenda.js e revenda.js dizem as chaves: order:, session:, pi:, evt:, revenda:…).
 # O KV chama-se worldinshop-encomendas-ORDERS.
@@ -131,6 +145,9 @@ STRIPE_API_VERSION = "2026-08-26.dahlia"
 # ---------------------------------------------------------------------------------------------------------------------
 [env.ensaio]
 name = "worldinshop-encomendas-ensaio"
+workers_dev = true
+# Sem rotas: o ensaio herdava a do /visita e tirava-a ao Worker a sério.
+routes = []
 
 # O KV chama-se worldinshop-encomendas-ensaio-ORDERS.
 [[env.ensaio.kv_namespaces]]

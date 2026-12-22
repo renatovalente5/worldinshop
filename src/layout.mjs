@@ -73,10 +73,11 @@ const textosJs = () => JSON.stringify({
  *   ld: os dados estruturados da página, do src/seo.mjs)
  */
 /* A CONTAGEM DAS VISITAS (17 dez 2026: a Brenda quer ver as visitas do site no painel, como a Limas'Crafts). Só no site a
- * sério (--previa=nao) e com o Worker das encomendas (CFG.api): o <body> leva data-contar com o endereço do /visita, e o
- * site.js manda-lhe um beacon por página carregada (o caminho e de onde a pessoa veio), sem cookies, sem nada guardado
- * no browser e sem o IP (docs/ENCOMENDAS.md, §11). A pré-visualização e o servidor de ensaio não contam. */
-const contarEm = () => (!CFG.previa && CFG.api ? ` data-contar="${esc(CFG.api + '/visita')}"` : '');
+ * sério (--previa=nao) e com o Worker das encomendas (CFG.api): o <body> leva data-contar com o /visita, e o site.js
+ * manda-lhe um beacon por página carregada (o caminho e de onde a pessoa veio), sem cookies, sem nada guardado no
+ * browser e sem o IP (docs/ENCOMENDAS.md, §11). O /visita é do próprio domínio (uma rota do Worker das encomendas): os
+ * bloqueadores de anúncios travam a contagem para outro. A pré-visualização e o servidor de ensaio não contam. */
+const contarEm = () => (!CFG.previa && CFG.api ? ' data-contar="/visita"' : '');
 
 export function documento(v, pg) {
   const inicio = pg.caminho === '/';
