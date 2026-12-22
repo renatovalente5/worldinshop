@@ -330,8 +330,8 @@ O mesmo contador da Limas'Crafts: números exatos, **sem cookies, sem nada guard
 - **O site:** só no site a sério (o build com `--previa=nao` e com `--api`), o `<body>` leva `data-contar="/visita"`,
   e o `site.js` manda, uma vez por página carregada, um `navigator.sendBeacon` em `text/plain` com `{ c, o }`: o
   caminho da página (`location.pathname`) e o nome do sítio de onde a pessoa veio (o `hostname` do
-  `document.referrer`; `''` sem ele). Nada com `navigator.webdriver`; nunca estraga a página. A pré-visualização não
-  conta.
+  `document.referrer`; `''` sem ele; o do próprio site, se recarregou ou voltou atrás: não é outra visita). Nada com
+  `navigator.webdriver`; nunca estraga a página. A pré-visualização não conta. A prova: `node scripts/test-visitas.mjs`.
 - **O endereço** (desde 22 dez 2026): `https://worldinshop.pt/visita`, no próprio domínio, por uma rota do Worker das
   encomendas (`[[routes]]` no `wrangler.toml`; ganha à `worldinshop.pt/*` do `worldinshop-site` por ser mais
   específica). Antes ia para o workers.dev, que é outro domínio, e os bloqueadores de anúncios travavam-no (a regra
