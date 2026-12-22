@@ -55,9 +55,9 @@
   "horarioConfirmado": true,
   "tourVirtual": "https://my.matterport.com/show/?m=5es4bAhiq6b",
   "empresa": {
-    "nome": null,
-    "nif": null,
-    "morada": null
+    "nome": "Free Inspirations, Lda.",
+    "nif": "510511759",
+    "morada": "Rua 5 de Outubro, 69, 8200-109 Albufeira"
   },
   "pagamentos": {
     "pt": [
@@ -119,8 +119,8 @@
     }
   ],
   "prazoEnvio": {
-    "pt": "2 a 5 dias úteis",
-    "en": "3 to 5 business days"
+    "pt": "5 dias úteis",
+    "en": "5 working days"
   },
   "fraseLojas": {
     "pt": "Produtos portugueses e do mundo, comércio justo. Visite as duas lojas em Albufeira.",

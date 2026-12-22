@@ -1,6 +1,6 @@
 // As páginas legais (iguais nas duas propostas; noindex e fora do mapa do site). O português vem da legal-comum; o
 // inglês é a tradução (prevalece o português). Quem vende fala no plural («nós»): são duas lojas.
-// O que a Brenda ainda não disse (firma, NIF, morada da sede, email) aparece «[por confirmar: …]».
+// O que faltar na content/marca.json (firma, NIF, morada da sede, email, prazo de envio) aparece «[por confirmar: …]».
 // QUANDO O PORTUGUÊS MUDAR (uma legal-comum nova), rever o inglês.
 import {
   COMO_SE_FAZ_A_ENCOMENDA, LIVRE_RESOLUCAO, SEM_LIVRE_RESOLUCAO_PERSONALIZADO, FORMULARIO_LIVRE_RESOLUCAO, textoGarantia,
@@ -11,6 +11,8 @@ import { MARCA, esc, url, euros, porConfirmar, pagamentosTexto, todosPagamentos,
 const e = MARCA.empresa;
 const valor = (v, falta) => (typeof v === 'string' && v.trim() ? esc(v.trim()) : porConfirmar(falta));
 export const emailHtml = () => (MARCA.email ? `<a href="mailto:${esc(MARCA.email)}">${esc(MARCA.email)}</a>` : porConfirmar(t('email da loja', 'shop email')));
+// o prazo de envio (content/marca.json, «prazoEnvio»): o mesmo que os emails das encomendas dizem
+const prazo = (falta) => (MARCA.prazoEnvio ? esc(L(MARCA.prazoEnvio)) : porConfirmar(falta));
 const paragrafos = (x) => x.split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('');
 
 export const identificacao = () => `<ul class="identificacao">
@@ -37,7 +39,7 @@ ${COMO_SE_FAZ_A_ENCOMENDA({ canal: 'site', pagamentos: todosPagamentos(), lingua
 <p>Os preços são finais, com o IVA incluído. Os portes aparecem no cesto, antes de pagar. Formas de pagamento: ${esc(pagamentosTexto())}. A encomenda fica confirmada com o pagamento.</p>
 <h2>4. Entregas</h2>
 <p>${portesTexto()}</p>
-<p>Enviamos em ${porConfirmar('prazo de envio')} depois do pagamento.</p>
+<p>Enviamos em ${prazo('prazo de envio')} depois do pagamento.</p>
 <h2 id="livre-resolucao">5. Direito de livre resolução</h2>
 <p>${esc(LIVRE_RESOLUCAO)}</p>
 <p>${esc(SEM_LIVRE_RESOLUCAO_PERSONALIZADO)}</p>
@@ -107,7 +109,7 @@ ${identificacao()}
 <p>Prices are final and include VAT. Delivery costs are shown in the bag, before you pay. Payment methods: ${esc(pagamentosTexto())}. The order is confirmed once it is paid.</p>
 <h2>4. Delivery</h2>
 <p>${portesTexto()}</p>
-<p>We ship within ${porConfirmar('shipping time')} of payment.</p>
+<p>We ship within ${prazo('shipping time')} of payment.</p>
 <h2 id="livre-resolucao">5. Right of withdrawal</h2>
 <p>You have 14 days to withdraw from the purchase, counting from the day you receive the goods. To withdraw, tell us by email or send the withdrawal form; return the goods within 14 days and we will refund everything, including the standard delivery costs, within 14 days and using the same means of payment (Decreto-Lei n.º 24/2014, Articles 10 to 13).</p>
 <p>There is no right of withdrawal for items made to your specifications or clearly personalised — with your name, a text, a photograph, a drawing or your own measurements (Decreto-Lei n.º 24/2014, Article 17(1)). Choosing a colour, a size or a model from the catalogue is not personalisation: in those cases you have the 14 days.</p>
