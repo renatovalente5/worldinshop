@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../index.js';
+import { MAX_METADADOS, metadadosDe, resumoDeMetadados } from '../encomenda.js';
 import {
   envWorker, redeFalsa, pedir, registar, pedidoDoSite, pedidoParaLevantar, clienteValido, lerDoObjecto, webhook, eventoDaSessao,
   eventoMultibanco, eventoReembolso, catalogoDeEnsaio, bearer, LOJA_EMAIL, ORIGEM, SEGREDO,
@@ -129,7 +130,7 @@ test('a lista: o resumo com a língua, a entrega e a loja; filtros por estado, d
   assert.equal(rb.lingua, 'en');
   assert.equal(rb.entrega, 'loja');
   assert.equal(rb.loja, 'i');
-  assert.deepEqual(rb.linhas, [{ nome: 'Lata de cerâmica (Vermelho)', qtd: 1 }, { nome: 'Sabonete (Ameixa)', qtd: 1 }]);
+  assert.deepEqual(rb.linhas, [{ nome: 'Lata de cerâmica (Vermelho)', qtd: 1, id: 'lata-de-ceramica+vermelho' }, { nome: 'Sabonete (Ameixa)', qtd: 1, id: 'sabonete+ameixa' }]);
   assert.deepEqual((await painel(env, 'GET', '/encomendas?estado=paga')).json.encomendas.map((x) => x.encomenda), [b.encomenda]);
   assert.deepEqual((await painel(env, 'GET', '/encomendas?q=joao conceicao')).json.encomendas.map((x) => x.encomenda), [a.encomenda]);
   assert.deepEqual((await painel(env, 'GET', '/encomendas?q=000111')).json.encomendas.map((x) => x.encomenda), [a.encomenda]);
@@ -140,6 +141,20 @@ test('a lista: o resumo com a língua, a entrega e a loja; filtros por estado, d
   assert.equal(ficha.json.cliente.email, 'cliente@exemplo.pt');
   assert.equal((await painel(env, 'GET', '/encomendas/WS-20261215-AAAAAA')).status, 404);
 }));
+
+test('a lista leva o id de cada linha (é por ele que o painel mostra a fotografia), cabe nos metadados, e lê as encomendas de antes', () => {
+  const enc = { encomenda: 'WS-20261225-ABCDEF', estado: 'paga', cliente: { nome: 'Ana' }, linhas: [{ id: 'lata~grande+vermelho', nome: 'Lata (Grande, Vermelho)', qtd: 2, total_cents: 100 }] };
+  assert.deepEqual(metadadosDe(enc).linhas, [['Lata (Grande, Vermelho)', 2, 'lata~grande+vermelho']]);
+  assert.deepEqual(resumoDeMetadados('order:WS-20261225-ABCDEF', metadadosDe(enc)).linhas, [{ nome: 'Lata (Grande, Vermelho)', qtd: 2, id: 'lata~grande+vermelho' }]);
+  // muitas linhas de nomes compridos: cabem nos 1 000 bytes, e as que saem contam-se
+  const muitas = { ...enc, linhas: Array.from({ length: 30 }, (_, i) => ({ id: `peca-com-um-nome-comprido-${i}~grande+vermelho`, nome: `Peça com um nome comprido ${i} (Grande, Vermelho)`, qtd: 1 })) };
+  const m = metadadosDe(muitas);
+  assert.ok(new TextEncoder().encode(JSON.stringify(m)).length <= MAX_METADADOS);
+  assert.ok(m.linhas.length > 0);
+  assert.equal(m.linhas.length + m.mais, 30);
+  // uma encomenda de antes de 25 dez 2026: só o nome e a quantidade
+  assert.deepEqual(resumoDeMetadados('order:WS-20261201-ABCDEF', { estado: 'paga', linhas: [['Lata de cerâmica (Vermelho)', 2]] }).linhas, [{ nome: 'Lata de cerâmica (Vermelho)', qtd: 2 }]);
+});
 
 test('pelo correio: paga → enviada (com o registo no email); «pronta» e «entregue» não servem', () => comRede(async (rede) => {
   const env = envWorker();

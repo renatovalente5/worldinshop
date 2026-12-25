@@ -227,7 +227,8 @@ anular uma pendente fecha a sessão ou cancela a referência Multibanco.
 As rotas do Worker de base: `GET /painel/saude`, `GET /painel/encomendas?estado=&desde=&ate=&q=&pagina=`,
 `GET /painel/encomendas/<id>`, `POST /painel/encomendas/<id>/estado` `{ estado, nota?, por, avisar? }`,
 `POST /painel/encomendas/<id>/nota` `{ texto, por }`, `POST /painel/encomendas/<id>/reembolso` `{ por }`.
-O resumo da lista leva também `lingua`, `entrega` e `loja`. Mais as da revenda (§8), as do stock (§10) e a das
+O resumo da lista leva também `lingua`, `entrega` e `loja`, e em cada linha o `id` (é por ele que o painel mostra a
+fotografia; as encomendas de antes de 25 dez 2026 não o têm). Mais as da revenda (§8), as do stock (§10) e a das
 visitas (§11).
 
 ## 7. Emails (pela Cloudflare, o binding `EMAIL`)

@@ -193,7 +193,8 @@ export async function lerEncomenda(env, id) {
 
 /* Os metadados da chave: o que a lista do painel precisa SEM ler cada encomenda. A Cloudflare aceita 1 024 BYTES de
    metadados — bytes de UTF-8, e não o .length (um «ã» são 2 bytes, um emoji 4): mede-se com o TextEncoder, corta-se o
-   que for preciso e diz-se quantas linhas ficaram de fora. */
+   que for preciso e diz-se quantas linhas ficaram de fora. Cada linha é [nome, qtd, id]: é pelo id (a peça, com o
+   tamanho e a opção) que a lista do painel mostra a fotografia. As de antes de 25 dez 2026 são só [nome, qtd]. */
 export const MAX_METADADOS = 1000;
 const bytesDe = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
 export function metadadosDe(enc) {
@@ -212,7 +213,7 @@ export function metadadosDe(enc) {
     telefone: cortar(c.telefone || '', 20),
     email: cortar(c.email || '', 80),
   };
-  const todas = (enc.linhas || []).map((l) => [cortar(l.nome || '', 50), l.qtd]);
+  const todas = (enc.linhas || []).map((l) => [cortar(l.nome || '', 50), l.qtd, l.id]);
   let m = { ...base, linhas: todas };
   for (let n = todas.length - 1; n >= 0 && bytesDe(m) > MAX_METADADOS; n--) {
     m = { ...base, linhas: todas.slice(0, n), mais: todas.length - n };
@@ -288,7 +289,7 @@ export function vistaPublica(enc, catalogo = null) {
   };
 }
 
-/* O resumo da lista do painel (§6), feito dos metadados da chave. */
+/* O resumo da lista do painel (§6), feito dos metadados da chave (as linhas de antes de 25 dez 2026 não têm o id). */
 export function resumoDeMetadados(nome, m) {
   const id = nome.replace(/^order:/, '');
   if (!m) return { encomenda: id };
@@ -304,7 +305,7 @@ export function resumoDeMetadados(nome, m) {
     cliente: { nome: m.nome || '', telefone: m.telefone || '' },
     criada_em: m.criada_em,
     actualizada_em: m.actualizada_em,
-    linhas: (m.linhas || []).map(([n, qtd]) => ({ nome: n, qtd })),
+    linhas: (m.linhas || []).map(([n, qtd, id]) => ({ nome: n, qtd, ...(id ? { id } : {}) })),
     linhas_a_mais: Number.isInteger(m.mais) ? m.mais : 0,
   };
 }
