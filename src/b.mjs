@@ -3,7 +3,7 @@
 // por cima; o cabeçalho fica branco ao descer. No início: as
 // categorias numa fila de fotografias 4:5, as novidades numa fila com setas e «Visite-nos». Loja com pastilhas e
 // grelha de 3; ficha com as miniaturas ao lado. Cantos suaves, botões em cápsula cor de ferrugem. Letra: Red Hat Display.
-import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, CAPA, VIDEO, esc, t, L, textoDe, url, asset, foto, icone, logotipo, produtosDa } from './util.mjs';
+import { MARCA, CATEGORIAS, PRODUTOS, NOVIDADES, REVENDA, CAPA, VIDEO, esc, t, L, textoDe, CFG, url, asset, foto, icone, logotipo, produtosDa } from './util.mjs';
 
 // A capa: por baixo, o 1.º fotograma do vídeo (a imagem parada: é o que se vê no telemóvel em poupança de bateria); por
 // cima, o vídeo, que entra quando começa a tocar (site.js). As duas com o mesmo enquadramento: object-position no foco e
@@ -29,6 +29,7 @@ const capaEstilo = () => `--pc-x: ${PC.x}%; --pc-y: ${PC.y}%; --pc-z: ${PC.zoom}
 import {
   escolhaLingua, botaoCesto, cartao, grelha, separadores, galeria, compra, relacionados, loja, rodapeBase, rodapeMarca, rodapeColunas,
 } from './partes.mjs';
+import { assinatura } from './assinatura-r-digital.mjs';
 
 const navPrincipal = (pg) => {
   const itens = [
@@ -167,6 +168,7 @@ const rodape = () => `<footer class="rodape">
   ${rodapeColunas()}
   </div>
   ${rodapeBase()}
+  ${assinatura({ lingua: CFG.lingua })}
 </footer>`;
 
 const precarregar = (pg) => (pg.caminho === '/' ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${POSTERS}" imagesizes="100vw" fetchpriority="high">` : '');

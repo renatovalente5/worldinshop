@@ -8,6 +8,7 @@
 //   próprio domínio; na pré-visualização, nenhuma página conta.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { conferirAssinatura } from '../src/assinatura-r-digital.mjs';
 
 const SAIDA = process.argv[2] || '_site';
 const TELEFONE_DA_MARCA = String(JSON.parse(readFileSync(new URL('../content/marca.json', import.meta.url), 'utf8')).telefone || '').replace(/\D/g, '').replace(/^351(?=\d{9}$)/, '');
@@ -41,6 +42,7 @@ for (const p of paginas) {
   if (!/<title>[^<]+<\/title>/.test(html)) falha(`${rel}: falta o <title>`);
   const h1 = (html.match(/<h1[\s>]/g) || []).length;
   if (h1 !== 1) falha(`${rel}: ${h1} <h1> (devia ser 1)`);
+  for (const e of conferirAssinatura(html)) falha(`${rel}: ${e}`);
   const ingles = /(^|\/)en\//.test(rel);
   if (!html.includes(`<html lang="${ingles ? 'en-GB' : 'pt-PT'}"`)) falha(`${rel}: lang errado`);
   // o custo da chamada: depois de cada ligação tel: e de cada vez que o número da marca se lê na página, a nota vem logo a seguir
