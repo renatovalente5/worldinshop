@@ -125,7 +125,7 @@ const cabeca = (titulo, frase, troca = false) => `<header class="cabeca"${troca 
 const lojaPg = (cat) => {
   const lista = cat ? produtosDa(cat.id) : PRODUTOS;
   return `<div class="pagina pagina--loja">
-${cabeca(cat ? L(cat.nome) : t('A loja', 'The shop'), cat ? L(cat.frase) : t('Feito em Portugal, escolhido em Albufeira.', 'Made in Portugal, chosen in Albufeira.'), true)}
+${cabeca(cat ? L(cat.nome) : t('A loja', 'The shop'), cat ? L(cat.frase) : t('De Portugal e do mundo, escolhido em Albufeira.', 'From Portugal and around the world, chosen in Albufeira.'), true)}
 ${separadores(cat?.id, { classe: 'separadores pastilhas' })}
 <div data-troca="grelha">
   ${grelha(lista, { classe: 'grelha grelha--3', sizes: '(min-width: 1100px) 360px, 50vw', eager: 3 })}

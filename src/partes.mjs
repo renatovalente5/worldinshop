@@ -5,7 +5,7 @@ import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
 import {
   MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, textoDe, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
   produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES, PAISES_UE, PAGAMENTOS,
-  esgotadaNoBuild, LINGUAS, HTML_LANG,
+  esgotadaNoBuild, LINGUAS, HTML_LANG, porMedida,
 } from './util.mjs';
 import { emailHtml } from './legal.mjs';
 
@@ -86,11 +86,14 @@ export function galeria(p, { modo = 'baixo', sizes = '(min-width: 900px) 50vw, 1
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
   const cat = categoria(p.categoria);
+  // nos alimentos, o preço por litro ou por quilo ao lado do preço (o do tamanho escolhido)
+  const medida = (x) => (p.categoria === 'sabores' ? porMedida(x === p ? p.frase?.pt : x.nome?.pt, x.preco) : '');
+  const medidaAgora = p.sobConsulta || !temPreco(p) ? '' : medida(p.tamanhos ? p.tamanhos[0] : p);
   // uma escolha da ficha (o tamanho, com o seu preço; ou a opção: a cor, o modelo, o sabor), em pastilhas
   const escolha = (nome, rotulo, valores, comPreco) => `<fieldset class="tamanhos">
       <legend>${esc(L(rotulo))}</legend>
       <div class="tamanhos__lista">
-      ${valores.map((x, i) => `<label class="tamanho"><input type="radio" name="${nome}" value="${x.id}"${comPreco ? ` data-preco="${x.preco}"` : ''}${x.foto ? ` data-foto="${p.fotos.indexOf(x.foto)}"` : ''}${i === 0 ? ' checked' : ''}><span>${esc(L(x.nome))}</span></label>`).join('\n      ')}
+      ${valores.map((x, i) => `<label class="tamanho"><input type="radio" name="${nome}" value="${x.id}"${comPreco ? ` data-preco="${x.preco}"${medida(x) ? ` data-medida="${esc(medida(x))}"` : ''}` : ''}${x.foto ? ` data-foto="${p.fotos.indexOf(x.foto)}"` : ''}${i === 0 ? ' checked' : ''}><span>${esc(L(x.nome))}</span></label>`).join('\n      ')}
       </div>
     </fieldset>
     `;
@@ -113,7 +116,7 @@ export function compra(p, { classe = 'ficha' } = {}) {
   <p class="${classe}__cat"><a href="${url(`/loja/${cat.id}/`)}">${esc(L(cat.nome))}</a></p>
   <h1 class="${classe}__nome">${esc(nomeDe(p))}</h1>
   ${p.marca ? `<p class="${classe}__marca">${esc(p.marca)}</p>` : ''}
-  <p class="${classe}__preco" data-ficha-preco>${p.tamanhos ? euros(p.tamanhos[0].preco) : preco(p)}</p>
+  <p class="${classe}__preco"><span data-ficha-preco>${p.tamanhos ? euros(p.tamanhos[0].preco) : preco(p)}</span>${medidaAgora ? ` <small data-ficha-medida>${medidaAgora}</small>` : ''}</p>
   <p class="${classe}__frase">${esc(L(p.frase))}</p>
   ${form}
   <ul class="${classe}__linhas">

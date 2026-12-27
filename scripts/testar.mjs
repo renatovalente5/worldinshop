@@ -127,6 +127,31 @@ for (const f of ['index.html', '404.html', 'en/404.html', 'robots.txt', 'assets/
 }
 if (existsSync(join(SAIDA, 'propostas'))) falha('as propostas acabaram (a Brenda escolheu a B a 15 dez 2026): o site está na raiz');
 
+// ——— O QUE O SITE AFIRMA (27 dez 2026) ———
+// - os alimentos com a quantidade escrita levam o preço por litro ou por quilo (DL 138/90), também em cada tamanho;
+// - a loja vende peças de Portugal e de fora: a frase da loja toda e a da cerâmica não dizem que tudo é feito em Portugal
+//   (a Zaba Zabi, a marca da casa, diz: é a dona que o afirma nas páginas dela);
+// - os emails das encomendas levam a ligação para os Termos, sem anexos: nenhuma página promete «em anexo».
+for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
+  const d = JSON.parse(readFileSync(new URL(`../content/produtos/${f}`, import.meta.url), 'utf8'));
+  const quantidade = (x) => /\d\s*(kg|cl|ml|g|l)(?![a-zà-ú])/i.test(String(x || ''));
+  if (d.categoria !== 'sabores' || d.publicado === false || d.sobConsulta) continue;
+  for (const [pasta, moeda] of [['produto', /\d+,\d\d €\/(l|kg)/], ['en/product', /€\d+\.\d\d\/(l|kg)/]]) {
+    const pg = join(SAIDA, pasta, f.slice(0, -5), 'index.html');
+    if (!existsSync(pg)) continue;
+    const html = readFileSync(pg, 'utf8');
+    const com = (d.tamanhos || []).filter((x) => quantidade(x.nome?.pt)).length;
+    if (com && (html.match(/\sdata-medida="/g) || []).length !== com) falha(`${pasta}/${f}: há tamanhos sem o preço por litro ou por quilo`);
+    if ((com || (!d.tamanhos && quantidade(d.frase?.pt))) && !moeda.test(/data-ficha-medida>([^<]*)</.exec(html)?.[1] || '')) falha(`${pasta}/${f}: falta o preço por litro ou por quilo`);
+  }
+}
+for (const p of paginas) {
+  const texto = readFileSync(p, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
+  const rel = relative(SAIDA, p);
+  if (/^(loja|loja\/ceramica|en\/shop|en\/shop\/ceramics)\/index\.html$/.test(rel) && /feit[oa]s? em portugal|made in portugal/i.test(texto)) falha(`${rel}: diz «feito em Portugal», e a loja também vende peças de fora`);
+  if (/condições[^.<]{0,40}em anexo|conditions attached/i.test(texto)) falha(`${rel}: promete as condições em anexo, e os emails levam só a ligação`);
+}
+
 // ——— O GOOGLE (src/seo.mjs; aberto ao Google a 16 dez 2026) ———
 // Sempre: a posse no Bing e a chave do IndexNow, e os dados estruturados leem-se. Aberto: as páginas do FORA_DO_GOOGLE
 // com noindex e sem canonical, as outras sem noindex, com o canonical delas e as três alternativas; o sitemap com

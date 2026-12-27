@@ -66,7 +66,7 @@ ${identificacao()}
   <li><strong>Este site</strong> não usa cookies. Para saber quantas visitas tem, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo). O cesto fica guardado só no seu browser (armazenamento local), para não se perder de página para página.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'cloudflare', email: 'google', pagamentos: ['stripe'], instagram: true }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', email: 'google', pagamentos: ['stripe'], instagram: true, manutencao: { nome: 'R-Digital' } }, { formato: 'lista' })}
 <p>Nas entregas por CTT, o nome, a morada e o telemóvel seguem para os CTT — Correios de Portugal.</p>
 <h2>Os seus direitos</h2>
 ${MARCA.email ? direitosHtml({ email: MARCA.email }) : `<p>Pode exercer os seus direitos (acesso, retificação, apagamento, limitação, portabilidade e oposição) por email para ${emailHtml()}. Se achar que o tratamento não cumpre a lei, pode apresentar queixa à <a href="${CNPD_URL}" target="_blank" rel="noopener">Comissão Nacional de Proteção de Dados</a>.</p>`}`;
@@ -103,7 +103,7 @@ ${identificacao()}
 <li>Choose the items and add them to your bag.</li>
 <li>Before confirming, you see a summary with the items, the quantities, the total price including VAT and the delivery costs, and you can correct any error.</li>
 <li>The order is placed when you press “Order and pay”. You can pay by ${esc(pagamentosTexto())}.</li>
-<li>You immediately receive an acknowledgement of receipt by email and, within 5 days and always before delivery, the order confirmation with the full conditions attached.</li>
+<li>As soon as the payment goes through, you receive the order confirmation by email, with the summary, the time you have to withdraw and the link to these conditions.</li>
 <li>The contract is concluded in Portuguese or English. We keep the order and the confirmation for 10 years, and you can ask us for a copy at any time.</li>
 <li>The general terms and conditions can be saved and printed: <a href="${url('/termos/')}">general terms and conditions</a>.</li>
 </ol>
@@ -144,6 +144,7 @@ ${identificacao()}
 <li><strong>Google LLC (EU contracting entity: Google Ireland Ltd.)</strong> (USA / Ireland) — mailbox (Gmail): the emails you send us and our replies. ${DPF}</li>
 <li><strong>Stripe Payments Europe, Ltd. (Ireland) and Stripe, LLC (USA)</strong> — online payments (payment details go directly to Stripe). ${DPF}</li>
 <li><strong>Meta Platforms, Inc. (EU contracting party: Meta Platforms Ireland Ltd.)</strong> (USA / Ireland) — Instagram profile and its statistics (joint controllership for “Page Insights”). ${DPF}</li>
+<li><strong>R-Digital</strong> (Portugal) — maintenance of the site and the back office, as a processor (GDPR, Article 28). No transfer: the data stays in the European Union.</li>
 </ul>
 <p>For deliveries by CTT, your name, address and mobile number go to CTT — Correios de Portugal.</p>
 <h2>Your rights</h2>

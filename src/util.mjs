@@ -141,6 +141,15 @@ export function preco(p) {
   if (!temPreco(p)) return porConfirmar(t('preço', 'price'));
   return `${p.desde ? `<small>${t('desde', 'from')}</small> ` : ''}${euros(p.preco)}`;
 }
+/** O preço por litro ou por quilo dos alimentos (DL 138/90, arts. 1.º e 6.º): lê a quantidade no nome do tamanho («200 ml»)
+ *  ou na frase da peça («em garrafa de 5 cl»), em português. Sem quantidade escrita, ''. */
+export function porMedida(texto, valor) {
+  const m = /(\d+(?:[.,]\d+)?)\s*(kg|cl|ml|g|l)(?![a-zà-ú])/i.exec(String(texto || ''));
+  if (!m || typeof valor !== 'number') return '';
+  const [fator, unidade] = { kg: [1, 'kg'], g: [1000, 'kg'], l: [1, 'l'], cl: [100, 'l'], ml: [1000, 'l'] }[m[2].toLowerCase()];
+  const quantidade = Number(m[1].replace(',', '.'));
+  return quantidade > 0 ? `${euros((valor * fator) / quantidade)}/${unidade}` : '';
+}
 /** Os países da União Europeia para onde se envia (sem Portugal, que vai pelos CTT), por ordem do nome em português. */
 export const PAISES_UE = {
   DE: { pt: 'Alemanha', en: 'Germany' }, AT: { pt: 'Áustria', en: 'Austria' }, BE: { pt: 'Bélgica', en: 'Belgium' },

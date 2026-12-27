@@ -183,6 +183,8 @@
     if (e.target.name !== 'tamanho' && e.target.name !== 'opcao') return;
     const preco = $('[data-ficha-preco]');
     if (e.target.name === 'tamanho' && preco) preco.textContent = euros(e.target.dataset.preco);
+    const medida = $('[data-ficha-medida]'); // o preço por litro ou por quilo, nos alimentos
+    if (e.target.name === 'tamanho' && medida) medida.textContent = e.target.dataset.medida || '';
     const g = $('[data-galeria]');
     if (e.target.dataset.foto && g && g.mostrar) g.mostrar(Number(e.target.dataset.foto), false);
   }));

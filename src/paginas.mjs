@@ -7,8 +7,8 @@ import { foraDoGoogle, ldInicio, ldLojas, ldCategoria, ldProduto } from './seo.m
 
 // ——— as descrições para o Google (a meta description: o texto por baixo do título nos resultados) ———
 const DESCRICAO_LOJA = () => t(
-  'Cerâmica, azulejos, joias, malas, sabores e recordações de Portugal. Compre online, com envio para Portugal e a União Europeia, ou nas lojas de Albufeira.',
-  'Ceramics, tiles, jewellery, bags, flavours and souvenirs from Portugal. Buy online with delivery to Portugal and the EU, or in our shops in Albufeira.',
+  'Cerâmica, azulejos, joias, malas, sabores e recordações, de Portugal e do mundo. Compre online, com envio para Portugal e a União Europeia, ou nas lojas de Albufeira.',
+  'Ceramics, tiles, jewellery, bags, flavours and souvenirs, from Portugal and around the world. Buy online with delivery to Portugal and the EU, or in our shops in Albufeira.',
 );
 const descricaoDaCategoria = (c) => t(
   `${L(c.frase)} ${L(c.nome)} na World In Shop, loja de recordações e artesanato português em Albufeira.`,
