@@ -100,8 +100,9 @@ function seguranca(p, classe) {
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
   const cat = categoria(p.categoria);
-  // nos alimentos, o preço por litro ou por quilo ao lado do preço (o do tamanho escolhido)
-  const medida = (x) => (p.categoria === 'sabores' ? porMedida(x === p ? p.frase?.pt : x.nome?.pt, x.preco) : '');
+  // nos alimentos e no que é de lavar ou de pôr na pele, o preço por litro ou por quilo ao lado do preço (o do tamanho escolhido)
+  const aPeso = p.categoria === 'sabores' || /\b(sabonete|creme|oleo|gel)s?\b/.test(normalizar(p.nome.pt));
+  const medida = (x) => (aPeso ? porMedida(x === p ? p.frase?.pt : x.nome?.pt, x.preco) : '');
   const medidaAgora = p.sobConsulta || !temPreco(p) ? '' : medida(p.tamanhos ? p.tamanhos[0] : p);
   // uma escolha da ficha (o tamanho, com o seu preço; ou a opção: a cor, o modelo, o sabor), em pastilhas
   const escolha = (nome, rotulo, valores, comPreco) => `<fieldset class="tamanhos">

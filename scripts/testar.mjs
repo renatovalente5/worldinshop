@@ -147,7 +147,7 @@ for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).fi
 for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(new URL(`../content/produtos/${f}`, import.meta.url), 'utf8'));
   const quantidade = (x) => /\d\s*(kg|cl|ml|g|l)(?![a-zà-ú])/i.test(String(x || ''));
-  if (d.categoria !== 'sabores' || d.publicado === false || d.sobConsulta) continue;
+  if (!(d.categoria === 'sabores' || /\b(sabonete|creme|óleo|gel)s?\b/i.test(d.nome.pt)) || d.publicado === false || d.sobConsulta) continue;
   for (const [pasta, moeda] of [['produto', /\d+,\d\d €\/(l|kg)/], ['en/product', /€\d+\.\d\d\/(l|kg)/]]) {
     const pg = join(SAIDA, pasta, f.slice(0, -5), 'index.html');
     if (!existsSync(pg)) continue;
