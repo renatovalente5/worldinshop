@@ -133,6 +133,8 @@ if (existsSync(join(SAIDA, 'propostas'))) falha('as propostas acabaram (a Brenda
 //   (a Zaba Zabi, a marca da casa, diz: é a dona que o afirma nas páginas dela);
 // - os emails das encomendas levam a ligação para os Termos, sem anexos: nenhuma página promete «em anexo»;
 // - cada ficha diz quem vende a peça, com a morada e o email, e as velas e os ímanes trazem o aviso (Reg. (UE) 2023/988).
+const { porMedida } = await import('../src/util.mjs');
+const semAcentos = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const { empresa: EMPRESA = {}, email: EMAIL = '' } = JSON.parse(readFileSync(new URL('../content/marca.json', import.meta.url), 'utf8'));
 for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(new URL(`../content/produtos/${f}`, import.meta.url), 'utf8'));
@@ -141,20 +143,25 @@ for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).fi
     if (d.publicado === false || !existsSync(pg)) continue;
     const legal = [...readFileSync(pg, 'utf8').matchAll(/<p class="ficha__legal">([\s\S]*?)<\/p>/g)].map((m) => m[1]).join(' ');
     for (const x of [quem, EMPRESA.nome, EMPRESA.morada, EMAIL]) if (!x || !legal.includes(x)) falha(`${pasta}/${f}: a ficha não diz quem vende a peça (falta «${x}»)`);
-    if (/(^|\s)(velas?|íman|ímanes)(\s|$)/i.test(d.nome.pt) !== legal.includes(aviso)) falha(`${pasta}/${f}: o aviso de segurança falta, ou está a mais`);
+    // (o nome lê-se como em src/partes.mjs: «Vela, grande» também é uma vela)
+    if (/\b(velas?|iman(es)?)\b/.test(semAcentos(d.nome.pt)) && !legal.includes(`<b>${aviso}</b>`)) falha(`${pasta}/${f}: falta o aviso de segurança`);
+    // o que a loja escreveu da etiqueta (os ingredientes, os alergénios, quem fabrica) lê-se na ficha
+    if (d.etiqueta?.pt?.trim() && !legal.includes(`<b>${pasta === 'produto' ? 'Na etiqueta:' : 'On the label:'}</b>`)) falha(`${pasta}/${f}: a ficha não mostra o que diz a etiqueta`);
   }
 }
 for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(new URL(`../content/produtos/${f}`, import.meta.url), 'utf8'));
-  const quantidade = (x) => /\d\s*(kg|cl|ml|g|l)(?![a-zà-ú])/i.test(String(x || ''));
-  if (!(d.categoria === 'sabores' || /\b(sabonete|creme|óleo|gel)s?\b/i.test(d.nome.pt)) || d.publicado === false || d.sobConsulta) continue;
+  // (as contas são as da ficha, src/util.mjs: o que a loja escreve no painel nunca pode parar a publicação)
+  const medida = (x, texto) => porMedida(texto, x?.preco);
+  const aVista = d.tamanhos?.length ? medida(d.tamanhos[0], d.tamanhos[0].nome?.pt) : medida(d, d.frase?.pt);
+  if (!(d.categoria === 'sabores' || /\b(sabonete|creme|oleo|gel)s?\b/.test(semAcentos(d.nome.pt))) || d.publicado === false || d.sobConsulta) continue;
   for (const [pasta, moeda] of [['produto', /\d+,\d\d €\/(l|kg)/], ['en/product', /€\d+\.\d\d\/(l|kg)/]]) {
     const pg = join(SAIDA, pasta, f.slice(0, -5), 'index.html');
     if (!existsSync(pg)) continue;
     const html = readFileSync(pg, 'utf8');
-    const com = (d.tamanhos || []).filter((x) => quantidade(x.nome?.pt)).length;
+    const com = (d.tamanhos || []).filter((x) => medida(x, x.nome?.pt)).length;
     if (com && (html.match(/\sdata-medida="/g) || []).length !== com) falha(`${pasta}/${f}: há tamanhos sem o preço por litro ou por quilo`);
-    if ((com || (!d.tamanhos && quantidade(d.frase?.pt))) && !moeda.test(/data-ficha-medida>([^<]*)</.exec(html)?.[1] || '')) falha(`${pasta}/${f}: falta o preço por litro ou por quilo`);
+    if (aVista && !moeda.test(/data-ficha-medida>([^<]*)</.exec(html)?.[1] || '')) falha(`${pasta}/${f}: falta o preço por litro ou por quilo`);
   }
 }
 for (const p of paginas) {

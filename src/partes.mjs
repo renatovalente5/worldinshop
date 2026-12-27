@@ -97,6 +97,14 @@ function seguranca(p, classe) {
   <p class="${classe}__legal"><b>${t('Atenção:', 'Warning:')}</b> ${esc(t(avisoDe(chaves), avisoDe(chaves, { lingua: 'en' })))}</p>` : ''}`;
 }
 
+/* O que diz a etiqueta da peça (os ingredientes, os alergénios, a composição, a origem, quem a fabrica): escreve-o a loja no
+   painel. Num alimento lê-se antes de comprar (Reg. (UE) 1169/2011, art. 14.º). */
+function etiqueta(p, classe) {
+  const texto = String(L(p.etiqueta) || p.etiqueta?.pt || '').trim();
+  return texto ? `<p class="${classe}__legal"><b>${t('Na etiqueta:', 'On the label:')}</b> ${texto.split(/\s*\n\s*/).map(esc).join('<br>')}</p>
+  ` : '';
+}
+
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
   const cat = categoria(p.categoria);
@@ -139,7 +147,7 @@ export function compra(p, { classe = 'ficha' } = {}) {
     <li>${icone('globo')}<span>${t('Também enviamos para a União Europeia', 'We also deliver to the European Union')}</span></li>
     <li>${icone('loja')}<span>${t('Ou levante numa das lojas, em Albufeira', 'Or collect it from one of our shops in Albufeira')}</span></li>
   </ul>
-  ${seguranca(p, classe)}
+  ${etiqueta(p, classe)}${seguranca(p, classe)}
 </div>`;
 }
 export const relacionados = (p, n = 4) => PRODUTOS.filter((x) => x.categoria === p.categoria && x.id !== p.id).slice(0, n);
