@@ -59,20 +59,20 @@ const PRIVACIDADE_PT = () => `
 ${identificacao()}
 <h2>Que dados e para quê</h2>
 <ul>
-  <li><strong>Encomendas:</strong> nome, email, telemóvel, morada de entrega e NIF (se o der), para preparar, entregar e faturar a encomenda (execução do contrato e obrigações fiscais). As encomendas ficam guardadas 10 anos, como a lei fiscal obriga.</li>
+  <li><strong>Encomendas:</strong> nome, email, telemóvel, morada de entrega e NIF (se o der), para preparar, entregar e faturar a encomenda (execução do contrato e obrigações fiscais). As encomendas ficam guardadas o tempo que a lei obriga; as faturas, 10 anos.</li>
   <li><strong>Pagamentos:</strong> são feitos na Stripe; nós não vemos os dados do cartão.</li>
   <li><strong>Revenda:</strong> o email de quem é revendedor, para lhe enviar o código de entrada e as encomendas de revenda (enquanto for revendedor).</li>
   <li><strong>Mensagens:</strong> o nome, o contacto e o que nos escreve por email, telefone ou Instagram, para responder. Guardamos estas mensagens enquanto fizerem falta para isso.</li>
   <li><strong>Este site</strong> não usa cookies. Para saber quantas visitas tem, contamos as páginas vistas no próprio site, sem guardar nada no seu browser nem o endereço IP: só a página, de onde veio a visita (por exemplo, do Google) e o país (interesse legítimo). O cesto fica guardado só no seu browser (armazenamento local), para não se perder de página para página.</li>
 </ul>
 <h2>A quem os damos</h2>
-${destinatariosHtml({ alojamento: 'cloudflare', email: 'google', pagamentos: ['stripe'], instagram: true, manutencao: { nome: 'R-Digital' } }, { formato: 'lista' })}
+${destinatariosHtml({ alojamento: 'cloudflare', encomendas: 'cloudflare', email: 'google', pagamentos: ['stripe'], instagram: true, faturas: true, manutencao: { nome: 'R-Digital' } }, { formato: 'lista' })}
 <p>Nas entregas por CTT, o nome, a morada e o telemóvel seguem para os CTT — Correios de Portugal.</p>
 <h2>Os seus direitos</h2>
 ${MARCA.email ? direitosHtml({ email: MARCA.email }) : `<p>Pode exercer os seus direitos (acesso, retificação, apagamento, limitação, portabilidade e oposição) por email para ${emailHtml()}. Se achar que o tratamento não cumpre a lei, pode apresentar queixa à <a href="${CNPD_URL}" target="_blank" rel="noopener">Comissão Nacional de Proteção de Dados</a>.</p>`}`;
 
-// ——— inglês (tradução; prevalece o português) ———
-const NOTA_EN = '<p class="aviso-legal">In case of any discrepancy, the Portuguese version prevails.</p>';
+// ——— inglês (a tradução; se as duas versões forem diferentes, vale a mais favorável ao cliente) ———
+const NOTA_EN = '<p class="aviso-legal">If the language versions ever differ, the one more favourable to you applies.</p>';
 const RAL_EN = {
   enquadramento: 'In the event of a consumer dispute, the consumer may turn to an alternative dispute resolution (ADR) entity for consumer disputes. The competent centre is the one for the consumer’s place of residence or for the place where the contract was concluded; in disputes worth up to 5 000 €, arbitration or mediation is mandatory for the trader if the consumer chooses it (Lei n.º 24/96, Article 14(2); Lei n.º 144/2015, Article 18).',
   supletivoNacional: 'for those living outside the areas of the other centres',
@@ -104,7 +104,7 @@ ${identificacao()}
 <li>Before confirming, you see a summary with the items, the quantities, the total price including VAT and the delivery costs, and you can correct any error.</li>
 <li>The order is placed when you press “Order and pay”. You can pay by ${esc(pagamentosTexto())}.</li>
 <li>As soon as the payment goes through, you receive the order confirmation by email, with the summary, the time you have to withdraw and the link to these conditions.</li>
-<li>The contract is concluded in Portuguese or English. We keep the order and the confirmation for 10 years, and you can ask us for a copy at any time.</li>
+<li>The contract is concluded in Portuguese or English. We keep the order and the confirmation for as long as the law requires, and you can ask us for a copy at any time.</li>
 <li>The general terms and conditions can be saved and printed: <a href="${url('/termos/')}">general terms and conditions</a>.</li>
 </ol>
 <h2>3. Prices and payment</h2>
@@ -119,7 +119,7 @@ ${identificacao()}
 <pre>${esc(FORMULARIO_EN)}</pre>
 <h2>6. Guarantee</h2>
 <p>Goods have a legal guarantee of 3 years from delivery (Decreto-Lei n.º 84/2021). During the first 2 years, a defect is presumed to have already existed at the time of delivery. Each repair adds 6 months to the guarantee of the repaired item.</p>
-<p>The natural variations of the material and of handwork are described on the page of each piece. This does not affect the legal guarantee.</p>
+<p>What is made by hand can vary a little from piece to piece, in colour, size or finish. This does not affect the legal guarantee.</p>
 <p>If a piece arrives broken or faulty, tell us, with a photograph if you can, and we will put it right at no cost to you.</p>
 <h2>7. Disputes and complaints</h2>
 ${ralHtml({ ambito: 'nacional', lingua: 'en', textos: RAL_EN })}
@@ -132,7 +132,7 @@ ${NOTA_EN}
 ${identificacao()}
 <h2>What data and what for</h2>
 <ul>
-  <li><strong>Orders:</strong> name, email, mobile number, delivery address and tax number (NIF, if you give it), to prepare, deliver and invoice the order (performance of the contract and tax obligations). Orders are kept for 10 years, as tax law requires.</li>
+  <li><strong>Orders:</strong> name, email, mobile number, delivery address and tax number (NIF, if you give it), to prepare, deliver and invoice the order (performance of the contract and tax obligations). Orders are kept for as long as the law requires; invoices, for 10 years.</li>
   <li><strong>Payments:</strong> they are made with Stripe; we never see your card details.</li>
   <li><strong>Wholesale:</strong> the email address of each reseller, to send the sign-in code and the wholesale orders (for as long as they are a reseller).</li>
   <li><strong>Messages:</strong> your name, your contact details and what you write to us by email, phone or Instagram, so that we can reply. We keep these messages for as long as we need them for that.</li>
@@ -140,10 +140,11 @@ ${identificacao()}
 </ul>
 <h2>Who we share it with</h2>
 <ul class="destinatarios" lang="en">
-<li><strong>Cloudflare, Inc.</strong> (USA) — hosting and delivery of the site (Pages/Workers); technical access logs. ${DPF}</li>
+<li><strong>Cloudflare, Inc.</strong> (USA) — hosting and delivery of the site (Pages/Workers); technical access logs; storing the orders made on the site and sending their emails. ${DPF}</li>
 <li><strong>Google LLC (EU contracting entity: Google Ireland Ltd.)</strong> (USA / Ireland) — mailbox (Gmail): the emails you send us and our replies. ${DPF}</li>
 <li><strong>Stripe Payments Europe, Ltd. (Ireland) and Stripe, LLC (USA)</strong> — online payments (payment details go directly to Stripe). ${DPF}</li>
 <li><strong>Meta Platforms, Inc. (EU contracting party: Meta Platforms Ireland Ltd.)</strong> (USA / Ireland) — Instagram profile and its statistics (joint controllership for “Page Insights”). ${DPF}</li>
+<li><strong>Autoridade Tributária e Aduaneira</strong> (Portugal) — invoice details, as the law requires (it is the Portuguese tax authority). No transfer: the data stays in the European Union.</li>
 <li><strong>R-Digital</strong> (Portugal) — maintenance of the site and the back office, as a processor (GDPR, Article 28). No transfer: the data stays in the European Union.</li>
 </ul>
 <p>For deliveries by CTT, your name, address and mobile number go to CTT — Correios de Portugal.</p>

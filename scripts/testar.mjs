@@ -232,6 +232,17 @@ if (!PREVIA) {
   for (const u of abertas) if (!noMapa.has(u)) falha(`sitemap.xml: falta ${u}`);
 }
 
+// 27 dez 2026: as páginas legais só dizem o que acontece — o servidor apaga as encomendas aos 400 dias (só as faturas ficam 10
+// anos), a Cloudflare guarda-as e manda os emails, e entre as duas línguas vale a mais favorável ao cliente.
+{
+  const limpa = (rel) => { const f = join(SAIDA, rel); return existsSync(f) ? readFileSync(f, 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : ''; };
+  const pt = limpa('termos/index.html') + limpa('privacidade/index.html'); const en = limpa('en/terms/index.html') + limpa('en/privacy/index.html');
+  if (!pt || !en) falha('faltam as páginas legais (termos, privacidade, en/terms, en/privacy)');
+  if (/(durante|guardadas) 10 anos/.test(pt) || /kept for 10 years|confirmation for 10 years/.test(en)) falha('legais: diz que guarda as encomendas 10 anos');
+  if (!pt.includes('guardar as encomendas feitas no site') || !pt.includes('Autoridade Tributária') || !en.includes('storing the orders made on the site') || !en.includes('Autoridade Tributária')) falha('legais: falta quem recebe os dados das encomendas');
+  if (/Portuguese version prevails/.test(en)) falha('legais: entre as duas línguas, vale a mais favorável ao cliente');
+}
+
 if (falhas.length) {
   for (const m of falhas.slice(0, 60)) console.log('✗', m);
   if (falhas.length > 60) console.log(`… e mais ${falhas.length - 60}`);
