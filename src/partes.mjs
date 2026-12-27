@@ -1,7 +1,7 @@
 // As peças que as duas propostas partilham (cada uma arruma-as e pinta-as à sua maneira no seu CSS): o cartão de uma
 // peça, a grelha, os separadores da loja, a ficha (fotografias e compra), o cesto, a encomenda, a revenda, as lojas,
 // a ajuda e o rodapé de baixo.
-import { livroReclamacoes, BOTAO_ENCOMENDA } from '../legal-comum/index.mjs';
+import { livroReclamacoes, BOTAO_ENCOMENDA, avisoDe, normalizar } from '../legal-comum/index.mjs';
 import {
   MARCA, CATEGORIAS, PRODUTOS, REVENDA, CFG, esc, t, L, textoDe, url, urlNa, foto, icone, preco, euros, temPreco, categoria,
   produtosDa, porConfirmar, pagamentosTexto, fora, instagramUrl, whatsappUrl, telefoneUrl, ANO, emIngles, eurosRedondo, logotipo, PORTES, PAISES_UE, PAGAMENTOS,
@@ -83,6 +83,20 @@ export function galeria(p, { modo = 'baixo', sizes = '(min-width: 900px) 50vw, 1
 </div>`;
 }
 
+/* Quem vende a peça, com a morada e o email, e os avisos de segurança (Reg. (UE) 2023/988, art. 19.º). A loja revende
+   peças de várias marcas: enquanto não se souber quem fabrica cada uma, a ficha diz quem a vende. O aviso vem do nome da
+   peça, para uma vela ou um íman novos o trazerem logo. */
+const AVISO_PELO_NOME = [[/\bvelas?\b/, 'vela-enfeitada'], [/\biman(es)?\b/, 'iman']];
+function seguranca(p, classe) {
+  const e = MARCA.empresa ?? {};
+  const nome = normalizar(p.nome.pt);
+  const chaves = AVISO_PELO_NOME.filter(([re]) => re.test(nome)).map(([, c]) => c);
+  const quem = e.nome && e.morada && MARCA.email
+    ? `<p class="${classe}__legal"><b>${t('Vendido por:', 'Sold by:')}</b> ${esc(e.nome)}, ${esc(e.morada)}, ${emailHtml()}</p>` : '';
+  return `${quem}${chaves.length ? `
+  <p class="${classe}__legal"><b>${t('Atenção:', 'Warning:')}</b> ${esc(t(avisoDe(chaves), avisoDe(chaves, { lingua: 'en' })))}</p>` : ''}`;
+}
+
 /** O que se lê e se compra na ficha: nome, preço, uma frase, a quantidade, o botão e as duas linhas da entrega. */
 export function compra(p, { classe = 'ficha' } = {}) {
   const cat = categoria(p.categoria);
@@ -124,6 +138,7 @@ export function compra(p, { classe = 'ficha' } = {}) {
     <li>${icone('globo')}<span>${t('Também enviamos para a União Europeia', 'We also deliver to the European Union')}</span></li>
     <li>${icone('loja')}<span>${t('Ou levante numa das lojas, em Albufeira', 'Or collect it from one of our shops in Albufeira')}</span></li>
   </ul>
+  ${seguranca(p, classe)}
 </div>`;
 }
 export const relacionados = (p, n = 4) => PRODUTOS.filter((x) => x.categoria === p.categoria && x.id !== p.id).slice(0, n);

@@ -131,7 +131,19 @@ if (existsSync(join(SAIDA, 'propostas'))) falha('as propostas acabaram (a Brenda
 // - os alimentos com a quantidade escrita levam o preço por litro ou por quilo (DL 138/90), também em cada tamanho;
 // - a loja vende peças de Portugal e de fora: a frase da loja toda e a da cerâmica não dizem que tudo é feito em Portugal
 //   (a Zaba Zabi, a marca da casa, diz: é a dona que o afirma nas páginas dela);
-// - os emails das encomendas levam a ligação para os Termos, sem anexos: nenhuma página promete «em anexo».
+// - os emails das encomendas levam a ligação para os Termos, sem anexos: nenhuma página promete «em anexo»;
+// - cada ficha diz quem vende a peça, com a morada e o email, e as velas e os ímanes trazem o aviso (Reg. (UE) 2023/988).
+const { empresa: EMPRESA = {}, email: EMAIL = '' } = JSON.parse(readFileSync(new URL('../content/marca.json', import.meta.url), 'utf8'));
+for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
+  const d = JSON.parse(readFileSync(new URL(`../content/produtos/${f}`, import.meta.url), 'utf8'));
+  for (const [pasta, quem, aviso] of [['produto', 'Vendido por:', 'Atenção:'], ['en/product', 'Sold by:', 'Warning:']]) {
+    const pg = join(SAIDA, pasta, f.slice(0, -5), 'index.html');
+    if (d.publicado === false || !existsSync(pg)) continue;
+    const legal = [...readFileSync(pg, 'utf8').matchAll(/<p class="ficha__legal">([\s\S]*?)<\/p>/g)].map((m) => m[1]).join(' ');
+    for (const x of [quem, EMPRESA.nome, EMPRESA.morada, EMAIL]) if (!x || !legal.includes(x)) falha(`${pasta}/${f}: a ficha não diz quem vende a peça (falta «${x}»)`);
+    if (/(^|\s)(velas?|íman|ímanes)(\s|$)/i.test(d.nome.pt) !== legal.includes(aviso)) falha(`${pasta}/${f}: o aviso de segurança falta, ou está a mais`);
+  }
+}
 for (const f of readdirSync(new URL('../content/produtos/', import.meta.url)).filter((x) => x.endsWith('.json'))) {
   const d = JSON.parse(readFileSync(new URL(`../content/produtos/${f}`, import.meta.url), 'utf8'));
   const quantidade = (x) => /\d\s*(kg|cl|ml|g|l)(?![a-zà-ú])/i.test(String(x || ''));

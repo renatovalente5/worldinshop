@@ -168,6 +168,10 @@ main { flex: 1 0 auto; }
 .ficha__linhas { display: grid; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--linha); font-size: .9375rem; color: var(--suave); }
 .ficha__linhas li { display: flex; gap: 10px; align-items: center; }
 .ficha__linhas .icone { color: var(--tinta); }
+.ficha__legal { margin: 14px 0 0; font-size: .875rem; color: var(--suave); }
+.ficha__legal + .ficha__legal { margin-top: 6px; }
+.ficha__legal b { font-weight: 600; color: var(--tinta); }
+.ficha__legal a { color: inherit; overflow-wrap: anywhere; }
 
 .quantidade { display: inline-grid; grid-template-columns: 44px 52px 44px; align-items: stretch; height: 48px; border: 1px solid var(--campo-borda); border-radius: var(--raio-botao); background: var(--fundo); }
 .quantidade button { display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
