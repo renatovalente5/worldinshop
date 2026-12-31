@@ -234,6 +234,12 @@ O resumo da lista leva também `lingua`, `entrega` e `loja`, e em cada linha o `
 fotografia; as encomendas de antes de 25 dez 2026 não o têm). Mais as da revenda (§8), as do stock (§10) e a das
 visitas (§11).
 
+**Todas de uma vez:** `GET /painel/exportar?cursor=` → `{ encomendas: [inteiras…], cursor }`, para o ficheiro que a loja
+descarrega no painel. Vêm 40 de cada vez, pela ordem do número, cada uma como está nesse momento; pede-se outra vez com o
+`cursor` que veio, até ele vir `null`. Se uma não se conseguir ler, falha o pedido inteiro: não sai um ficheiro com
+encomendas a menos. A lista do KV atrasa-se até um minuto, e uma encomenda acabada de fazer pode ainda não vir. Os pedidos
+da revenda (§8) não vão neste ficheiro.
+
 **O reembolso** pede-se à Stripe, e o estado muda no webhook. Se a Stripe recusar, responde 409 com a razão, e pode
 pedir-se outra vez. Um que falha depois de pedido (`refund.failed`: o banco recusou-o, ou o saldo não chegou) não muda o
 estado nem o stock. Fica em `stripe.reembolsos_falhados` (`[{ id, valor_cents, em, razao }]`) e no histórico, avisa a
