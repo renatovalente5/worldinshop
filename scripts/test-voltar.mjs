@@ -143,6 +143,19 @@ async function provar(motor) {
     await comoEstava(page, 'o «Voltar» da Stripe');
     certo(page.url() === `${site}/encomenda/`, `${motor}: a chave não fica na barra`, page.url());
   });
+  /* O que se corrige depois de voltar fica, também o que se escreveu sem chegar a sair do campo: a morada antiga nunca volta sozinha. */
+  caso('o que se corrigiu depois de voltar', async ({ page, site }) => {
+    await page.goto(`${site}/encomenda/?cancelado=${ID}&c=${CHAVE}`);
+    await comoEstava(page, 'o que se corrigiu depois de voltar');
+    const outro = await page.locator('[name="pagamento"]:not(:checked)').first().getAttribute('value');
+    await page.locator('label', { has: page.locator(`[name="pagamento"][value="${outro}"]`) }).click();
+    await page.fill('[name="morada"]', 'Rua Corrigida 2');
+    await page.goto(`${site}/ajuda/`);
+    await page.goto(`${site}/encomenda/`);
+    await page.waitForFunction(() => document.querySelector('[data-resumo-lista] li'));
+    const e = await page.evaluate(() => ({ nome: document.querySelector('[name="nome"]').value, morada: document.querySelector('[name="morada"]').value, pagamento: document.querySelector('[name="pagamento"]:checked').value }));
+    certo(e.nome === 'Ana Ensaio' && e.morada === 'Rua Corrigida 2' && e.pagamento === outro, `${motor}: o que se corrigiu depois de voltar fica`, { ...e, outro });
+  });
   caso('a seta do browser', async ({ page }) => { await page.goBack(); await comoEstava(page, 'a seta do browser'); });
   /* Uma página que se abre de novo só volta ao sítio onde a pessoa estava quando acaba de carregar (no WebKit), e o resumo só se
      desenha com o catálogo: o aviso espera por isso, seja qual for a ordem em que chegam. */
@@ -209,6 +222,7 @@ async function provar(motor) {
   caso('sem nada a meio', async ({ page, abrir, w, pedidosDe }) => {
     await abrir();
     await page.waitForTimeout(300);
+    certo(await page.evaluate(() => sessionStorage.getItem('wis-dados')) === null, `${motor}: de quem não chegou a ir pagar, nada fica guardado`);
     certo(!pedidosDe('POST /encomenda/desistir').length && pedidosDe('GET /stock').length > 0 && await page.isHidden('[data-encomenda-aviso]'), `${motor}: sem nada a meio, não há nada a fechar nem a dizer`, w.pedidos.map((p) => p.rota));
     w.reservada = true; // outra pessoa levou a última
     await page.waitForTimeout(1100);

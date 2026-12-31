@@ -407,9 +407,12 @@
     }).catch(() => mostrarAviso(escHtml(T.semRede)));
 
     E.addEventListener('change', (e) => { if (['entrega', 'pais', 'codigoPostal'].includes(e.target.name)) E.desenhar(); });
+    /* O que se escreveu guarda-se ao ir pagar e, daí em diante, a cada mudança: a morada corrigida nunca volta à antiga. */
+    const guardarDados = () => separador.gravar(DADOS, { ...Object.fromEntries(CAMPOS.map((k) => [k, valor(k)])), entrega: escolha('entrega'), pagamento: escolha('pagamento') });
     E.addEventListener('input', (e) => {
       e.target.closest('.campo')?.classList.remove('campo--erro');
       if (e.target.name === 'codigoPostal') E.desenhar();
+      if (separador.ler(DADOS)) guardarDados();
     });
     E.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -439,7 +442,7 @@
         },
         total_cents: contas.c.total_cents,
       };
-      separador.gravar(DADOS, { ...Object.fromEntries(CAMPOS.map((k) => [k, valor(k)])), entrega, pagamento: corpo.pagamento });
+      guardarDados();
       botao.disabled = true;
       botao.setAttribute('aria-busy', 'true');
       botao.innerHTML = `<span>${escHtml(T.abrir)}</span>`;
