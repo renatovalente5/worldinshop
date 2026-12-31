@@ -67,16 +67,58 @@
   let catalogoPromessa;
   const catalogo = () => (catalogoPromessa ||= fetch(document.body.dataset.catalogo).then((r) => r.json()).catch(() => ({})));
 
+  // ——— o Worker das encomendas (data-api; vazio na pré-visualização: aí nada sai do browser) ———
+  const API = document.body.dataset.api || '';
+  const LINGUA = raiz.lang.toLowerCase().startsWith('en') ? 'en' : 'pt';
+  const eurosC = (c) => euros(c / 100);
+  const enc = encodeURIComponent;
+  const pedir = (caminho, { corpo, token } = {}) => fetch(API + caminho, {
+    method: corpo === undefined ? 'GET' : 'POST',
+    headers: { ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  }).then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }));
+  const separador = {
+    ler: (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { return null; } },
+    gravar: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
+    largar: (k) => { try { sessionStorage.removeItem(k); } catch { /* sem armazenamento */ } },
+  };
+  const PAGAMENTO = 'wis-pagamento'; // { e, c }: a encomenda que foi para a Stripe (para o «voltar» do browser)
+  const DADOS = 'wis-dados'; // o que a pessoa escreveu (para voltar da Stripe com tudo preenchido)
+  const PAGAS = ['paga', 'pronta', 'enviada', 'entregue'];
+
+  // ——— a encomenda que ficou a meio na página do pagamento ———
+  // Quem volta da Stripe sem pagar deixou uma encomenda aberta, que ainda lhe guarda as peças. Fecha-se (POST
+  // /encomenda/desistir, sem emails) ANTES de perguntar o que está esgotado: senão a última peça, que é da própria
+  // pessoa, contava como se tivesse acabado. O «Voltar» da página da Stripe traz o número e a chave (`a`); o do browser
+  // não traz nada, mas a encomenda ficou guardada neste separador.
+  // → null: não há nenhuma. Ou { ficou }: 'fechada'; 'feita', se afinal pagou nesse instante, ou o Multibanco já deu a
+  // referência (`vai`: o obrigado dela); 'aberta', sem resposta, ou se a página da Stripe não se fechou: fica guardada
+  // para se tentar outra vez, e até lá não se sabe o que está esgotado.
+  let aFechar = null;
+  const fecharAMeio = (a = separador.ler(PAGAMENTO)) => {
+    if (aFechar && (!a || a.e === aFechar.e)) return aFechar.p;
+    if (!API || !a || !a.e || !a.c) return Promise.resolve(null);
+    const p = pedir('/encomenda/desistir', { corpo: { e: a.e, c: a.c } }).then(({ ok, status, j }) => {
+      if (ok && (j.feita === true || PAGAS.includes(j.estado))) return { ficou: 'feita', vai: `${document.body.dataset.obrigadoUrl}?e=${enc(a.e)}&c=${enc(a.c)}${typeof j.s === 'string' ? `&s=${enc(j.s)}` : ''}` };
+      if (status !== 404 && (!ok || j.estado === 'pendente')) throw new Error('aberta');
+      separador.largar(PAGAMENTO);
+      return { ficou: 'fechada' };
+    }).catch(() => { aFechar = null; separador.gravar(PAGAMENTO, { e: a.e, c: a.c }); return { ficou: 'aberta' }; });
+    aFechar = { e: a.e, p };
+    return p;
+  };
+
   // ——— o stock: as linhas esgotadas (GET /stock do Worker das encomendas; docs/ENCOMENDAS.md, §10) ———
-  // Um Set dos ids, ou null se não se sabe (sem data-api, na pré-visualização, ou sem rede): aí fica o que o build deixou.
+  // Um Set dos ids, ou null se não se sabe (sem data-api, na pré-visualização, sem rede, ou com uma encomenda a meio por
+  // fechar): aí fica o que o build deixou.
   // As que o /checkout disse que esgotaram entretanto ficam um minuto neste separador (o GET /stock guarda-se 15 s).
   const SOUBE = 'wis-esgotados';
   let esgotadosPromessa;
   const esgotados = (fresco = false) => {
     if (fresco) esgotadosPromessa = null;
-    const api = document.body.dataset.api || '';
-    if (!api) return Promise.resolve(null);
-    return (esgotadosPromessa ||= fetch(`${api}/stock`, fresco ? { cache: 'no-store' } : {})
+    if (!API) return Promise.resolve(null);
+    return (esgotadosPromessa ||= fecharAMeio()
+      .then((f) => (f && f.ficou === 'aberta' ? Promise.reject(new Error('a meio')) : fetch(`${API}/stock`, fresco || f ? { cache: 'no-store' } : {})))
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((j) => {
         const s = new Set(Array.isArray(j.esgotados) ? j.esgotados : []);
@@ -286,16 +328,6 @@
     }
   });
 
-  // ——— o Worker das encomendas (data-api; vazio na pré-visualização: aí nada sai do browser) ———
-  const API = document.body.dataset.api || '';
-  const LINGUA = raiz.lang.toLowerCase().startsWith('en') ? 'en' : 'pt';
-  const eurosC = (c) => euros(c / 100);
-  const enc = encodeURIComponent;
-  const pedir = (caminho, { corpo, token } = {}) => fetch(API + caminho, {
-    method: corpo === undefined ? 'GET' : 'POST',
-    headers: { ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  }).then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }));
   // as contas da encomenda: as regras do Worker (o mesmo ficheiro) e o catálogo da loja, feito com o site
   let lojaPromessa;
   const carregarLoja = (fresco = false) => {
@@ -305,14 +337,6 @@
       fetch(document.body.dataset.dados, fresco ? { cache: 'reload' } : {}).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
     ]).then(([regras, catalogo]) => ({ regras, catalogo })).catch((e) => { lojaPromessa = null; throw e; }));
   };
-  const separador = {
-    ler: (k) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { return null; } },
-    gravar: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
-    largar: (k) => { try { sessionStorage.removeItem(k); } catch { /* sem armazenamento */ } },
-  };
-  const PAGAMENTO = 'wis-pagamento'; // { e, c }: a encomenda que foi para a Stripe (para o «voltar» do browser)
-  const DADOS = 'wis-dados'; // o que a pessoa escreveu (para voltar da Stripe com tudo preenchido)
-  const PAGAS = ['paga', 'pronta', 'enviada', 'entregue'];
 
   // ——— a encomenda ———
   const E = $('[data-encomenda]');
@@ -328,6 +352,7 @@
     const valor = (n) => (E.elements[n] ? String(E.elements[n].value || '').trim() : '');
     const escolha = (n) => ($(`input[name="${n}"]:checked`, E) || {}).value || '';
     let contas = null; // as últimas contas: { linhas, c }
+    let aVoltar = false; // de volta da Stripe, enquanto a encomenda a meio se fecha: o resumo desenha-se já, sem o stock
     const mostrarAviso = (html) => {
       aviso.innerHTML = html;
       aviso.hidden = !html;
@@ -341,7 +366,7 @@
       const i = $('input, select', c);
       if (i) i.focus();
     };
-    E.desenhar = () => Promise.all([carregarLoja(), esgotados()]).then(([{ regras, catalogo }, fora]) => {
+    E.desenhar = () => Promise.all([carregarLoja(), aVoltar ? null : esgotados()]).then(([{ regras, catalogo }, fora]) => {
       const linhas = lerCesto().filter((x) => catalogo.produtos[x.id]).map((x) => ({ id: x.id, qtd: Math.min(regras.LIMITES.qtd, x.q) }));
       if (!linhas.length) { location.replace(document.body.dataset.cestoUrl); return; }
       const entrega = escolha('entrega');
@@ -418,7 +443,10 @@
       botao.disabled = true;
       botao.setAttribute('aria-busy', 'true');
       botao.innerHTML = `<span>${escHtml(T.abrir)}</span>`;
-      pedir('/checkout', { corpo }).then(({ ok, status, j }) => {
+      fecharAMeio().then((f) => {
+        if (f && f.ficou === 'feita') { location.replace(f.vai); return new Promise(() => {}); }
+        return pedir('/checkout', { corpo });
+      }).then(({ ok, status, j }) => {
         if (ok && j.url) {
           separador.gravar(PAGAMENTO, { e: j.encomenda, c: j.chave });
           location.href = j.url;
@@ -441,15 +469,12 @@
       }).catch(() => { pronto(); mostrarAviso(escHtml(T.semRede)); });
     });
 
-    /* De volta da Stripe sem pagar: o «Voltar» da página dela traz o número e a chave (?cancelado=&c=); o «voltar» do
-       browser não traz nada, mas a encomenda ficou guardada neste separador. A página da Stripe fecha-se e a encomenda
-       fica sem efeito (POST /encomenda/desistir, sem emails); se afinal ficou feita, segue para o obrigado. */
+    /* De volta da Stripe sem pagar (?cancelado=&c=, ou o «voltar» do browser): os campos voltam a ter o que se escreveu, a
+       encomenda que ficou a meio fecha-se e diz-se que não se cobrou nada. Se afinal ficou feita, segue para o obrigado. */
     const deVolta = () => {
       const q = new URLSearchParams(location.search);
       const pelaMorada = q.get('cancelado') && q.get('c') ? { e: q.get('cancelado'), c: q.get('c') } : null;
-      const pendente = pelaMorada || separador.ler(PAGAMENTO);
       if (q.has('cancelado')) history.replaceState(null, '', location.pathname); // a chave não fica na barra
-      separador.largar(PAGAMENTO);
       const d = separador.ler(DADOS);
       if (d && typeof d === 'object') {
         CAMPOS.forEach((k) => { if (typeof d[k] === 'string' && d[k] && E.elements[k]) E.elements[k].value = d[k]; });
@@ -458,14 +483,17 @@
           if (r) r.checked = true;
         });
       }
-      if (!pendente) return;
-      const naoConcluido = () => mostrarAviso(escHtml(T.naoConcluido));
-      if (!API || !pendente.e || !pendente.c) { naoConcluido(); return; }
-      pedir('/encomenda/desistir', { corpo: { e: pendente.e, c: pendente.c } }).then(({ j }) => {
-        if (j && (j.feita === true || PAGAS.includes(j.estado))) {
-          location.replace(`${document.body.dataset.obrigadoUrl}?e=${enc(pendente.e)}&c=${enc(pendente.c)}${typeof j.s === 'string' ? `&s=${enc(j.s)}` : ''}`);
-        } else naoConcluido();
-      }).catch(naoConcluido);
+      const a = pelaMorada || separador.ler(PAGAMENTO);
+      if (!API || !a || !a.e || !a.c) return;
+      aVoltar = true;
+      fecharAMeio(a).then((f) => {
+        if (f.ficou === 'feita') { location.replace(f.vai); return; }
+        aVoltar = false;
+        esgotados(true);
+        E.desenhar();
+        // quem já carregou outra vez em pagar vai a caminho: não precisa do aviso
+        if (!botao.hasAttribute('aria-busy')) mostrarAviso(escHtml(f.ficou === 'aberta' ? T.porSaber : T.naoConcluido));
+      });
     };
     deVolta();
     E.desenhar();

@@ -168,6 +168,9 @@ O webhook só aceita sessões abertas por este Worker (o índice `session:` e o 
 
 **`POST /encomenda/desistir` `{ "e": "<id>", "c": "<chave>" }`**: como no Worker de base (fecha a sessão, passa a
 pendente a `expirou` sem emails; se a sessão já estiver completa, `{ estado, feita: true, s }`; sem a chave, 404).
+O site espera por esta resposta ANTES de perguntar o que está esgotado e de abrir outra encomenda: a que ficou a meio
+ainda guarda as peças da própria pessoa. Sem resposta (ou `pendente`), não diz que não se cobrou nada e tenta outra vez ao
+pagar. A prova, no browser: `node scripts/test-voltar.mjs`.
 
 **CORS e travão:** CORS só para `ALLOWED_ORIGINS` (o site a sério; no ensaio, o local). `OPTIONS` nas rotas
 públicas. Travões por IP (rate limit bindings): `/checkout` 5 por minuto; `/revenda/*` 5 por minuto.

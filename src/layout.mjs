@@ -30,6 +30,7 @@ const textosJs = () => JSON.stringify({
   portesCodigo: t('com o código postal', 'with your postcode'),
   portesPais: t('escolha o país', 'choose the country'),
   naoConcluido: t('O pagamento não se concluiu e não se cobrou nada. Os seus dados estão aqui: pode tentar outra vez.', 'The payment was not completed and nothing was charged. Your details are still here: you can try again.'),
+  porSaber: t('Não foi possível ver se o pagamento ficou feito. Se pagou, recebe um email com o resumo. Se não, tente outra vez daqui a pouco.', 'We could not check whether the payment went through. If you paid, you will get an email with the summary. If not, please try again shortly.'),
   whatsapp: t('Falar pelo WhatsApp', 'Chat on WhatsApp'),
   // O nome de cada loja, para o «obrigado» de quem levanta na loja (a encomenda só traz o id: i, ii).
   lojas: Object.fromEntries(MARCA.lojas.map((l) => [l.id, L(l.nome)])),
