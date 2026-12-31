@@ -253,7 +253,7 @@ test('a nota e o reembolso', () => comRede(async (rede) => {
   const r = await painel(env, 'POST', `/encomendas/${a.encomenda}/reembolso`, { por: 'loja' });
   assert.equal(r.status, 200, r.texto);
   assert.equal(rede.stripe.reembolsos.length, 1);
-  assert.equal(rede.stripe.reembolsos[0].idem, `reembolso-${a.encomenda}-0`);
+  assert.equal(rede.stripe.reembolsos[0].idem, `reembolso-${a.encomenda}-0-0`);
   assert.equal(rede.stripe.reembolsos[0].params.get('payment_intent'), 'pi_reemb');
   assert.equal(r.json.estado, 'paga', 'o estado muda no webhook');
   await webhook(worker, env, eventoReembolso(a.encomenda, { pi: 'pi_reemb', devolvido: 3480, total: 3480 }));
@@ -262,4 +262,73 @@ test('a nota e o reembolso', () => comRede(async (rede) => {
   assert.equal(outra.status, 409);
   assert.match(outra.json.erro, /já foi reembolsada/);
   assert.ok(env.EMAIL.enviados.some((m) => m.to === LOJA_EMAIL && /^Reembolso feito/.test(m.subject)));
+}));
+
+/* A Stripe repete durante um dia a primeira resposta de cada Idempotency-Key, também um erro: a chave conta as falhas. */
+const recusaDaStripe = (message, status = 400, code) => () => Response.json({ error: { message, code } }, { status });
+const SEM_SALDO = 'O saldo da tua conta da Stripe não chega para devolver 34,80 €. Tenta outra vez depois da próxima venda, ou devolve o dinheiro de outra forma e escreve-o numa nota.';
+const SEM_RESPOSTA = 'A Stripe não respondeu, e não se sabe se o reembolso ficou feito. Se daqui a um minuto a encomenda não estiver «Reembolsada», tenta outra vez.';
+const JA_DEVOLVIDO = 'A Stripe diz que já devolveu este dinheiro. Confirma no pagamento, na Stripe, antes de o devolveres de outra forma.';
+/* Uma encomenda paga pela Stripe (34,80 €), com o «Reembolsar» à mão. */
+const comUmaPaga = (t, fn) => comRede(async (rede) => {
+  t.mock.method(console, 'error', () => {});
+  const env = envWorker();
+  const x = await registar(worker, env);
+  await pagar(env, rede, x, 'pi_pago');
+  await fn({ ...x, env, stripe: rede.stripe, reembolsar: () => painel(env, 'POST', `/encomendas/${x.encomenda}/reembolso`, { por: 'loja' }) });
+});
+
+test('dois cliques no «Reembolsar» são o mesmo pedido: devolve-se uma vez', (t) => comUmaPaga(t, async ({ encomenda, stripe, reembolsar }) => {
+  assert.deepEqual([(await reembolsar()).status, (await reembolsar()).status], [200, 200]);
+  assert.deepEqual(stripe.pedidos.filter((p) => p.caminho === '/refunds').map((p) => p.idem), [`reembolso-${encomenda}-0-0`, `reembolso-${encomenda}-0-0`]);
+  assert.equal(stripe.reembolsos.length, 1);
+}));
+
+test('o reembolso que falhou à primeira tenta-se outra vez, e faz-se', (t) => comUmaPaga(t, async ({ stripe, reembolsar }) => {
+  // com levantamentos todos os dias, o saldo da Stripe pode não chegar; depois da venda seguinte, já chega
+  stripe.falhas.reembolso = recusaDaStripe('Insufficient funds in your Stripe balance.');
+  const recusado = await reembolsar();
+  assert.deepEqual([recusado.status, recusado.json], [409, { erro: SEM_SALDO }]);
+  stripe.falhas.reembolso = null;
+  const feito = await reembolsar();
+  assert.equal(feito.status, 200, feito.texto);
+  assert.equal(feito.json.stripe.reembolso.valor_cents, 3480);
+  assert.equal(stripe.reembolsos.length, 1);
+}));
+
+test('um reembolso aceite já falhado, por falta de saldo: diz-se porquê, e pode pedir-se outra vez', (t) => comUmaPaga(t, async ({ env, encomenda, stripe, reembolsar }) => {
+  Object.assign(stripe, { estadoReembolso: 'failed', razaoReembolso: 'insufficient_funds' });
+  const recusado = await reembolsar();
+  assert.deepEqual([recusado.status, recusado.json], [409, { erro: SEM_SALDO }]);
+  assert.equal((await lerDoObjecto(env, encomenda)).stripe.reembolso, undefined, 'não fica «pedido»');
+  Object.assign(stripe, { estadoReembolso: 'pending', razaoReembolso: null });
+  const feito = await reembolsar();
+  assert.equal(feito.status, 200, feito.texto);
+  assert.equal(feito.json.stripe.reembolso.estado, 'pending');
+}));
+
+test('uma resposta que se perde, ou um erro da Stripe, depois de o dinheiro ser devolvido: não se devolve duas vezes, e o painel di-lo', async (t) => {
+  for (const perder of [() => { throw new TypeError('a ligação caiu'); }, recusaDaStripe('An unknown error occurred', 500)]) {
+    await comUmaPaga(t, async ({ stripe, reembolsar }) => {
+      stripe.falhas.reembolso = () => { stripe.devolver('pi_pago'); return perder(); };
+      const perdido = await reembolsar();
+      assert.deepEqual([perdido.status, perdido.json], [409, { erro: SEM_RESPOSTA }]);
+      stripe.falhas.reembolso = null;
+      const outra = await reembolsar();
+      assert.deepEqual([outra.status, outra.json], [409, { erro: JA_DEVOLVIDO }]);
+      assert.equal(stripe.reembolsos.length, 1);
+    });
+  }
+});
+
+test('a recusa de um reembolso diz o que se passou: o mesmo pedido ainda a meio (409), sem a permissão, e outra razão', (t) => comUmaPaga(t, async ({ stripe, reembolsar }) => {
+  for (const [recusa, erro] of [
+    [recusaDaStripe('There is currently another in-progress request using this Idempotent Key.', 409), SEM_RESPOSTA],
+    [recusaDaStripe('The provided key does not have the required permissions', 403), 'A Stripe não deixou: a chave do Worker das encomendas não tem a permissão dos reembolsos.'],
+    [recusaDaStripe('This charge has been disputed.', 400, 'charge_disputed'), 'A Stripe recusou o reembolso: This charge has been disputed.'],
+  ]) {
+    stripe.falhas.reembolso = recusa;
+    const r = await reembolsar();
+    assert.deepEqual([r.status, r.json], [409, { erro }]);
+  }
 }));

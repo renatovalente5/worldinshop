@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import worker from '../index.js';
 import {
   envWorker, redeFalsa, pedir, registar, pedidoDoSite, pedidoParaLevantar, clienteValido, lerDoObjecto, webhook, assinarTeste,
-  eventoDaSessao, eventoMultibanco, eventoReembolso, MB, LOJA_EMAIL, SEGREDO_WEBHOOK, ORIGEM,
+  eventoDaSessao, eventoMultibanco, eventoReembolso, eventoReembolsoFalhado, bearer, MB, LOJA_EMAIL, SEGREDO_WEBHOOK, ORIGEM,
 } from './ajuda.mjs';
 
 async function comRede(fn, opcoes = {}) {
@@ -191,6 +191,79 @@ test('reembolsos: o parcial fica no histórico; o total põe «reembolsada» e a
     `cliente@exemplo.pt | Reembolso feito — encomenda ${encomenda}`,
     `${LOJA_EMAIL} | Reembolso feito: ${encomenda} — 34,80 €`,
   ]);
+}));
+
+/* Uma encomenda paga (34,80 €), com o dinheiro na Stripe. */
+async function paga(rede) {
+  const env = envWorker();
+  const x = await registar(worker, env);
+  rede.stripe.completar(x.sessao, { pi: 'pi_1' });
+  await webhook(worker, env, eventoDaSessao('completed', x.encomenda, x.sessao, { paga: true }));
+  return { env, ...x, ler: () => lerDoObjecto(env, x.encomenda) };
+}
+
+test('refund.failed, dias depois de a Stripe dar o reembolso como feito: a loja é avisada, uma vez, e o histórico di-lo', () => comRede(async (rede) => {
+  const { env, encomenda, ler } = await paga(rede);
+  await webhook(worker, env, eventoReembolso(encomenda, { devolvido: 3480, total: 3480 }));
+  const antes = env.EMAIL.enviados.length;
+  // feito no Dashboard: sem a nossa metadata, chega cá pelo índice do pagamento
+  const falhou = eventoReembolsoFalhado(encomenda, { metadata: {} });
+  assert.deepEqual(await webhook(worker, env, falhou), { status: 200, texto: 'ok' });
+  const enc = await ler();
+  assert.equal(enc.estado, 'reembolsada');
+  assert.deepEqual(enc.stripe.reembolsos_falhados.map((f) => ({ ...f, em: 'x' })), [{ id: 're_1', valor_cents: 3480, em: 'x', razao: 'expired_or_canceled_card' }]);
+  assert.equal(enc.historico.at(-1).nota, 'O reembolso de 34,80 € falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma.');
+  assert.deepEqual(assuntos(env).slice(antes), [`${LOJA_EMAIL} | O reembolso falhou: ${encomenda} — 34,80 €`], 'só à loja');
+  // o mesmo evento outra vez, e outro do mesmo reembolso: nem histórico, nem email
+  await webhook(worker, env, falhou);
+  await webhook(worker, env, eventoReembolsoFalhado(encomenda));
+  assert.deepEqual([(await ler()).historico.length, env.EMAIL.enviados.length], [enc.historico.length, antes + 1]);
+  // o de outro pagamento não é desta encomenda
+  assert.equal((await webhook(worker, env, eventoReembolsoFalhado(encomenda, { pi: 'pi_doutro', re: 're_doutro' }))).texto, 'ignorado');
+}));
+
+const reembolsar = (env, encomenda) => pedir(worker, env, 'POST', `/painel/encomendas/${encomenda}/reembolso`, { corpo: { por: 'loja' }, cabecalhos: bearer() });
+
+test('o reembolso pedido no painel que falha antes de a encomenda ficar «reembolsada»: pode pedir-se outra vez, e cada falha avisa', () => comRede(async (rede) => {
+  const { env, encomenda, ler } = await paga(rede);
+  rede.stripe.estadoReembolso = 'pending';
+  for (const vez of [1, 2]) {
+    const pedido = await reembolsar(env, encomenda);
+    assert.equal(pedido.status, 200, `vez ${vez}: ${pedido.texto}`);
+    assert.equal(rede.stripe.reembolsos.length, vez, 'outra chave: a Stripe faz um reembolso novo');
+    const re = rede.stripe.reembolsos.at(-1);
+    re.status = 'failed';
+    assert.equal((await webhook(worker, env, eventoReembolsoFalhado(encomenda, { re: re.id, razao: 'insufficient_funds' }))).status, 200);
+    const enc = await ler();
+    assert.deepEqual([enc.estado, enc.stripe.reembolso.estado, enc.stripe.reembolsos_falhados.length], ['paga', 'failed', vez]);
+    assert.equal(assuntos(env).filter((a) => a.includes('O reembolso falhou')).length, vez);
+  }
+}));
+
+test('o refund.failed que chega antes de o painel gravar o pedido: o reembolso não fica «pedido»', () => comRede(async (rede) => {
+  const { env, encomenda } = await paga(rede);
+  rede.stripe.estadoReembolso = 'pending';
+  const responder = rede.stripe.responder;
+  rede.stripe.responder = async (...pedido) => {
+    const r = await responder(...pedido);
+    await webhook(worker, env, eventoReembolsoFalhado(encomenda, { re: rede.stripe.reembolsos.at(-1).id }));
+    return r;
+  };
+  const r = await reembolsar(env, encomenda);
+  assert.deepEqual([r.status, r.json.stripe.reembolso.estado], [200, 'failed']);
+}));
+
+test('o «O reembolso falhou» que não seguiu vai na reentrega, e o histórico não se repete', () => comRede(async (rede) => {
+  const { env, encomenda, ler } = await paga(rede);
+  await webhook(worker, env, eventoReembolso(encomenda, { devolvido: 3480, total: 3480 }));
+  const antes = env.EMAIL.enviados.length;
+  const falhou = eventoReembolsoFalhado(encomenda);
+  env.EMAIL.falhar = () => true;
+  assert.equal((await webhook(worker, env, falhou)).status, 500);
+  const linhas = (await ler()).historico.length;
+  env.EMAIL.falhar = null;
+  assert.equal((await webhook(worker, env, falhou)).status, 200);
+  assert.deepEqual([(await ler()).historico.length, env.EMAIL.enviados.length], [linhas, antes + 1]);
 }));
 
 test('só as sessões deste Worker: outra sessão com o mesmo número ignora-se; uma encomenda que ainda não se vê pede reentrega', () => comRede(async () => {

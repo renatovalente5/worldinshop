@@ -231,6 +231,11 @@ O resumo da lista leva também `lingua`, `entrega` e `loja`, e em cada linha o `
 fotografia; as encomendas de antes de 25 dez 2026 não o têm). Mais as da revenda (§8), as do stock (§10) e a das
 visitas (§11).
 
+**O reembolso** pede-se à Stripe, e o estado muda no webhook. Se a Stripe recusar, responde 409 com a razão, e pode
+pedir-se outra vez. Um que falha depois de pedido (`refund.failed`: o banco recusou-o, ou o saldo não chegou) não muda o
+estado nem o stock. Fica em `stripe.reembolsos_falhados` (`[{ id, valor_cents, em, razao }]`) e no histórico, avisa a
+loja, e o `stripe.reembolso` passa a `estado: "failed"`: o painel deixa de o dar como pedido.
+
 ## 7. Emails (pela Cloudflare, o binding `EMAIL`)
 
 - Texto e HTML com os mesmos factos, curtos: só os artigos, o total,
@@ -245,7 +250,8 @@ visitas (§11).
   «Encomenda anulada».
 - **À loja** (`STORE_EMAIL`, ou `loja.empresa.email`), sempre em português: «Nova encomenda paga» (tudo para a fazer:
   as peças com as variantes, o cliente com o nome, o telefone e o email que se tocam, a entrega e a morada ou a loja,
-  o NIF, a língua do cliente); os avisos raros (pagamento depois de anulada, reembolso feito).
+  o NIF, a língua do cliente); os avisos raros (pagamento depois de anulada, reembolso feito, e o que falhou, para a
+  loja o devolver de outra forma).
 - **Endereços:** remetente «World In Shop» <`FROM_EMAIL`> (`encomendas@worldinshop.pt`); ao cliente, «Responder para»
   é o email da loja; à loja, «Responder para» é o cliente.
 
@@ -291,7 +297,7 @@ de cada pedido (`invocation_logs = false`, §11).
 
 **Eventos do webhook:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
 `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.requires_action`,
-`charge.refunded`.
+`charge.refunded`, `refund.failed`.
 
 ## 10. O stock (pedido da Brenda a 16 dez 2026)
 

@@ -114,7 +114,7 @@ test('cada env.X do código é uma var, uma ligação ou um segredo explicado no
 test('os eventos que o webhook trata são os do §9', () => {
   assert.deepEqual([...EVENTOS], [
     'checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed',
-    'checkout.session.expired', 'payment_intent.requires_action', 'charge.refunded',
+    'checkout.session.expired', 'payment_intent.requires_action', 'charge.refunded', 'refund.failed',
   ]);
 });
 

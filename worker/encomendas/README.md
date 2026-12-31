@@ -17,7 +17,7 @@ o levantamento nas duas lojas, os portes por peso (continente, ilhas e União Eu
 - `GET /encomenda?e=&c=` (ou `?s=<sessão>`): o que a página «obrigado» mostra, sem dados pessoais, com os nomes na
   língua da encomenda e a referência Multibanco, se houver.
 - `POST /encomenda/desistir`: o cliente fecha a encomenda por pagar; a página da Stripe fecha-se.
-- `POST /stripe/webhook`: os 6 eventos do contrato, com a assinatura conferida e a idempotência por evento. Um evento
+- `POST /stripe/webhook`: os 7 eventos do contrato, com a assinatura conferida e a idempotência por evento. Um evento
   atrasado nunca rebaixa uma encomenda; pago depois de anulada só avisa a loja. Cada aviso reserva-se antes de sair:
   duas entregas ao mesmo tempo nunca mandam o mesmo email duas vezes. Se um email falhar, responde 500 e a Stripe volta
   a entregar; só se repete o que falhou.
@@ -116,7 +116,7 @@ tr -d '\n' < $S/REVENDA_SEGREDO       | $WR secret put REVENDA_SEGREDO       --c
    - os meios cartão (com Apple Pay e Google Pay), MB WAY, Multibanco e **PayPal** ligados no Dashboard (a sessão
      pede só o meio escolhido: um meio desligado faz a Stripe recusar, e o site recebe 502);
    - os recibos e as instruções do Multibanco desligados (os emails são deste Worker);
-   - a chave restrita e o webhook `<endereço do Worker>/stripe/webhook` com os 6 eventos do §9, na versão
+   - a chave restrita e o webhook `<endereço do Worker>/stripe/webhook` com os 7 eventos do §9, na versão
      `2026-08-26.dahlia`.
 3. Os ids do `wrangler.toml` e os segredos acima, nos dois ambientes.
 4. O Email Sending da Cloudflare para `worldinshop.pt`, com o remetente `encomendas@worldinshop.pt`.

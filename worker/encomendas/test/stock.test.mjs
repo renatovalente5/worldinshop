@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import worker from '../index.js';
 import {
   envWorker, redeFalsa, pedir, registar, pedidoDoSite, clienteValido, lerDoObjecto, webhook, bearer,
-  eventoDaSessao, eventoMultibanco, eventoReembolso, MB, ORIGEM,
+  eventoDaSessao, eventoMultibanco, eventoReembolso, eventoReembolsoFalhado, MB, ORIGEM,
 } from './ajuda.mjs';
 import { reservadoDe, esgotadosDe, RE_LINHA } from '../stock.js';
 
@@ -193,6 +193,9 @@ test('anulada pelo painel: antes de paga liberta a reserva; depois de paga repõ
   assert.deepEqual((await lerStock(env)).contas, { [LATA]: 1 });
   await webhook(worker, env, eventoReembolso(c.encomenda, { pi: `pi_${c.encomenda.slice(-6)}`, devolvido: 3480, total: 3480 }));
   assert.equal((await lerDoObjecto(env, c.encomenda)).estado, 'reembolsada');
+  assert.deepEqual((await lerStock(env)).contas, { [LATA]: 3 });
+  // o reembolso que falha dias depois não muda as contas: a peça voltou para a loja
+  assert.equal((await webhook(worker, env, eventoReembolsoFalhado(c.encomenda, { pi: `pi_${c.encomenda.slice(-6)}` }))).texto, 'ok');
   assert.deepEqual((await lerStock(env)).contas, { [LATA]: 3 });
 }));
 

@@ -57,6 +57,7 @@ test('todas as cores dos emails são das paletas medidas', () => {
     ['pronta', encomendaDe(pedidoParaLevantar(), { estado: 'pronta' }), {}],
     ['anulada', encomendaDe(pedidoDoSite(), { estado: 'anulada' }), {}],
     ['reembolsada', encomendaDe(pedidoDoSite(), { estado: 'reembolsada' }), {}],
+    ['reembolsoFalhou', encomendaDe(pedidoDoSite(), { estado: 'reembolsada' }), {}],
   ];
   casos[2][1].stripe.multibanco = { entidade: '12345', referencia: '123456789', validade: 1800600000 };
   let vistos = 0;
@@ -69,8 +70,8 @@ test('todas as cores dos emails são das paletas medidas', () => {
       assert.doesNotMatch(x.texto, /undefined|NaN|\[object Object\]/, aviso);
     }
   }
-  assert.ok(vistos >= 9);
-  assert.deepEqual([...MOMENTOS].sort(), ['anulada', 'enviada', 'paga', 'pagaDepoisDeAnulada', 'porPagar', 'pronta', 'reembolsada']);
+  assert.ok(vistos >= 10);
+  assert.deepEqual([...MOMENTOS].sort(), ['anulada', 'enviada', 'paga', 'pagaDepoisDeAnulada', 'porPagar', 'pronta', 'reembolsada', 'reembolsoFalhou']);
 });
 
 test('«Encomenda paga» em português: as peças, os portes, o total, a entrega, o prazo, os 14 dias e os Termos', () => {
@@ -171,6 +172,18 @@ test('à loja, sempre em português: as peças com o id da variante, o cliente q
   // para a UE, o país
   const ue = encomendaDe(pedidoDoSite({ entrega: 'ue', cliente: clienteValido({ pais: 'IE', codigoPostal: 'D02 X285', localidade: 'Dublin' }) }));
   assert.match(mensagens(env(), 'paga', ue, { origem: 'stripe', catalogo: CATALOGO }).loja.texto, /Envio para Irlanda \(União Europeia\)\n {2}Rua das Flores 1, D02 X285 Dublin, Irlanda/);
+});
+
+test('«O reembolso falhou»: só à loja, com o valor do último que falhou, o contacto do cliente e o que fazer', () => {
+  const enc = encomendaDe(pedidoDoSite({ lingua: 'en' }), { estado: 'reembolsada' });
+  enc.stripe.reembolsos_falhados = [{ id: 're_1', valor_cents: 1000 }, { id: 're_2', valor_cents: 1250 }];
+  const m = mensagens(env(), 'reembolsoFalhou', enc, { origem: 'stripe', catalogo: CATALOGO });
+  assert.equal(m.cliente, null);
+  assert.equal(m.loja.assunto, 'O reembolso falhou: WS-20261215-7K2Q9M — 12,50 €');
+  for (const t of [m.loja.texto, textoDoHtml(m.loja.html)]) {
+    assert.ok(t.includes('O reembolso de 12,50 € da encomenda WS-20261215-7K2Q9M falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma, por exemplo por MB WAY.'), t);
+    for (const f of ['912345678', 'cliente@exemplo.pt', 'Stripe: pi_1']) assert.ok(t.includes(f), f);
+  }
 });
 
 test('os endereços: «World In Shop» <FROM_EMAIL>; ao cliente responde-se à loja, à loja responde-se ao cliente', async () => {

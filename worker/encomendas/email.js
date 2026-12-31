@@ -10,11 +10,12 @@
  * se a variante já lá não está, fica o português (encomenda.js, nomeDaLinha).
  *
  * Cada momento é uma entrada de AVISOS. Quem a chama é o webhook da Stripe (paga, porPagar, reembolsada,
- * pagaDepoisDeAnulada) e o painel (paga, pronta, enviada, anulada). O «falhou», o «expirou» e o «entregue» não mandam
- * nada. avisar() manda e devolve o que aconteceu a cada destinatário ({ em, cliente, loja }).
+ * reembolsoFalhou, pagaDepoisDeAnulada) e o painel (paga, pronta, enviada, anulada). O «falhou», o «expirou» e o
+ * «entregue» não mandam nada. avisar() manda e devolve o que aconteceu a cada destinatário ({ em, cliente, loja }).
  *
  * À loja (STORE_EMAIL, ou o empresa.email do catálogo), sempre em português, só vai o que lhe pede alguma coisa: a
- * encomenda paga (fazer), o pagamento que chega a uma anulada (devolvê-lo), o reembolso feito e o pedido de revenda.
+ * encomenda paga (fazer), o pagamento que chega a uma anulada (devolvê-lo), o reembolso feito, o que falhou (devolver o
+ * dinheiro de outra forma) e o pedido de revenda.
  * NO ENSAIO (ENSAIO = "1") a loja é SÓ o STORE_EMAIL (a caixa de testes): nunca o email verdadeiro que o catálogo
  * publicado traz.
  *
@@ -375,6 +376,21 @@ const AVISOS = {
         assunto: `Reembolso feito: ${enc.encomenda} — ${eur(cents)}`,
         titulo: 'Reembolso feito',
         cabecalho: `A Stripe devolveu ${eur(cents)} da encomenda ${enc.encomenda} ao cliente.`,
+        rodape: [pagamentoTexto(enc)],
+        catalogo,
+      }),
+    };
+  },
+  // Só à loja, com o contacto do cliente: ele ouve-o dela, com o dinheiro devolvido de outra forma.
+  reembolsoFalhou: (env, enc, { catalogo } = {}) => {
+    const falhado = ((enc.stripe || {}).reembolsos_falhados || []).at(-1);
+    const valor = eur(falhado ? falhado.valor_cents : enc.total_cents);
+    return {
+      cliente: null,
+      loja: emailLoja(env, enc, {
+        assunto: `O reembolso falhou: ${enc.encomenda} — ${valor}`,
+        titulo: 'O reembolso falhou',
+        cabecalho: `O reembolso de ${valor} da encomenda ${enc.encomenda} falhou, e o cliente não recebeu o dinheiro. É preciso devolvê-lo de outra forma, por exemplo por MB WAY.`,
         rodape: [pagamentoTexto(enc)],
         catalogo,
       }),
