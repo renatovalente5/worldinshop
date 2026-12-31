@@ -469,6 +469,14 @@
       }).catch(() => { pronto(); mostrarAviso(escHtml(T.semRede)); });
     });
 
+    /* O aviso leva a pessoa até ele, e por isso espera que a página pare: no iPhone, a que vem da memória volta ao topo e só uns
+       100 ms depois desce para onde estava; a que se abre de novo só lá volta quando acaba de carregar, e o resumo desenha-se
+       com o catálogo. Antes disso, a página voltava a fugir do aviso. No máximo, espera-se 6 segundos. */
+    const parada = () => Promise.race([
+      new Promise((ok) => { setTimeout(ok, 6000); }),
+      Promise.all([carregarLoja().catch(() => {}), document.readyState === 'complete' || new Promise((ok) => { addEventListener('load', ok, { once: true }); })])
+        .then(() => new Promise((ok) => { setTimeout(ok, 300); })),
+    ]);
     /* De volta da Stripe sem pagar (?cancelado=&c=, ou o «voltar» do browser): os campos voltam a ter o que se escreveu, a
        encomenda que ficou a meio fecha-se e diz-se que não se cobrou nada. Se afinal ficou feita, segue para o obrigado. */
     const deVolta = () => {
@@ -486,13 +494,14 @@
       const a = pelaMorada || separador.ler(PAGAMENTO);
       if (!API || !a || !a.e || !a.c) return;
       aVoltar = true;
+      const quieta = parada();
       fecharAMeio(a).then((f) => {
         if (f.ficou === 'feita') { location.replace(f.vai); return; }
         aVoltar = false;
         esgotados(true);
         E.desenhar();
         // quem já carregou outra vez em pagar vai a caminho: não precisa do aviso
-        if (!botao.hasAttribute('aria-busy')) mostrarAviso(escHtml(f.ficou === 'aberta' ? T.porSaber : T.naoConcluido));
+        quieta.then(() => { if (!botao.hasAttribute('aria-busy')) mostrarAviso(escHtml(f.ficou === 'aberta' ? T.porSaber : T.naoConcluido)); });
       });
     };
     deVolta();

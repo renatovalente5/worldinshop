@@ -1,5 +1,5 @@
 // Quem volta da página do pagamento sem pagar, num browser de verdade (Playwright, o do carimbo):
-//   node scripts/test-voltar.mjs
+//   node scripts/test-voltar.mjs          (SO=<palavras>: só os casos com essas palavras no nome)
 // O site é o verdadeiro (construído em .cache/ensaio-voltar). O Worker das encomendas e a Stripe são a fingir: o /checkout
 // reserva as peças, e só o /encomenda/desistir as solta, ao fim de 600 ms (a Stripe demora). Sem essa espera, o defeito não
 // se via: o stock respondia depois. O browser guarda a resposta do stock 1 s (a do verdadeiro, 15), e a pessoa demora mais
@@ -37,7 +37,7 @@ const certo = (sim, texto, achado) => { if (!sim) falhou += 1; console.log(`${si
 
 /** Um servidor com o site e o Worker a fingir (em localhost: outra origem, como o verdadeiro). */
 async function ensaio() {
-  const w = { reservada: false, pedidos: [], fechar: null, checkout: null };
+  const w = { reservada: false, pedidos: [], fechar: null, checkout: null, demora: 600, imagens: 0, pecas: 0 };
   const servidor = createServer(async (req, res) => {
     const { port } = servidor.address();
     const u = new URL(req.url, 'http://x');
@@ -57,7 +57,7 @@ async function ensaio() {
         if (falta) r = [409, { campo: 'stock', erro: 'Esgotado.', esgotados: [{ id: ULTIMA, ha: 0 }] }];
         else { w.reservada = true; r = [200, { encomenda: ID, chave: CHAVE, url: w.checkout || `http://localhost:${port}/stripe`, total_cents: p.corpo.total_cents }]; }
       } else if (p.rota === 'POST /encomenda/desistir') {
-        await new Promise((ok) => { setTimeout(ok, 600); });
+        await new Promise((ok) => { setTimeout(ok, w.demora); });
         r = w.fechar || [200, { estado: 'expirou' }];
         if (r[0] === 200 && r[1].estado === 'expirou') w.reservada = false;
       } else if (p.rota === 'GET /encomenda') r = [200, { encomenda: ID, estado: 'paga', linhas: [], total_cents: 1 }];
@@ -69,7 +69,10 @@ async function ensaio() {
     if ((await stat(f).catch(() => null))?.isDirectory()) f = join(f, 'index.html');
     const corpo = await readFile(f).catch(() => null);
     if (!corpo) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' })
+    const imagem = /\.(svg|webp|avif|png|jpg)$/.test(f); // sem ficar guardada: ao voltar atrás, o browser pede-a outra vez
+    const lento = imagem ? w.imagens : f.endsWith('.json') ? w.pecas : 0;
+    if (lento) await new Promise((ok) => { setTimeout(ok, lento); });
+    res.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream', 'Cache-Control': imagem ? 'no-store' : 'no-cache' })
       .end(f.endsWith('.html') ? corpo.toString().replaceAll(API_DO_BUILD, `http://localhost:${port}`) : corpo);
   });
   await new Promise((ok) => { servidor.listen(0, ok); });
@@ -79,7 +82,7 @@ async function ensaio() {
 async function provar(motor) {
   const browser = await pw[motor].launch();
   const casos = [];
-  const caso = (nome, fn, opcoes) => casos.push(() => correr(nome, fn, opcoes));
+  const caso = (nome, fn, opcoes) => { if (nome.includes(process.env.SO || '')) casos.push(() => correr(nome, fn, opcoes)); };
   const correr = async (nome, fn, { previa = true } = {}) => {
     const { w, servidor, site } = await ensaio();
     const pedidosDe = (rota) => w.pedidos.filter((p) => p.rota === rota);
@@ -127,6 +130,7 @@ async function provar(motor) {
   /** Está tudo como estava: a última peça no cesto e à venda, o botão pronto e o aviso à vista. */
   const comoEstava = async (page, nome, frase = 'não se cobrou nada') => {
     const disseAviso = await aviso(page, frase);
+    await page.waitForLoadState('load');
     await page.waitForTimeout(500);
     const e = await page.evaluate(() => ({ disse: window.disse, parado: document.querySelector('[data-encomendar]').disabled, linhas: document.querySelectorAll('[data-resumo-lista] li').length, cesto: JSON.parse(localStorage.getItem('wis-cesto')).length, nome: document.querySelector('[name="nome"]').value }));
     certo(!e.disse.length, `${motor}: ${nome}: a última peça nunca aparece como esgotada`, e.disse);
@@ -140,15 +144,28 @@ async function provar(motor) {
     certo(page.url() === `${site}/encomenda/`, `${motor}: a chave não fica na barra`, page.url());
   });
   caso('a seta do browser', async ({ page }) => { await page.goBack(); await comoEstava(page, 'a seta do browser'); });
-  caso('a seta do iPhone, com a página guardada', async ({ page, abrir, w, site }) => {
-    w.checkout = `${site.replace('127.0.0.1', 'localhost')}/fica`;
-    await abrir();
-    await page.click('[data-encomendar]');
-    await page.waitForFunction(() => sessionStorage.getItem('wis-pagamento'));
-    await page.waitForTimeout(200);
-    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
-    await comoEstava(page, 'a seta do iPhone, com a página guardada');
-  }, { previa: false });
+  /* Uma página que se abre de novo só volta ao sítio onde a pessoa estava quando acaba de carregar (no WebKit), e o resumo só se
+     desenha com o catálogo: o aviso espera por isso, seja qual for a ordem em que chegam. */
+  for (const [pecas, imagens, demora] of [[0, 0, 0], [0, 700, 600], [500, 700, 600], [500, 1500, 0], [1200, 0, 0]]) {
+    const nome = `a seta do browser, com a página lenta (as peças ${pecas}, as imagens ${imagens}, o Worker ${demora})`;
+    caso(nome, async ({ page, w }) => { Object.assign(w, { pecas, imagens, demora }); await page.goBack({ waitUntil: 'commit' }); await comoEstava(page, nome); });
+  }
+  for (const [nome, demora] of [['a seta do iPhone, com a página guardada', 600], ['a seta do iPhone, com a resposta logo', 0]]) {
+    caso(nome, async ({ page, abrir, w, site }) => {
+      Object.assign(w, { checkout: `${site.replace('127.0.0.1', 'localhost')}/fica`, demora });
+      await abrir();
+      await page.click('[data-encomendar]');
+      await page.waitForFunction(() => sessionStorage.getItem('wis-pagamento'));
+      await page.waitForTimeout(200);
+      await page.evaluate(() => {
+        const y = scrollY;
+        scrollTo(0, 0);
+        dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        setTimeout(() => scrollTo(0, y), 100);
+      });
+      await comoEstava(page, nome);
+    }, { previa: false });
+  }
   caso('carregar logo outra vez em pagar', async ({ page, pagar, pedidosDe }) => {
     await page.goBack();
     await page.waitForFunction(() => document.querySelector('[data-resumo-lista] li') && !document.querySelector('[data-encomendar]').disabled);
@@ -179,7 +196,8 @@ async function provar(motor) {
       w.fechar = null;
       await page.click('[data-encomendar]');
       await page.waitForURL(/\/stripe$/);
-      certo(pedidosDe('POST /encomenda/desistir').length === 2, `${motor}: ${nome}: ao pagar outra vez, tenta-se fechá-la de novo`, w.pedidos.map((p) => p.rota));
+      const d = pedidosDe('POST /encomenda/desistir'), c = pedidosDe('POST /checkout'); // o stock também a tenta fechar
+      certo(d.length >= 2 && c.at(-1).chegou >= d.at(-1).respondido, `${motor}: ${nome}: antes de pagar outra vez, fecha-se`, w.pedidos.map((p) => p.rota));
     });
   }
   caso('afinal ficou paga', async ({ page, w }) => {
